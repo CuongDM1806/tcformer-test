@@ -23,7 +23,7 @@ PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 19
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
           "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "eegencoder": 197172}
 # Per-dataset counts where the input shape changes them (dataset, model) -> count.
-PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106}
+PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674}
 
 runs = defaultdict(list)
 for r in rows:
@@ -31,7 +31,7 @@ for r in rows:
 
 out = ["# Seed results (chưa đưa vào bài báo)", "",
        "Acc theo %, kappa thô. Mean ± std qua subject (ddof=0, khớp log run); dòng across seeds = mean ± std (ddof=1) của các seed mean. Nguồn: `per_subject.csv`.",
-       "Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test acc/kappa theo subject; acc ×288 trial, kappa = (acc−0.25)/0.75); các cột khác để trống, dòng across seeds ghi n khi thiếu seed.", ""]
+       "Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test acc/kappa theo subject; acc làm tròn về số trial: bcic2a 288, bcic2b 320 (S2: 280); kappa = (acc − 1/K)/(1 − 1/K) với K lớp); các cột khác để trống, dòng across seeds ghi n khi thiếu seed.", ""]
 # ---- summary: one row per model, mean ± std over seed means ----
 SUM = [("test_acc", "test_acc (%)"), ("test_kappa", "κ"), ("no_tta_acc", "no_tta_acc (%)"),
        ("train_time_min", "train (phút)"), ("cpu_latency_ms", "CPU (ms)")]
