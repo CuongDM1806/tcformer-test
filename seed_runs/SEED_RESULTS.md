@@ -21,6 +21,14 @@ Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test ac
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
 
+## Tổng hợp — bcic2b (mean ± std qua các seed, ddof=1)
+
+| model | seeds | test_acc (%) | κ | no_tta_acc (%) | train (phút) | CPU (ms) | params (K) |
+|---|---|---|---|---|---|---|---|
+| ssm_dan-no_ra-no_da | 1 | 83.95 | 0.679 | 81.22 | 32.34 | 13.49 | 128.1 |
+
+Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
+
 ## atcnet — bcic2a
 
 | seed | n | test_acc | test_kappa | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | cpu_latency_ms |
@@ -272,3 +280,23 @@ test_acc (%) theo subject:
 | 7 | 79.51 | 81.94 | 80.73 | 1.72 |
 | 8 | 69.44 | 68.06 | 68.75 | 0.98 |
 | 9 | 65.28 | 62.85 | 64.06 | 1.72 |
+
+## ssm_dan-no_ra-no_da — bcic2b
+
+| seed | n | test_acc | test_kappa | no_tta_acc | no_tta_kappa | best_val_acc | train_time_min | cpu_latency_ms |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 9 | 83.95 ± 10.71 | 0.679 ± 0.214 | 81.22 ± 9.43 | 0.624 ± 0.189 | 87.39 ± 1.21 | 32.34 ± 0.13 | 13.49 ± 0.93 |
+
+test_acc (%) theo subject:
+
+| subject | s1 |
+|---|---|
+| 1 | 77.50 |
+| 2 | 67.14 |
+| 3 | 66.87 |
+| 4 | 95.00 |
+| 5 | 95.31 |
+| 6 | 86.25 |
+| 7 | 89.38 |
+| 8 | 95.31 |
+| 9 | 82.81 |

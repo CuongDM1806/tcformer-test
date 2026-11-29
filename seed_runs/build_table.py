@@ -22,6 +22,8 @@ def sd_seed(xs):  # across seeds: sample std (ddof=1)
 PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 193783,
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
           "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "eegencoder": 197172}
+# Per-dataset counts where the input shape changes them (dataset, model) -> count.
+PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106}
 
 runs = defaultdict(list)
 for r in rows:
@@ -51,7 +53,8 @@ for ds in sorted({d for d, _ in runs}):
                 cells.append(f"{fmt(st.mean(xs), m)} ± {fmt(sd_seed(xs), m)}"
                              + ("" if len(xs) == len(seeds) else f" (n={len(xs)})"))
         acc = st.mean(st.mean(float(r["test_acc"]) for r in rs if int(r["seed"]) == sd_) for sd_ in seeds)
-        par = f"{PARAMS[model]/1000:.1f}" if model in PARAMS else "—"
+        n_par = PARAMS_DS.get((ds, model), PARAMS.get(model))
+        par = f"{n_par/1000:.1f}" if n_par else "—"
         items.append((acc, f"| {model} | {','.join(map(str, seeds))} | " + " | ".join(cells) + f" | {par} |"))
     out += [f"## Tổng hợp — {ds} (mean ± std qua các seed, ddof=1)", "",
             "| model | seeds | " + " | ".join(h for _, h in SUM) + " | params (K) |",
