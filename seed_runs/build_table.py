@@ -21,7 +21,7 @@ def sd_seed(xs):  # across seeds: sample std (ddof=1)
 # Trainable parameters, from the "Trainable parameters:" line of each run log.
 PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 193783,
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
-          "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "eegencoder": 197172}
+          "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "ssm_dan": 132022, "ssm_dan-no_ra": 132022, "bft": 40593, "eegencoder": 197172}
 # Per-dataset counts where the input shape changes them (dataset, model) -> count.
 PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674}
 
@@ -31,7 +31,7 @@ for r in rows:
 
 out = ["# Seed results (chưa đưa vào bài báo)", "",
        "Acc theo %, kappa thô. Mean ± std qua subject (ddof=0, khớp log run); dòng across seeds = mean ± std (ddof=1) của các seed mean. Nguồn: `per_subject.csv`.",
-       "Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test acc/kappa theo subject; acc làm tròn về số trial: bcic2a 288, bcic2b 320 (S2: 280); kappa = (acc − 1/K)/(1 − 1/K) với K lớp); các cột khác để trống, dòng across seeds ghi n khi thiếu seed.", ""]
+       "Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test acc/kappa theo subject; acc làm tròn về số trial: bcic2a 288, bcic2b 320 (S2: 280); kappa = (acc − 1/K)/(1 − 1/K) với K lớp); các cột khác để trống, dòng across seeds ghi n khi thiếu seed. subject_id 0 (paper-mean): chỉ có giá trị trung bình từ bảng ablation của bài báo; no_ra-no_da seed 0 khớp no_tta_acc (cột \"Without RA and DA\" của bài báo là kết quả trước IM-TTA).", ""]
 # ---- summary: one row per model, mean ± std over seed means ----
 SUM = [("test_acc", "test_acc (%)"), ("test_kappa", "κ"), ("no_tta_acc", "no_tta_acc (%)"),
        ("train_time_min", "train (phút)"), ("cpu_latency_ms", "CPU (ms)")]
@@ -52,7 +52,7 @@ for ds in sorted({d for d, _ in runs}):
             else:
                 cells.append(f"{fmt(st.mean(xs), m)} ± {fmt(sd_seed(xs), m)}"
                              + ("" if len(xs) == len(seeds) else f" (n={len(xs)})"))
-        acc = st.mean(st.mean(float(r["test_acc"]) for r in rs if int(r["seed"]) == sd_) for sd_ in seeds)
+        acc = st.mean([st.mean(v) for sd_ in seeds if (v := [float(r["test_acc"]) for r in rs if int(r["seed"]) == sd_ and r["test_acc"] != ""])])
         n_par = PARAMS_DS.get((ds, model), PARAMS.get(model))
         par = f"{n_par/1000:.1f}" if n_par else "—"
         items.append((acc, f"| {model} | {','.join(map(str, seeds))} | " + " | ".join(cells) + f" | {par} |"))
@@ -98,11 +98,11 @@ for (ds, model), rs in sorted(runs.items()):
     out += ["test_acc (%) theo subject:", "",
             "| subject | " + " | ".join(f"s{s}" for s in seeds) + (" | mean | std |" if len(seeds) > 1 else " |"),
             "|" + "---|" * (len(seeds) + 1 + (2 if len(seeds) > 1 else 0))]
-    for sub in subs:
+    for sub in [x for x in subs if x != 0]:  # 0 = paper-mean row, no per-subject value
         xs = []
         cells = []
         for s in seeds:
-            v = [float(r["test_acc"]) for r in rs if int(r["seed"]) == s and int(r["subject_id"]) == sub]
+            v = [float(r["test_acc"]) for r in rs if int(r["seed"]) == s and int(r["subject_id"]) == sub and r["test_acc"] != ""]
             cells.append(fmt(v[0], "test_acc") if v else "—")
             xs += v
         tail = f" | {100*st.mean(xs):.2f} | {100*sd_seed(xs):.2f} |" if len(seeds) > 1 else " |"
