@@ -23,7 +23,7 @@ PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 19
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
           "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "ssm_dan": 132022, "ssm_dan-no_ra": 132022, "bft": 40593, "eegencoder": 197172}
 # Per-dataset counts where the input shape changes them (dataset, model) -> count.
-PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674}
+PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674, ("bcic2b", "ssm_dan-per_session_ra"): 128238, ("bcic2b", "eegconformer"): 759106, ("bcic2b", "atcnet"): 112794}
 
 runs = defaultdict(list)
 for r in rows:
