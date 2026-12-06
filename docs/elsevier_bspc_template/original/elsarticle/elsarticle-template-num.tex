@@ -63,7 +63,7 @@
                    country={[Country]}}
 
 \begin{abstract}
-Cross-subject motor-imagery electroencephalography (MI-EEG) decoding is hindered by low signal-to-noise ratios, scarce labeled data, and strong distribution shifts between subjects and sessions. To address these challenges, this study proposes SSM-DAN, which builds on a multi-scale convolutional encoder and adds bidirectional selective state-space blocks to model long-range temporal dependencies at a cost that grows linearly with trial length. To narrow the gap between subjects, SSM-DAN aligns the target data at the signal, feature, and decision levels: each subject's EEG is mapped to a common Riemannian reference, the remaining feature-level differences are handled by source--target normalization and distribution matching, and the model is finally recalibrated on the unlabeled evaluation session before prediction. The framework was evaluated on four public MI-EEG datasets using leave-one-subject-out validation with chronologically separated training, adaptation, and test sessions. SSM-DAN achieved the highest mean accuracies among all compared methods, 77.24\% and 84.49\% on BCI Competition IV-2a and IV-2b, averaged over three random seeds, and 85.33\% on Zhou2016, and reached 84.00\% on the 54-subject OpenBMI dataset. Ablation studies showed that the complete model, which combines alignment at all three levels, was the most accurate on all four datasets.
+Cross-subject motor-imagery electroencephalography (MI-EEG) decoding is hindered by low signal-to-noise ratios, scarce labeled data, and strong distribution shifts between subjects and sessions. To address these challenges, this study proposes SSM-DAN, which builds on a multi-scale convolutional encoder and adds bidirectional selective state-space blocks to model long-range temporal dependencies at a cost that grows linearly with trial length. To narrow the gap between subjects, SSM-DAN aligns the target data at the signal, feature, and decision levels: each subject's EEG is mapped to a common Riemannian reference, the remaining feature-level differences are handled by source--target normalization and distribution matching, and the model is finally recalibrated on the unlabeled evaluation session before prediction. The framework was evaluated on four public MI-EEG datasets using leave-one-subject-out validation with chronologically separated training, adaptation, and test sessions. SSM-DAN achieved the highest mean accuracies among all compared methods on BCI Competition IV-2a and IV-2b, 77.24\% and 84.49\%, and reached 84.44\% on Zhou2016, all averaged over three random seeds, and 84.00\% on the 54-subject OpenBMI dataset. Ablation studies showed that the complete model, which combines alignment at all three levels, was the most accurate on three of the four datasets.
 \end{abstract}
 
 \begin{keyword}
@@ -267,7 +267,7 @@ Z-score statistics are fitted on the source-training partition. For BCI IV-2a an
 \subsection{Implementation details}
 \label{subsec:training}
 
-Experiments run on one NVIDIA Tesla T4 GPU (16~GB); Table~\ref{tab:hyperparams} lists all settings. The convolutional encoder, TCN, and optimizer follow TCFormer \cite{altaheri2025tcformer}, and the state-space encoder takes the depth and dropout of its Transformer encoder, so the two backbones differ mainly in the temporal encoder. Zhou2016 uses a smaller batch, learning rate, and weight decay for both, and OpenBMI uses the BCI IV-2a settings. All methods and variants share the data split and, for a given seed, the initialization; each is run with seeds 0, 1, and 2 on BCI IV-2a and IV-2b and with seed 0 on Zhou2016 and OpenBMI.
+Experiments run on one NVIDIA Tesla T4 GPU (16~GB); Table~\ref{tab:hyperparams} lists all settings. The convolutional encoder, TCN, and optimizer follow TCFormer \cite{altaheri2025tcformer}, and the state-space encoder takes the depth and dropout of its Transformer encoder, so the two backbones differ mainly in the temporal encoder. Zhou2016 uses a smaller batch, learning rate, and weight decay for both, and OpenBMI uses the BCI IV-2a settings. All methods and variants share the data split and, for a given seed, the initialization; each is run with seeds 0, 1, and 2 on BCI IV-2a, IV-2b, and Zhou2016 and with seed 0 on OpenBMI; on Zhou2016, SSM-DAN with the session-1 RA reference is reported for seed 0 only.
 
 \begin{table}[!htbp]
 \centering
@@ -307,7 +307,7 @@ where $P$ is the accuracy, $N$ the number of classes, and $T$ the decoded window
 \section{Results}
 \label{sec:results}
 
-Tables~\ref{tab:results_2a}--\ref{tab:results_zhou} report subject-wise chronological LOSO results. On BCI IV-2a and IV-2b, the accuracy, $\kappa$, and ITR of each target are averaged over the three seeds before the mean, the standard deviation across targets, and the paired tests are computed.
+Tables~\ref{tab:results_2a}--\ref{tab:results_zhou} report subject-wise chronological LOSO results. On all three datasets, the accuracy, $\kappa$, and ITR of each target are averaged over the three seeds before the mean, the standard deviation across targets, and the paired tests are computed; on Zhou2016, SSM-DAN and SSM-DAN (Stage~1 UDA) use seed 0 only.
 
 \subsection{BCI Competition IV-2a}
 \label{subsec:results_2a}
@@ -415,7 +415,7 @@ Table~\ref{tab:results_zhou} reports the three-class results on target session~3
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes). Bold: best per accuracy, $\kappa$, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref{subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes), averaged over seeds 0--2 except SSM-DAN (Stage~1 UDA) and SSM-DAN (seed 0). Bold: best per accuracy, $\kappa$, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref{subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}
 \label{tab:results_zhou}
 \scriptsize
 \setlength{\tabcolsep}{1.25pt}
@@ -426,31 +426,31 @@ Table~\ref{tab:results_zhou} reports the three-class results on target session~3
  & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
 \midrule
 \multicolumn{13}{l}{\textit{Target subject accuracy (\%)}} \\
-S1 & 76.00 & 72.00 & 68.00 & 62.00 & 81.33 & 72.00 & 70.00 & 79.33 & $\mathbf{88.67}$ & 84.00 & 79.33 & 84.00 \\
-S2 & 79.33 & 82.67 & 78.67 & 84.00 & 80.00 & 78.67 & $\mathbf{89.33}$ & 84.67 & 84.00 & 86.67 & 84.00 & 83.33 \\
-S3 & 70.67 & 76.67 & 66.67 & 74.67 & 67.33 & 71.33 & 80.67 & $\mathbf{87.33}$ & 81.33 & 76.00 & 83.33 & 84.67 \\
-S4 & 82.67 & 74.67 & 80.67 & 76.67 & 70.00 & 78.67 & 84.67 & 78.00 & $\mathbf{86.00}$ & 84.67 & 83.33 & 85.33 \\
+S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 79.33 & $\mathbf{88.00}$ & 83.78 & 75.78 & 84.00 \\
+S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 84.67 & 85.33 & $\mathbf{86.00}$ & 84.00 & 83.33 \\
+S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & $\mathbf{87.33}$ & 81.78 & 73.11 & 83.56 & 84.67 \\
+S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 78.00 & 84.89 & 84.67 & 84.67 & $\mathbf{85.33}$ \\
 \midrule
 \multicolumn{13}{l}{\textit{Mean $\pm$ SD}} \\
-Acc. (\%) & 77.17 & 76.50 & 73.50 & 74.33 & 74.67 & 75.17 & 81.17 & 82.33 & \textbf{85.00} & 82.83 & 82.50 & 84.33 \\
- & $\pm$4.43 & $\pm$3.93 & $\pm$6.22 & $\pm$7.92 & $\pm$6.09 & $\pm$3.51 & $\pm$7.14 & $\pm$3.82 & \textbf{$\pm$2.69} & $\pm$4.07 & $\pm$1.85 & $\pm$0.75 \\
-$\kappa$ & 0.657 & 0.648 & 0.603 & 0.615 & 0.620 & 0.627 & 0.718 & 0.735 & \textbf{0.775} & 0.743 & 0.738 & 0.765 \\
- & $\pm$0.066 & $\pm$0.059 & $\pm$0.093 & $\pm$0.119 & $\pm$0.091 & $\pm$0.053 & $\pm$0.107 & $\pm$0.057 & \textbf{$\pm$0.040} & $\pm$0.061 & $\pm$0.028 & $\pm$0.011 \\
-ITR (bits/min) & 7.86 & 7.60 & 6.67 & 7.07 & 7.06 & 7.10 & 9.63 & 9.90 & \textbf{11.06} & 10.13 & 9.90 & 10.70 \\
- & $\pm$1.61 & $\pm$1.47 & $\pm$2.07 & $\pm$2.58 & $\pm$2.08 & $\pm$1.22 & $\pm$2.85 & $\pm$1.66 & \textbf{$\pm$1.26} & $\pm$1.68 & $\pm$0.77 & $\pm$0.34 \\
+Acc. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 82.33 & \textbf{85.00} & 81.89 & 82.00 & 84.33 \\
+ & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$3.82 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$3.61 & $\pm$0.75 \\
+$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.735 & \textbf{0.775} & 0.728 & 0.730 & 0.765 \\
+ & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.057 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.054 & $\pm$0.011 \\
+ITR (bits/min) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 9.91 & \textbf{11.04} & 9.79 & 9.77 & 10.70 \\
+ & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$1.66 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.44 & $\pm$0.34 \\
 \midrule
-$p$ & 0.1250 & 0.1250 & 0.1250 & 0.2500 & 0.1250 & 0.1250 & 0.8750 & 0.6250 & 0.5000 & 0.8750 & 0.2500 & -- \\
-$p_\mathrm{Holm}$ & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 0.8750 & 1.0000 & 1.0000 & -- \\
+$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.3750 & 0.6250 & 0.6250 & 1.0000 & 0.3750 & -- \\
+$p_\mathrm{Holm}$ & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & -- \\
 \midrule
 \multicolumn{13}{l}{\textit{Cost}} \\
 Params (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 \\
-Train (min) & 1.53 & 8.09 & 5.89 & 3.64 & 1.32 & 6.29 & 23.74 & 11.42 & 1.34 & 0.36 & 6.46 & 11.70 \\
-CPU (ms) & 10.34 & 11.91 & 15.97 & 25.68 & 11.38 & 13.36 & 7.19 & 14.65 & 6.72 & 2.84 & 18.41 & 19.14 \\
+Train (min) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 \\
+CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 18.54 & 19.14 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
-SSM-DAN was the most consistent model across targets, with the lowest standard deviation. It outperformed its own source-only variant and the source-only baselines on all four targets, except EEGEncoder, which it outperformed on three of the four. In the UDA group, RMETNet was slightly below its reference SSM-DAN (Stage~1 UDA) on average and far more variable across targets, although it obtained the highest accuracy on target~2. In the test-time adaptation group, T-TIME obtained the highest mean accuracy on this dataset, above both its reference SSM-DAN (IM-TTA) and the complete SSM-DAN, while BFT was on par with the reference. SSM-DAN also remained above TCFormer in the auxiliary score pooled over all three target sessions.
+SSM-DAN was the most consistent model across targets, with the lowest standard deviation, and outperformed its own source-only variant and all source-only baselines on all four targets. In the UDA group, RMETNet was 3.44 points below its reference SSM-DAN (Stage~1 UDA) on average, lower on three of the four targets, and more variable across targets. In the test-time adaptation group, T-TIME obtained the highest mean accuracy on this dataset, above both its reference SSM-DAN (IM-TTA) and the complete SSM-DAN, while BFT was on par with the reference. SSM-DAN also remained above TCFormer in the auxiliary score pooled over all three target sessions.
 
 \subsection{Information transfer rate and class-wise performance}
 \label{subsec:itr_classwise}
@@ -474,7 +474,7 @@ Table~\ref{tab:published} sets the accuracies reported in the original articles 
 
 \begin{table*}[!htbp]
 \centering
-\caption{Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref{tab:protocol}), averaged over three seeds on BCI IV-2a and IV-2b. --: not reported; settings (a)--(e) are given below the table.}
+\caption{Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref{tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table.}
 \label{tab:published}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -485,14 +485,14 @@ Table~\ref{tab:published} sets the accuracies reported in the original articles 
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 Method & Setting & BCI IV-2a & BCI IV-2b & Zhou2016 & BCI IV-2a & BCI IV-2b & Zhou2016 \\
 \midrule
-EEG Conformer~\cite{song2023eegconformer} & (a)~\cite{altaheri2025tcformer} & 45.59 & 75.25 & -- & 55.54 & 78.12 & 77.17 \\
-ATCNet~\cite{altaheri2023atcnet} & (a)~\cite{altaheri2025tcformer} & 59.66 & 80.94 & -- & 59.07 & 80.07 & 76.50 \\
-TCFormer~\cite{altaheri2025tcformer} & (a) & 63.00 & 81.34 & -- & 61.15 & 81.16 & 73.50 \\
-EEGEncoder~\cite{liao2025eegencoder} & (b) & -- & -- & -- & 57.03 & 80.39 & 74.33 \\
-SATrans-Net~\cite{miao2025satransnet} & (c) & 68.13 & 79.64 & -- & 60.84 & 80.40 & 74.67 \\
-RMETNet~\cite{zhao2026rmetnet} & (d) & 71.39 & 80.93 & -- & 57.97 & 79.72 & 81.17 \\
+EEG Conformer~\cite{song2023eegconformer} & (a)~\cite{altaheri2025tcformer} & 45.59 & 75.25 & -- & 55.54 & 78.12 & 77.56 \\
+ATCNet~\cite{altaheri2023atcnet} & (a)~\cite{altaheri2025tcformer} & 59.66 & 80.94 & -- & 59.07 & 80.07 & 74.78 \\
+TCFormer~\cite{altaheri2025tcformer} & (a) & 63.00 & 81.34 & -- & 61.15 & 81.16 & 74.56 \\
+EEGEncoder~\cite{liao2025eegencoder} & (b) & -- & -- & -- & 57.03 & 80.39 & 72.33 \\
+SATrans-Net~\cite{miao2025satransnet} & (c) & 68.13 & 79.64 & -- & 60.84 & 80.40 & 75.00 \\
+RMETNet~\cite{zhao2026rmetnet} & (d) & 71.39 & 80.93 & -- & 57.97 & 79.72 & 78.89 \\
 T-TIME~\cite{li2024ttime} & (e) & 79.30$^{\dagger}$ & -- & -- & 66.00 & 78.76 & 85.00 \\
-BFT~\cite{li2026bft} & (e) & 77.47$^{\dagger}$ & -- & 84.38$^{\dagger}$ & 62.73 & 81.19 & 82.83 \\
+BFT~\cite{li2026bft} & (e) & 77.47$^{\dagger}$ & -- & 84.38$^{\dagger}$ & 62.73 & 81.19 & 81.89 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -509,7 +509,7 @@ Table~\ref{tab:ablation} removes one component at a time; OpenBMI (Section~\ref{
 
 \begin{table*}[!htbp]
 \centering
-\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$; best per dataset in bold. BCI IV-2a and IV-2b: averaged over three seeds; Zhou2016 and OpenBMI: seed 0. All variants except the last column use the session-1 RA reference. $^{a}$53 of 54 targets. $^{b}$Without IM-TTA (Stage~1 result); later batch. $^{c}$SD across targets averaged over the three seeds.}
+\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$; best per dataset in bold. BCI IV-2a, IV-2b, and Zhou2016: averaged over three seeds; OpenBMI: seed 0. All variants except the last column use the session-1 RA reference. $^{a}$53 of 54 targets. $^{b}$Without IM-TTA (Stage~1 result); later batch. $^{c}$SD across targets averaged over the three seeds. $^{d}$Seed 0.}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -527,8 +527,8 @@ Dataset & Metric & \colhead{Source-\\only} & \colhead{Without\\Riemannian\\align
  & $\kappa$ & $0.613\pm0.203$ & $0.678\pm0.200^{c}$ & $0.663\pm0.219$ & $0.605\pm0.208^{c}$ & $0.676\pm0.212$ & $0.687\pm0.210$ & $\mathbf{0.690\pm0.202}^{c}$ \\
 \midrule
 \multirow{2}{*}{Zhou2016}
- & Acc. & $75.17\pm3.51$ & $84.00\pm3.16$ & $82.50\pm1.85$ & $72.83\pm5.42$ & $82.33\pm3.82$ & $84.33\pm0.75$ & $\mathbf{85.33\pm2.05}$ \\
- & $\kappa$ & $0.627\pm0.053$ & $0.760\pm0.047$ & $0.738\pm0.028$ & $0.592\pm0.081$ & $0.735\pm0.057$ & $0.765\pm0.011$ & $\mathbf{0.780\pm0.031}$ \\
+ & Acc. & $73.67\pm5.78$ & $\mathbf{85.89\pm2.90}$ & $82.00\pm3.61$ & $75.39\pm3.93$ & $82.33\pm3.82^{d}$ & $84.33\pm0.75^{d}$ & $84.44\pm3.97^{c}$ \\
+ & $\kappa$ & $0.605\pm0.087$ & $\mathbf{0.788\pm0.043}$ & $0.730\pm0.054$ & $0.631\pm0.059$ & $0.735\pm0.057^{d}$ & $0.765\pm0.011^{d}$ & $0.767\pm0.060^{c}$ \\
 \midrule
 % OpenBMI, seed 0, 54 LOSO folds, fixed (session-1) RA reference. Source-only has 53 folds:
 % TODO: add target S37 when its source-only run is available and recompute this cell.
@@ -540,14 +540,14 @@ Dataset & Metric & \colhead{Source-\\only} & \colhead{Without\\Riemannian\\align
 \end{adjustbox}
 \end{table*}
 
-On BCI IV-2a, removing RA, Stage~1 domain adaptation, or IM-TTA each significantly reduced accuracy; on BCI IV-2b and Zhou2016, the complete model remained the best variant, but by small, non-significant margins. OpenBMI behaved differently: IM-TTA added 3.96 points (38 of 54 targets, $p_\mathrm{Holm}<0.001$), the gains over the variants without domain adaptation (0.76 points) and without any adaptation (0.51 points) were not significant ($p_\mathrm{Holm}=0.68$ and $0.72$), and removing RA raised accuracy by 2.89 points (33 of 54, $p_\mathrm{Holm}=0.002$).
+On BCI IV-2a, removing RA, Stage~1 domain adaptation, or IM-TTA each significantly reduced accuracy; on BCI IV-2b, the complete model remained the best variant, but by small, non-significant margins, and on Zhou2016 the variant without RA exceeded it by 1.45 points, a difference that four targets cannot resolve. OpenBMI behaved differently: IM-TTA added 3.96 points (38 of 54 targets, $p_\mathrm{Holm}<0.001$), the gains over the variants without domain adaptation (0.76 points) and without any adaptation (0.51 points) were not significant ($p_\mathrm{Holm}=0.68$ and $0.72$), and removing RA raised accuracy by 2.89 points (33 of 54, $p_\mathrm{Holm}=0.002$).
 
-Two follow-up comparisons, run after the main experiments and not Holm-corrected, examine these effects. The first removes domain adaptation from the variant without RA, in a later batch that also reran this variant; both are evaluated without IM-TTA (67.23, 83.27, 81.17, and 81.54\% on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI). Relative to this rerun, accuracy fell by 5.74 points on BCI IV-2a (7 of 9 targets, $p=0.055$), 3.00 on BCI IV-2b, 8.33 on Zhou2016 (3 of 4, one tie, $p=0.25$), and 1.31 on OpenBMI (33 of 54, $p=0.038$). The second estimates the RA reference of each session from its own unlabeled trials, the same trials that IM-TTA uses. Trial energy drifted more between sessions on OpenBMI than on BCI IV-2a: after session-1 RA, the median trial energy of session~2 was 1.55 times that of session~1 on OpenBMI, and more than twice for 20 of the 54 subjects, against 1.08--1.39 on BCI IV-2a. The session-specific reference raised accuracy by 3.39 points on OpenBMI (43 of 54, $p<0.001$), 1.58 on BCI IV-2a (7 of 9, $p=0.039$), and 1.00 on Zhou2016 (3 of 4, $p=0.38$), and left BCI IV-2b nearly unchanged (0.13 points). With this reference, IM-TTA still added 1.75 points on BCI IV-2a (8 of 9, $p=0.008$) and 2.83 on Zhou2016 ($p=0.125$), but only 0.11 on OpenBMI ($p=0.50$).
+Two follow-up comparisons, run after the main experiments and not Holm-corrected, examine these effects. The first removes domain adaptation from the variant without RA, in a later batch that also reran this variant; both are evaluated without IM-TTA (67.23, 83.27, 82.89, and 81.54\% on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI). Relative to this rerun, accuracy fell by 5.74 points on BCI IV-2a (7 of 9 targets, $p=0.055$), 3.00 on BCI IV-2b, 7.50 on Zhou2016 (4 of 4, $p=0.125$), and 1.31 on OpenBMI (33 of 54, $p=0.038$). The second estimates the RA reference of each session from its own unlabeled trials, the same trials that IM-TTA uses. Trial energy drifted more between sessions on OpenBMI than on BCI IV-2a: after session-1 RA, the median trial energy of session~2 was 1.55 times that of session~1 on OpenBMI, and more than twice for 20 of the 54 subjects, against 1.08--1.39 on BCI IV-2a. The session-specific reference raised accuracy by 3.39 points on OpenBMI (43 of 54, $p<0.001$), 1.58 on BCI IV-2a (7 of 9, $p=0.039$), and 1.00 on Zhou2016 (seed 0; 3 of 4, $p=0.38$), and left BCI IV-2b nearly unchanged (0.13 points). With this reference, IM-TTA still added 1.75 points on BCI IV-2a (8 of 9, $p=0.008$) and 2.83 on Zhou2016 (seed 0; $p=0.125$), but only 0.11 on OpenBMI ($p=0.50$).
 
 \section{Discussion}
 \label{sec:discussion}
 
-With a session-specific RA reference, SSM-DAN achieved the highest mean accuracy among the compared methods on BCI IV-2a, BCI IV-2b, and Zhou2016. Without adaptation, the state-space backbone was already competitive with the attention-based decoders while using the fewest parameters among the source-only models (Tables~\ref{tab:results_2a}--\ref{tab:results_zhou}). The larger margins appeared once adaptation was added, so the two parts play complementary roles: the backbone provides a compact temporal representation, and the hierarchical adaptation carries it across subjects.
+With a session-specific RA reference, SSM-DAN achieved the highest mean accuracy among the compared methods on BCI IV-2a and BCI IV-2b, and on Zhou2016 it was 0.56 points below T-TIME, the strongest method on that dataset. Without adaptation, the state-space backbone was already competitive with the attention-based decoders while using the fewest parameters among the source-only models (Tables~\ref{tab:results_2a}--\ref{tab:results_zhou}). The larger margins appeared once adaptation was added, so the two parts play complementary roles: the backbone provides a compact temporal representation, and the hierarchical adaptation carries it across subjects.
 
 At the signal level, the value of RA depended on the dataset: it helped most on BCI IV-2a, mattered little on BCI IV-2b and Zhou2016, and lowered accuracy on OpenBMI when its reference was fixed on the first session (Table~\ref{tab:ablation}). The OpenBMI result points to the reference rather than to the alignment itself\label{subsec:ra_reference}: signal energy changed markedly between the two sessions of many OpenBMI subjects, more than on BCI IV-2a, so a reference estimated on one session no longer whitened the next. Estimating the reference from each session's own unlabeled trials removed this mismatch, with the largest gain on OpenBMI, a smaller one on BCI IV-2a, and little change on BCI IV-2b and Zhou2016 (Section~\ref{sec:ablation}). This supports the per-session re-centering of the original RA \cite{zanini2018riemannian}: when a user's signals drift between sessions, the reference is better re-estimated for each session than kept fixed.
 
@@ -555,12 +555,12 @@ At the feature level, removing Stage~1 domain adaptation alone mattered mainly o
 
 At the decision level, the benefit of IM-TTA depended on the RA reference. With the fixed reference, it improved accuracy most clearly on BCI IV-2a and OpenBMI; with the session-specific reference, its gain on OpenBMI almost vanished, whereas it remained on BCI IV-2a and Zhou2016 (Section~\ref{sec:ablation}). On OpenBMI, IM-TTA thus mainly compensated for the change in signal energy between sessions, which the session-specific reference already removes, while on the other datasets it also corrects shifts that RA leaves.
 
-Among the baselines, T-TIME, which also adapts to unlabeled target trials at test time, was the strongest on BCI IV-2a and Zhou2016, in line with the value of target-data access seen in the ablations. Because IM-TTA and the session-specific reference use unlabeled evaluation-session signals, SSM-DAN is transductive, and its fairest comparison is with methods of the same target access. Zhou2016 and OpenBMI results come from a single seed, Zhou2016 has few subjects and BCI IV-2b few channels, and no baselines were run on OpenBMI, so small differences, such as the margin over T-TIME on Zhou2016, should not be overinterpreted. The alternating scans exploit complete offline trials and are non-causal, and both IM-TTA and the session-specific reference need the evaluation trials as a batch. Online use would therefore require forward-only scanning and running estimates of the RA reference and of the adapted statistics, which remain to be developed and evaluated together with repeated-seed experiments on these two datasets.
+Among the baselines, T-TIME, which also adapts to unlabeled target trials at test time, was the strongest on BCI IV-2a and Zhou2016, in line with the value of target-data access seen in the ablations. Because IM-TTA and the session-specific reference use unlabeled evaluation-session signals, SSM-DAN is transductive, and its fairest comparison is with methods of the same target access. OpenBMI results come from a single seed, Zhou2016 has few subjects and BCI IV-2b few channels, and no baselines were run on OpenBMI, so small differences, such as the gap to T-TIME on Zhou2016, should not be overinterpreted. The alternating scans exploit complete offline trials and are non-causal, and both IM-TTA and the session-specific reference need the evaluation trials as a batch. Online use would therefore require forward-only scanning and running estimates of the RA reference and of the adapted statistics, which remain to be developed and evaluated together with repeated-seed experiments on OpenBMI.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented SSM-DAN, a cross-subject MI-EEG framework that combines multi-scale convolution and bidirectional selective state-space modeling with hierarchical UDA and constrained IM-TTA, evaluated under a chronological LOSO protocol that keeps target labels out of training, adaptation, and model selection. With a session-specific RA reference, it reached mean accuracies of 77.24\% on BCI IV-2a and 84.49\% on BCI IV-2b over three seeds, 85.33\% on Zhou2016, and 84.00\% on the 54-subject OpenBMI dataset, the highest of all compared methods on the first three datasets and of all ablation variants on OpenBMI. Repeated-seed experiments on Zhou2016 and OpenBMI and baselines on OpenBMI are still needed before drawing broader conclusions.
+We presented SSM-DAN, a cross-subject MI-EEG framework that combines multi-scale convolution and bidirectional selective state-space modeling with hierarchical UDA and constrained IM-TTA, evaluated under a chronological LOSO protocol that keeps target labels out of training, adaptation, and model selection. With a session-specific RA reference, it reached mean accuracies of 77.24\% on BCI IV-2a, 84.49\% on BCI IV-2b, and 84.44\% on Zhou2016 over three seeds, and 84.00\% on the 54-subject OpenBMI dataset, the highest of all compared methods on the first two datasets and of all ablation variants on OpenBMI. Repeated-seed experiments and baselines on OpenBMI are still needed before drawing broader conclusions.
 
 \section*{CRediT authorship contribution statement}
 %% One line per author; keep only the CRediT roles each author actually had.
