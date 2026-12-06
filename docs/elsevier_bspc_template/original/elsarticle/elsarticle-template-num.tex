@@ -85,12 +85,7 @@ Beyond the feature level, subject differences are already present in the raw sig
 
 Test-time adaptation, which updates a trained model on unlabeled test data before inference, has recently been adopted for BCIs \cite{li2024ttime,li2026bft} because EEG statistics drift between sessions: even a decoder adapted to a user's earlier recordings meets a shifted distribution in each new session. Existing methods differ mainly in how much of the model they update. SHOT \cite{liang2020shot} adapts the whole feature extractor with an information-maximization objective that favors confident yet class-balanced predictions, and Tent \cite{wang2021tent} updates only the affine parameters of the normalization layers. In EEG decoding, T-TIME \cite{li2024ttime} applies information maximization to plug-and-play BCIs, whereas BFT \cite{li2026bft} dispenses with backpropagation to keep adaptation cheap for lightweight decoders. Our approach retains the information-maximization objective but restricts gradient updates to the normalization parameters, so that the adapted model stays close to the trained one. Signal alignment, feature adaptation, and test-time adaptation thus act at different levels of the decoder.
 
-Building on these observations, we propose SSM-DAN, a cross-subject MI decoding framework that couples a selective state-space encoder with hierarchical adaptation requiring no target-user labels. The main contributions are:
-\begin{itemize}
-    \item a decoder that captures both local spectral--spatial patterns and long-range temporal dependencies of MI-EEG at a cost that grows linearly with trial length;
-    \item a hierarchical adaptation strategy that reduces subject shift at the signal, feature, and decision levels using only unlabeled EEG of the new user; and
-    \item a chronological leave-one-subject-out evaluation on four public datasets, in which target labels are excluded from training, adaptation, and model selection, and all competing methods are re-trained under identical conditions on BCI IV-2a, BCI IV-2b, and Zhou2016.
-\end{itemize}
+Building on these observations, we propose SSM-DAN, a cross-subject MI decoding framework that couples a selective state-space encoder with hierarchical adaptation requiring no target-user labels. Its decoder captures both local spectral--spatial patterns and long-range temporal dependencies of MI-EEG at a cost that grows linearly with trial length. Its adaptation reduces subject shift at the signal, feature, and decision levels using only unlabeled EEG of the new user. The framework is evaluated with chronological leave-one-subject-out validation on four public datasets, in which target labels are excluded from training, adaptation, and model selection, and all competing methods are re-trained under identical conditions on BCI IV-2a, BCI IV-2b, and Zhou2016.
 
 \section{Method}
 \label{sec:method}
@@ -127,11 +122,11 @@ The state-space output is reduced to 16 channels and concatenated with $H_c$, so
 \subsection{Riemannian signal alignment}
 \label{subsec:ra}
 
-The encoder above is trained only on source subjects and receives the signals of a new subject as they are. Because the covariance between channels, which depends on head anatomy and electrode placement, differs across subjects (Section~\ref{sec:introduction}), the first adaptation step aligns the signals before they enter the network. Riemannian alignment (RA) is used for this step because it needs no labels, has no trainable parameters, and computes its reference from the subject's own unlabeled trials. RA whitens each subject's trials by the inverse square root of a reference covariance $\bar{R}$, the affine-invariant Riemannian mean of the trial covariances, each estimated with oracle approximating shrinkage (OAS) \cite{chen2010oas}:
+The encoder is trained only on source subjects, whereas the channel covariance of EEG, which depends on head anatomy and electrode placement, differs across subjects (Section~\ref{sec:introduction}). The first adaptation step therefore aligns the signals before they enter the network, using Riemannian alignment (RA), which needs no labels, has no trainable parameters, and takes its reference from the subject's own unlabeled trials. Following Zanini et al. \cite{zanini2018riemannian}, each trial is whitened by a reference covariance $\bar{R}$:
 \begin{equation}
-    \widetilde{X}=\bar{R}^{-1/2}X.
+    \widetilde{X}=\bar{R}^{-1/2}X,
 \end{equation}
-Shrinkage keeps every trial covariance well conditioned, as required by the matrix logarithm of the Riemannian mean and the inverse square root of the reference; this matters most when the channels are linearly dependent, as after the common average reference of OpenBMI, which makes the sample covariance singular. OAS sets the shrinkage intensity from the data, so no parameter is tuned. This combines two existing choices. The reference is the Riemannian mean of Zanini et al. \cite{zanini2018riemannian}, computed here from the unlabeled task trials so that no resting-state recording is needed, and, as in Euclidean alignment \cite{he2020euclidean}, the whitening is applied to the raw trials rather than to their covariances, so that the network can take them as input. The original method re-centers every session, the test session included, with its own reference estimated online. Here, to keep the evaluation session out of every estimate, $\bar{R}$ is estimated only from data available before evaluation and then applied unchanged: from the training sessions for the validation sessions of each source subject, and from the earlier sessions of the target subject for its evaluation session. A session-specific variant closer to the original, in which every session is whitened by the mean of its own unlabeled trials, is examined in Section~\ref{subsec:ra_reference}.
+where $\bar{R}$ is the affine-invariant Riemannian mean of the trial covariances, each estimated with oracle approximating shrinkage (OAS) \cite{chen2010oas} to keep it well conditioned. The reference is computed from unlabeled task trials, so no resting-state recording is needed, and, as in Euclidean alignment \cite{he2020euclidean}, the whitening is applied to the raw trials so that the network can take them as input. Unlike the original method, which re-centers every session, including the test session, with its own online reference, $\bar{R}$ is estimated here only from data available before evaluation and then kept fixed: from the training sessions for source subjects, and from the earlier sessions for the target subject. A session-specific variant, closer to the original, is examined in Section~\ref{subsec:ra_reference}.
 
 \subsection{Automatic domain alignment layer}
 \label{subsec:autodial}
@@ -455,7 +450,7 @@ SSM-DAN was the most consistent model across targets, with the lowest standard d
 \subsection{Information transfer rate and class-wise performance}
 \label{subsec:itr_classwise}
 
-In practical terms, the accuracy gains of SSM-DAN translate into faster communication. On BCI IV-2a, adaptation raised its ITR by about 71\% over the source-only variant ($13.1$ versus $7.6$~bits/min; Table~\ref{tab:results_2a}), so a new user could issue markedly more commands per minute without any labeled calibration. On BCI IV-2b and Zhou2016 the adaptive methods operated in a similar range, mirroring the accuracy results.
+ITR expresses accuracy as the number of bits decoded per minute. On BCI IV-2a, adaptation raised the ITR of SSM-DAN from 7.63 to 13.08~bits/min relative to its source-only variant (Table~\ref{tab:results_2a}). On BCI IV-2b and Zhou2016, the ITRs of the adaptive methods were close, following their accuracies.
 
 
 \begin{figure*}[!htbp]
@@ -470,7 +465,7 @@ Fig.~\ref{fig:classwise} shows that these gains are spread across classes rather
 \subsection{Comparison with published results}
 \label{subsec:published}
 
-Table~\ref{tab:published} sets the accuracies reported in the original articles beside our re-runs. The two are not directly comparable, because most published protocols are easier or more optimistic than ours in at least one of four respects: (i) the T-TIME and BFT articles report two-class left- versus right-hand MI, whereas BCI IV-2a and Zhou2016 are evaluated here with four and three classes; (ii) several protocols train and test within one session, and the EEGEncoder figure includes the test subjects' first sessions in training, whereas every target here is unseen and scored on a later day; (iii) the released SATrans-Net and RMETNet scripts select the epoch with the evaluation labels, whereas we select on source data only; and (iv) RMETNet adapts to the evaluation trials themselves, whereas our Stage~1 sees only earlier, unlabeled sessions. These differences largely explain why most re-runs are lower on BCI IV-2a. Where the split matches ours, the gaps are small: the TCFormer benchmark \cite{altaheri2025tcformer} uses the same session split, differing mainly in five-seed averaging, and our re-runs of TCFormer and ATCNet lie within three points of it on both BCI datasets, while EEG Conformer is higher here. On BCI IV-2b, whose sessions shift less, the re-runs reach or exceed several published values (e.g., SATrans-Net, 80.40 vs.\ 79.64\%).
+Table~\ref{tab:published} sets the accuracies reported in the original articles beside our re-runs under the protocol of this study. The two are not directly comparable, because most published protocols are easier than ours. The T-TIME and BFT articles evaluate only two classes, left and right hand, whereas BCI IV-2a and Zhou2016 have four and three classes here. Several studies train and test within the same session, and EEGEncoder also trains on the first session of the test subjects; here, the target subject is unseen during training and is evaluated on a session recorded on another day. The released code of SATrans-Net and RMETNet selects the epoch with the labels of the evaluation set, and RMETNet adapts directly to the evaluation trials, whereas we select the model on source data only and Stage~1 uses only earlier, unlabeled sessions. These differences explain why most re-runs are lower than the published values on BCI IV-2a. Where the protocol is close to ours, the gaps are small. The TCFormer benchmark \cite{altaheri2025tcformer} uses the same session split and differs mainly in averaging five seeds; our re-runs of TCFormer and ATCNet are within three points of it on both BCI datasets, and EEG Conformer is higher. On BCI IV-2b, where sessions shift less, several re-runs match or exceed the published values, for example SATrans-Net (80.40 vs.\ 79.64\%).
 
 \begin{table*}[!htbp]
 \centering
@@ -509,7 +504,7 @@ Table~\ref{tab:ablation} removes one component at a time; OpenBMI (Section~\ref{
 
 \begin{table*}[!htbp]
 \centering
-\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$; best per dataset in bold. BCI IV-2a, IV-2b, and Zhou2016: averaged over three seeds; OpenBMI: seed 0. All variants except the last column use the session-1 RA reference. $^{a}$53 of 54 targets. $^{b}$Without IM-TTA (Stage~1 result); later batch. $^{c}$SD across targets averaged over the three seeds. $^{d}$Seed 0.}
+\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$; best per dataset in bold. BCI IV-2a, IV-2b, and Zhou2016: averaged over three seeds; OpenBMI: seed 0. All variants except the last column use the session-1 RA reference. $^{b}$Without IM-TTA (Stage~1 result); later batch. $^{c}$SD across targets averaged over the three seeds. $^{d}$Seed 0.}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -530,11 +525,10 @@ Dataset & Metric & \colhead{Source-\\only} & \colhead{Without\\Riemannian\\align
  & Acc. & $73.67\pm5.78$ & $\mathbf{85.89\pm2.90}$ & $82.00\pm3.61$ & $75.39\pm3.93$ & $82.33\pm3.82^{d}$ & $84.33\pm0.75^{d}$ & $84.44\pm3.97^{c}$ \\
  & $\kappa$ & $0.605\pm0.087$ & $\mathbf{0.788\pm0.043}$ & $0.730\pm0.054$ & $0.631\pm0.059$ & $0.735\pm0.057^{d}$ & $0.765\pm0.011^{d}$ & $0.767\pm0.060^{c}$ \\
 \midrule
-% OpenBMI, seed 0, 54 LOSO folds, fixed (session-1) RA reference. Source-only has 53 folds:
-% TODO: add target S37 when its source-only run is available and recompute this cell.
+% OpenBMI, seed 0, 54 LOSO folds, fixed (session-1) RA reference. Source-only: 53-fold stats combined with the S37 run (98.00%).
 \multirow{2}{*}{OpenBMI}
- & Acc. & $79.92\pm11.04^{a}$ & $83.50\pm9.43$ & $79.85\pm10.02$ & $80.22\pm11.15$ & $76.65\pm12.19$ & $80.61\pm10.26$ & $\mathbf{84.00\pm9.56}$ \\
- & $\kappa$ & $0.598\pm0.221^{a}$ & $0.670\pm0.189$ & $0.597\pm0.200$ & $0.604\pm0.223$ & $0.533\pm0.244$ & $0.612\pm0.205$ & $\mathbf{0.680\pm0.191}$ \\
+ & Acc. & $80.25\pm11.21$ & $83.50\pm9.43$ & $79.85\pm10.02$ & $80.22\pm11.15$ & $76.65\pm12.19$ & $80.61\pm10.26$ & $\mathbf{84.00\pm9.56}$ \\
+ & $\kappa$ & $0.605\pm0.224$ & $0.670\pm0.189$ & $0.597\pm0.200$ & $0.604\pm0.223$ & $0.533\pm0.244$ & $0.612\pm0.205$ & $\mathbf{0.680\pm0.191}$ \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
