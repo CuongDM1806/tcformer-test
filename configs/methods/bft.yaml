@@ -15,3 +15,9 @@ datasets:
   bcic2b: {}
   zhou2016: {}
   openbmi: {}
+variants:
+  bft_a:
+    description: BFT-A (augmentation views) instead of BFT-D
+    method_settings:
+      bft: {variant: BFT-A, K: 10, temperature: 0.25, ranker_lr: 0.001, ranker_epoch: 20, test_batch: 8,
+            steps: 1, stride: 1}
