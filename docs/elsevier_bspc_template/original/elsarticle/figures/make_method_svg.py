@@ -225,7 +225,7 @@ def side_label(x_right, y_mid, lines, color):
         lines = VI_SIDE.get(tuple(lines), lines)
     n = len(lines)
     for i, line in enumerate(lines):
-        text(x_right, y_mid + 8 + (i - (n - 1) / 2) * 27, line, FS_NAME, True, color, anchor='end')
+        text(x_right, y_mid + 8 + (i - (n - 1) / 2) * 26, line, FS_NAME, True, color, anchor='end')
 
 
 def bracket(x, y0, y1, color, name='bracket'):
@@ -304,12 +304,12 @@ TOP = 16
 SECTION_START = len(out)
 
 # ============================ (a) SSM backbone ============================
-CXA = 418
-SW, SH, SG = 420, 40, 5                    # bar width, height, gap
-MOD_GAP = 38
-BRACKET_X = CXA - SW / 2 - 22
-NAME_X = BRACKET_X - 16
-SHORTCUT_X = CXA + SW / 2 + 24
+CXA = 414
+SW, SH, SG = 464, 48, 6                    # bar width, height, gap
+MOD_GAP = 42
+BRACKET_X = CXA - SW / 2 - 14
+NAME_X = BRACKET_X - 10
+SHORTCUT_X = CXA + SW / 2 + 22
 LABEL_X = CXA + 16
 y = TOP + 84
 
@@ -453,10 +453,10 @@ shape_label(CXA + 22, y + 78, '64-dim feature')
 A_BOTTOM = y + 104
 
 # ============================ (b) adaptation head ============================
-CXH = 1118
-HW_ = 384
-H_BRACKET_X = CXH - HW_ / 2 - 18
-H_NAME_X = H_BRACKET_X - 13
+CXH = 1126
+HW_ = 436
+H_BRACKET_X = CXH - HW_ / 2 - 12
+H_NAME_X = H_BRACKET_X - 10
 y = TOP + 84
 group('head_input')
 rect(CXH - 150, y, 300, 54, COL['bb'][0], COL['bb'][1], rx=12, width=2.6)

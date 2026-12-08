@@ -100,7 +100,7 @@ Trên cơ sở đó, chúng tôi đề xuất SSM-DAN, một khung giải mã MI
 
 \begin{figure*}[p]
     \centering
-    \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{figures/method_overview_vi_ab.pdf}
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{figures/method_overview_vi_ab.pdf}
     \caption{Kiến trúc SSM-DAN: (a) backbone SSM và (b) đầu thích ứng. Kích thước ghi theo kênh $\times$ thời gian; $\|$: phép ghép; $\oplus$: phép cộng; $\times N$: các khối SSM xếp chồng với chiều quét xen kẽ.}
     \label{fig:architecture_overview}
 \end{figure*}
@@ -310,7 +310,7 @@ trong đó $P$ là độ chính xác, $N$ là số lớp và $T$ là cửa sổ 
 \section{Kết quả}
 \label{sec:results}
 
-Các phương pháp được so sánh trong từng nhóm có cùng mức truy cập dữ liệu đích (Mục~\ref{subsec:baselines}), và mọi thống kê được tính trên giá trị của từng chủ thể đích đã lấy trung bình qua ba hạt giống. BCI IV-2a, với bốn lớp và độ chính xác thấp nhất trong ba bộ dữ liệu, là bộ khó nhất và cũng là nơi thích ứng được kỳ vọng có vai trò lớn nhất, nên là điểm khởi đầu tự nhiên.
+Các phương pháp được so sánh trong từng nhóm có cùng mức truy cập dữ liệu đích (Mục~\ref{subsec:baselines}), và mọi thống kê được tính trên giá trị của từng chủ thể đích đã lấy trung bình qua ba hạt giống. Trên BCI IV-2a, bức tranh rất rõ ràng (Bảng~\ref{tab:results_2a}). SSM-DAN đạt $75{,}66\%$ ($\kappa=0{,}675$) và vượt mọi mô hình chỉ huấn luyện trên dữ liệu nguồn trên cả chín chủ thể đích ($p_\mathrm{Holm}=0{,}0312$). Biến thể chỉ dùng nguồn của chính nó cho thấy mức chênh này đến từ đâu. Khi chưa thích ứng, kiến trúc không gian trạng thái ngang với TCFormer, mô hình mà khối tích chập đầu vào được kế thừa (62,69 so với 61,15\%), với ít hơn khoảng một phần tư số tham số (98,4 so với 127,2~K), rồi thích ứng tăng thêm 13 điểm trên nền đó. Cho các phương pháp cơ sở cùng mức truy cập dữ liệu đích cũng không thu hẹp được khoảng cách. Khi chỉ dùng các phiên trước không nhãn, SSM-DAN (UDA Giai đoạn~1) đạt 71,22\%, so với 57,97\% của RMETNet, và cao hơn trên mọi chủ thể đích; khi được dùng các lần thử đánh giá tại thời điểm kiểm thử, SSM-DAN (IM-TTA) vượt có ý nghĩa BFT và vượt T-TIME, phương pháp cơ sở mạnh nhất, trên sáu trong chín chủ thể đích. Chính việc kết hợp cả hai giai đoạn đã tạo nên khác biệt cho mô hình đầy đủ, cao hơn T-TIME gần mười điểm với ITR 13,08~bit/phút, khoảng một rưỡi lần giá trị tốt nhất của các phương pháp cơ sở (8,49).
 
 \begin{sidewaystable}
 \centering
@@ -354,7 +354,6 @@ CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 
 \end{tabular}
 \end{sidewaystable}
 
-Trên bộ dữ liệu này, bức tranh rất rõ ràng (Bảng~\ref{tab:results_2a}). SSM-DAN đạt $75{,}66\%$ ($\kappa=0{,}675$) và vượt mọi mô hình chỉ huấn luyện trên dữ liệu nguồn trên cả chín chủ thể đích ($p_\mathrm{Holm}=0{,}0312$). Biến thể chỉ dùng nguồn của chính nó cho thấy mức chênh này đến từ đâu. Khi chưa thích ứng, kiến trúc không gian trạng thái ngang với TCFormer, mô hình mà khối tích chập đầu vào được kế thừa (62,69 so với 61,15\%), với ít hơn khoảng một phần tư số tham số (98,4 so với 127,2~K), rồi thích ứng tăng thêm 13 điểm trên nền đó. Cho các phương pháp cơ sở cùng mức truy cập dữ liệu đích cũng không thu hẹp được khoảng cách. Khi chỉ dùng các phiên trước không nhãn, SSM-DAN (UDA Giai đoạn~1) đạt 71,22\%, so với 57,97\% của RMETNet, và cao hơn trên mọi chủ thể đích; khi được dùng các lần thử đánh giá tại thời điểm kiểm thử, SSM-DAN (IM-TTA) vượt có ý nghĩa BFT và vượt T-TIME, phương pháp cơ sở mạnh nhất, trên sáu trong chín chủ thể đích. Chính việc kết hợp cả hai giai đoạn đã tạo nên khác biệt cho mô hình đầy đủ, cao hơn T-TIME gần mười điểm với ITR 13,08~bit/phút, khoảng một rưỡi lần giá trị tốt nhất của các phương pháp cơ sở (8,49).
 
 
 \begin{sidewaystable}
@@ -440,15 +439,6 @@ CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 &
 
 Zhou2016 chỉ có bốn chủ thể đích, quá ít để bất kỳ chênh lệch nào đạt ý nghĩa thống kê, nên điều bộ dữ liệu này có thể cho thấy là độ chính xác trung bình và độ ổn định (Bảng~\ref{tab:results_zhou}). SSM-DAN đạt 83,94\% và ổn định nhất giữa các chủ thể đích, với độ lệch chuẩn chỉ 1,57 điểm, đồng thời vượt mọi mô hình chỉ dùng nguồn trên từng chủ thể. Giữa các phương pháp thích ứng với phiên đánh giá, kết quả hội tụ: T-TIME cao hơn khoảng một điểm về trung bình, còn BFT gần với SSM-DAN (IM-TTA). Ở Giai đoạn~1, SSM-DAN và RMETNet tương đương nhau, và chính thích ứng tại thời điểm kiểm thử đã đưa mô hình đầy đủ vượt lên trên cả hai, một xu hướng mà Mục~\ref{sec:discussion} liên hệ với đặc điểm của bộ dữ liệu này.
 
-Hình~\ref{fig:paired} cho thấy các giá trị trung bình này đúng trên từng chủ thể đích. Trên cả hai bộ BCI, SSM-DAN cao hơn phương pháp cơ sở mạnh nhất ở tám trong chín chủ thể đích, còn trên Zhou2016, bốn chủ thể đích phân bố hai phía quanh T-TIME, phù hợp với sự hội tụ nêu trên.
-
-\begin{figure*}[!htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/subject_paired.pdf}
-\caption{Độ chính xác theo từng chủ thể đích của SSM-DAN so với phương pháp cơ sở mạnh nhất trên mỗi bộ dữ liệu (độ chính xác trung bình cao nhất trong Bảng~\ref{tab:results_2a}--\ref{tab:results_zhou}), lấy trung bình trên ba hạt giống. Mỗi đường nối hai giá trị độ chính xác của một chủ thể đích; xanh lam: SSM-DAN cao hơn, cam: thấp hơn. Đường đen: giá trị trung bình.}
-\label{fig:paired}
-\end{figure*}
-
 
 \begin{figure*}[!htbp]
 \centering
@@ -459,7 +449,14 @@ Hình~\ref{fig:paired} cho thấy các giá trị trung bình này đúng trên 
 
 Độ chính xác trung bình vẫn có thể che giấu một mô hình thiên về lớp dễ, một rủi ro đặc thù của thích ứng tại thời điểm kiểm thử, vì hàm mục tiêu entropy có thể dồn dự đoán vào một vài lớp. Các ma trận nhầm lẫn trung bình ở Hình~\ref{fig:classwise} cho thấy điều này không xảy ra: macro-F1 bám sát độ chính xác trên mọi bộ dữ liệu và không lớp nào bị bỏ sót một cách hệ thống. Các lỗi còn lại cũng hợp lý về mặt sinh lý. Trên BCI IV-2a, tưởng tượng chân thường bị nhầm nhất với tưởng tượng lưỡi, hai nhiệm vụ được biểu diễn gần đường giữa của vỏ não cảm giác--vận động, trong khi các lớp tay có tính lệch bên được nhận dạng tốt nhất.
 
-Cuối cùng, Bảng~\ref{tab:published} đối chiếu các kết quả này với độ chính xác được công bố trong các bài báo gốc. Các giá trị công bố được thu thập theo những giao thức khác nhau, phần lớn ít khắt khe hơn giao thức của nghiên cứu này, nên không thể so sánh trực tiếp. Bài báo T-TIME và BFT chỉ đánh giá hai lớp tay trái và tay phải, trong khi BCI IV-2a và Zhou2016 ở đây có bốn và ba lớp. Nhiều nghiên cứu huấn luyện và kiểm thử trên cùng một phiên, và EEGEncoder còn huấn luyện trên phiên đầu của chính các chủ thể kiểm thử; ở đây, chủ thể đích không xuất hiện khi huấn luyện và được đánh giá trên một phiên ghi vào ngày khác. Mã nguồn công bố của SATrans-Net và RMETNet chọn epoch theo nhãn của tập đánh giá, và RMETNet thích ứng trực tiếp trên các lần thử đánh giá, còn ở đây mô hình được chọn chỉ từ dữ liệu nguồn và Giai đoạn~1 chỉ dùng các phiên trước, không nhãn. Các khác biệt này giải thích vì sao phần lớn kết quả chạy lại thấp hơn giá trị công bố trên BCI IV-2a. Khi giao thức gần với nghiên cứu này, chênh lệch nhỏ. Benchmark của TCFormer \cite{altaheri2025tcformer} dùng cùng cách chia phiên và chủ yếu chỉ khác ở việc lấy trung bình năm hạt giống; kết quả chạy lại của TCFormer và ATCNet chênh không quá ba điểm so với benchmark này trên cả hai bộ BCI, còn EEG Conformer cao hơn. Trên BCI IV-2b, nơi dịch chuyển giữa các phiên nhỏ hơn, một số kết quả chạy lại bằng hoặc cao hơn giá trị công bố, ví dụ SATrans-Net (80,40 so với 79,64\%).
+Các kết quả theo từng chủ thể đích cũng cho thấy SSM-DAN ít phụ thuộc vào hạt giống ngẫu nhiên (Hình~\ref{fig:seed_spread}). Ba lần chạy với ba hạt giống khác nhau cho kết quả chênh nhau không quá một điểm trên mọi bộ dữ liệu. Mức chênh này nhỏ hơn nhiều so với khoảng cách giữa SSM-DAN và phương pháp cơ sở mạnh nhất trên BCI IV-2a và BCI IV-2b, nên SSM-DAN vẫn dẫn đầu ở đó với bất kỳ hạt giống nào.
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/seed_spread.pdf}
+\caption{Mức dao động giữa các hạt giống của từng phương pháp trên (a) BCI IV-2a, (b) BCI IV-2b và (c) Zhou2016, với các biến thể SSM-DAN theo thứ tự cột của Bảng~\ref{tab:results_2a}--\ref{tab:results_zhou}. Mỗi chấm là độ chính xác trung bình trên các chủ thể đích của một hạt giống, tính so với trung bình trên các hạt giống; thanh ngang trải từ hạt giống thấp nhất đến cao nhất, nên thanh càng ngắn thì kết quả càng ít phụ thuộc vào hạt giống. Hạt giống 0--2, trừ SSM-DAN (source-only) và SSM-DAN (IM-TTA) trên Zhou2016 (hạt giống 1 và 2).}
+\label{fig:seed_spread}
+\end{figure*}
 
 \begin{table*}[!htbp]
 \centering
@@ -490,6 +487,9 @@ BFT~\cite{li2026bft} & (e) & 77.47$^{\dagger}$ & -- & 84.38$^{\dagger}$ & 62.73 
 (a) Cùng cách chia phiên như ở đây, mô hình epoch cuối lấy trung bình trên năm hạt giống, tiền xử lý riêng theo mô hình. (b) Không có kết quả liên chủ thể; con số 74,48\% trên BCI IV-2a huấn luyện trên phiên~1 của mọi chủ thể, kể cả chủ thể kiểm thử. (c) LOSO không nêu cách chia phiên, lấy độ chính xác kiểm thử cao nhất theo epoch. (d) Một phiên cho mỗi chủ thể, chủ thể bị giữ lại được dùng làm đích cho MMD/RA, trung bình năm epoch tốt nhất. (e) Thích ứng tại thời điểm kiểm thử trực tuyến chỉ trên phiên~1. $^{\dagger}$Tác vụ hai lớp (tay trái so với tay phải).
 \end{minipage}
 \end{table*}
+
+Cuối cùng, Bảng~\ref{tab:published} đối chiếu các kết quả này với độ chính xác được công bố trong các bài báo gốc. Các giá trị công bố được thu thập theo những giao thức khác nhau, phần lớn ít khắt khe hơn giao thức của nghiên cứu này, nên không thể so sánh trực tiếp. Bài báo T-TIME và BFT chỉ đánh giá hai lớp tay trái và tay phải, trong khi BCI IV-2a và Zhou2016 ở đây có bốn và ba lớp. Nhiều nghiên cứu huấn luyện và kiểm thử trên cùng một phiên, và EEGEncoder còn huấn luyện trên phiên đầu của chính các chủ thể kiểm thử; ở đây, chủ thể đích không xuất hiện khi huấn luyện và được đánh giá trên một phiên ghi vào ngày khác. Mã nguồn công bố của SATrans-Net và RMETNet chọn epoch theo nhãn của tập đánh giá, và RMETNet thích ứng trực tiếp trên các lần thử đánh giá, còn ở đây mô hình được chọn chỉ từ dữ liệu nguồn và Giai đoạn~1 chỉ dùng các phiên trước, không nhãn. Các khác biệt này giải thích vì sao phần lớn kết quả chạy lại thấp hơn giá trị công bố trên BCI IV-2a. Khi giao thức gần với nghiên cứu này, chênh lệch nhỏ. Benchmark của TCFormer \cite{altaheri2025tcformer} dùng cùng cách chia phiên và chủ yếu chỉ khác ở việc lấy trung bình năm hạt giống; kết quả chạy lại của TCFormer và ATCNet chênh không quá ba điểm so với benchmark này trên cả hai bộ BCI, còn EEG Conformer cao hơn. Trên BCI IV-2b, nơi dịch chuyển giữa các phiên nhỏ hơn, một số kết quả chạy lại bằng hoặc cao hơn giá trị công bố, ví dụ SATrans-Net (80,40 so với 79,64\%).
+
 
 \section{Nghiên cứu loại bỏ thành phần}
 \label{sec:ablation}
@@ -527,23 +527,25 @@ Bộ dữ liệu & Thước đo & \colhead{Chỉ huấn\\luyện trên\\nguồn}
 \end{adjustbox}
 \end{table*}
 
-Bảng~\ref{tab:ablation} lần lượt bỏ từng thành phần và bổ sung OpenBMI (Mục~\ref{subsec:openbmi}) như một tập chủ thể lớn hơn; biến thể không có thích ứng miền được huấn luyện không có AutoDIAL và các hàm mất mát căn chỉnh của Giai đoạn~1 nhưng vẫn giữ RA và IM-TTA. Trên BCI IV-2a, mọi thành phần đều quan trọng, và bỏ bất kỳ thành phần nào cũng làm giảm độ chính xác có ý nghĩa. Các bộ dữ liệu còn lại cho một bức tranh nhiều sắc thái hơn. Mô hình đầy đủ vẫn dẫn đầu trên BCI IV-2b với mức chênh nhỏ, biến thể không có RA nhỉnh hơn trên Zhou2016, còn trên OpenBMI, bỏ RA làm độ chính xác tăng gần bốn điểm ở mọi hạt giống, trong khi IM-TTA vẫn có lợi rõ rệt và hai biến thể không có thích ứng miền chỉ cách mô hình đầy đủ khoảng nửa điểm, với chiều chênh lệch thay đổi giữa các hạt giống. Hai phép so sánh bổ sung, thực hiện sau các thí nghiệm chính và không hiệu chỉnh Holm, lý giải các khác biệt này. Hình~\ref{fig:ablation_delta} tóm tắt bảng dưới dạng mức thay đổi so với mô hình đầy đủ.
+Bảng~\ref{tab:ablation} lần lượt bỏ từng thành phần và bổ sung OpenBMI (Mục~\ref{subsec:openbmi}) như một tập chủ thể lớn hơn; biến thể không có thích ứng miền được huấn luyện không có AutoDIAL và các hàm mất mát căn chỉnh của Giai đoạn~1 nhưng vẫn giữ RA và IM-TTA. Trên BCI IV-2a, mọi thành phần đều quan trọng, và bỏ bất kỳ thành phần nào cũng làm giảm độ chính xác có ý nghĩa. Các bộ dữ liệu còn lại cho một bức tranh nhiều sắc thái hơn. Mô hình đầy đủ vẫn dẫn đầu trên BCI IV-2b với mức chênh nhỏ, biến thể không có RA nhỉnh hơn trên Zhou2016, còn trên OpenBMI, bỏ RA làm độ chính xác tăng gần bốn điểm ở mọi hạt giống, trong khi IM-TTA vẫn có lợi rõ rệt và hai biến thể không có thích ứng miền chỉ cách mô hình đầy đủ khoảng nửa điểm, với chiều chênh lệch thay đổi giữa các hạt giống.
 
-\begin{figure*}[!htbp]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/ablation_delta.pdf}
-\caption{Mức thay đổi độ chính xác của mỗi biến thể loại bỏ thành phần so với SSM-DAN dùng tham chiếu RA theo phiên~1 (Bảng~\ref{tab:ablation}), tính bằng điểm phần trăm; đỏ: thấp hơn, xanh lam: cao hơn. $^{b}$Không dùng IM-TTA (kết quả Giai đoạn~1).}
-\label{fig:ablation_delta}
+\includegraphics[width=\textwidth]{figures/tta_gain.pdf}
+\caption{Mức tăng nhờ IM-TTA trên từng chủ thể đích của SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Trục hoành: độ chính xác sau Giai đoạn~1, trước IM-TTA; trục tung: độ chính xác sau IM-TTA trừ độ chính xác trước IM-TTA; xanh lam: cao hơn, cam: thấp hơn. Mỗi điểm được lấy trung bình trên các hạt giống 0--2 (OpenBMI: hạt giống 1 và 2); $p$: kiểm định hạng có dấu Wilcoxon hai phía, không tính cho bốn chủ thể đích của Zhou2016.}
+\label{fig:tta_gain}
 \end{figure*}
 
-Phép thứ nhất kiểm tra liệu căn chỉnh ở mức đặc trưng có còn hữu ích khi không có RA. Bỏ thích ứng miền khỏi biến thể không có RA, trong một đợt chạy sau có chạy lại cả biến thể này, làm giảm độ chính xác Giai đoạn~1 trên mọi bộ dữ liệu: từ 3,00 đến 7,50 điểm trên ba bộ dữ liệu chuẩn (từ 67,23, 83,27 và 82,89\% trên BCI IV-2a, BCI IV-2b và Zhou2016) và 1,84 điểm trên OpenBMI (từ 82,02\%), mức giảm sau cùng lặp lại ở mọi hạt giống. Phép thứ hai tìm hiểu vì sao tham chiếu RA cố định thất bại trên OpenBMI. Sau khi làm trắng bằng tham chiếu phiên~1, năng lượng lần thử của phiên đánh giá trôi trên OpenBMI nhiều hơn hẳn hai bộ BCI: trung vị giữa các chủ thể bằng 1,64 lần phiên~1, và hơn hai lần ở 17 trong 54 chủ thể, so với trung vị 1,01 trên BCI IV-2a và 1,00 trên BCI IV-2b (Hình~\ref{fig:energy}). Ngược lại, năng lượng thô của lần thử gần như không đổi giữa hai phiên OpenBMI (tỉ lệ trung vị 0,98), nên độ trôi này phản ánh sự thay đổi hiệp phương sai không gian mà tham chiếu cố định không còn làm trắng được. Ước lượng lại tham chiếu từ chính các lần thử không nhãn của từng phiên, cũng là các lần thử mà IM-TTA sử dụng, giúp lấy lại 3,87 điểm trên OpenBMI ở mọi hạt giống và 1,58 điểm trên BCI IV-2a (7 trong 9 chủ thể đích, $p=0{,}039$), với thay đổi nhỏ hơn trên Zhou2016 (0,50) và BCI IV-2b (0,13); trên các chủ thể đích của OpenBMI, mức tăng lớn dần theo độ trôi năng lượng (Spearman $\rho=0{,}29$, $p=0{,}035$; Hình~\ref{fig:energy}).
+Ngoài các giá trị trung bình trong Bảng~\ref{tab:ablation}, Hình~\ref{fig:tta_gain} tách riêng đóng góp của IM-TTA trên từng chủ thể đích. IM-TTA nâng độ chính xác trên cả chín chủ thể đích của BCI IV-2a (trung bình 4,44 điểm, Wilcoxon $p=0{,}004$), cả bốn chủ thể đích của Zhou2016 (5,39 điểm) và 47 trong 54 chủ thể đích của OpenBMI (3,57 điểm, $p<0{,}001$), và mức tăng lớn nhất, tới 20,49 điểm, thuộc về những chủ thể đích mà Giai đoạn~1 còn yếu nhất. Trên BCI IV-2b, nơi Giai đoạn~1 đã đạt độ chính xác cao, mức thay đổi nằm trong khoảng từ $-0{,}94$ đến $+1{,}98$ điểm.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\columnwidth]{figures/energy_gain.pdf}
-\caption{Độ trôi năng lượng và mức tăng của tham chiếu RA theo từng phiên trên mỗi chủ thể đích. Trục hoành: trung vị năng lượng lần thử của (các) phiên đánh giá chia cho của (các) phiên tham chiếu, cả hai được làm trắng bằng tham chiếu ước lượng trên (các) phiên tham chiếu (thang logarit). Trục tung: độ chính xác với tham chiếu theo từng phiên trừ độ chính xác với tham chiếu theo phiên~1, lấy trung bình trên các hạt giống có cho cả hai (BCI IV-2a: ba; BCI IV-2b và OpenBMI: hạt giống 1 và 2).}
+\includegraphics[width=\textwidth]{figures/energy_gain.pdf}
+\caption{Độ trôi năng lượng và mức tăng của tham chiếu RA theo từng phiên trên mỗi chủ thể đích: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho$ là hệ số tương quan Spearman, không tính cho bốn chủ thể đích của Zhou2016. Trục hoành: trung vị năng lượng lần thử của (các) phiên đánh giá chia cho của (các) phiên tham chiếu, cả hai được làm trắng bằng tham chiếu ước lượng trên (các) phiên tham chiếu (thang logarit). Trục tung: độ chính xác với tham chiếu theo từng phiên trừ độ chính xác với tham chiếu theo phiên~1, lấy trung bình trên các hạt giống có cho cả hai (BCI IV-2a: ba; BCI IV-2b, Zhou2016 và OpenBMI: hạt giống 1 và 2).}
 \label{fig:energy}
-\end{figure}
+\end{figure*}
+
+Hai phép so sánh bổ sung, thực hiện sau các thí nghiệm chính và không hiệu chỉnh Holm, lý giải các khác biệt này. Phép thứ nhất kiểm tra liệu căn chỉnh ở mức đặc trưng có còn hữu ích khi không có RA. Bỏ thích ứng miền khỏi biến thể không có RA, trong một đợt chạy sau có chạy lại cả biến thể này, làm giảm độ chính xác Giai đoạn~1 trên mọi bộ dữ liệu: từ 3,00 đến 7,50 điểm trên ba bộ dữ liệu chuẩn (từ 67,23, 83,27 và 82,89\% trên BCI IV-2a, BCI IV-2b và Zhou2016) và 1,84 điểm trên OpenBMI (từ 82,02\%), mức giảm sau cùng lặp lại ở mọi hạt giống. Phép thứ hai tìm hiểu vì sao tham chiếu RA cố định thất bại trên OpenBMI. Sau khi làm trắng bằng tham chiếu phiên~1, năng lượng lần thử của phiên đánh giá trôi trên OpenBMI nhiều hơn hẳn hai bộ BCI: trung vị giữa các chủ thể bằng 1,64 lần phiên~1, và hơn hai lần ở 17 trong 54 chủ thể, so với trung vị 1,10 trên BCI IV-2a, 0,97 trên BCI IV-2b và 0,99 trên Zhou2016 (Hình~\ref{fig:energy}a--c). Ngược lại, năng lượng thô của lần thử gần như không đổi giữa hai phiên OpenBMI (tỉ lệ trung vị 0,98), nên độ trôi này phản ánh sự thay đổi hiệp phương sai không gian mà tham chiếu cố định không còn làm trắng được. Ước lượng lại tham chiếu từ chính các lần thử không nhãn của từng phiên, cũng là các lần thử mà IM-TTA sử dụng, giúp lấy lại 3,87 điểm trên OpenBMI ở mọi hạt giống và 1,58 điểm trên BCI IV-2a (7 trong 9 chủ thể đích, $p=0{,}039$), với thay đổi nhỏ hơn trên Zhou2016 (0,50) và BCI IV-2b (0,13); trên các chủ thể đích của OpenBMI, mức tăng lớn dần theo độ trôi năng lượng (Spearman $\rho=0{,}29$, $p=0{,}035$; Hình~\ref{fig:energy}d).
 
 Với tham chiếu này, IM-TTA vẫn tăng 1,75 điểm trên BCI IV-2a (8 trong 9, $p=0{,}008$) và 2,33 điểm trên Zhou2016, nhưng gần như không tăng trên OpenBMI (0,10 điểm, không quá 0,19 điểm ở bất kỳ hạt giống nào).
 
