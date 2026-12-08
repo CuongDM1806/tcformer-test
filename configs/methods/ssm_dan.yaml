@@ -71,6 +71,9 @@ variants:
     domain_adaptation: false
     adaptation_kwargs: {feature_alignment: none, target_im_weight: 0.0, adversarial_weight: 0.0,
                         mmd_weight: 0.0, temporal_mmd_weight: 0.0}
+  no_autodial:
+    description: without AutoDIAL feature normalization in Stage 1 (other Stage-1 losses, RA and IM-TTA kept)
+    adaptation_kwargs: {feature_alignment: none}
   per_session_ra:
     description: every session whitened by its own label-free RA reference
     preprocessing: {ra_reference: per_session}
