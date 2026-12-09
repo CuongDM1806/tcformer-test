@@ -218,6 +218,9 @@ class SSMDAN(ClassificationModule):
         im_tta_steps: int = 5,
         im_tta_lr: float = 1e-4,
         im_tta_diversity_weight: float = 1.0,
+        tta_mode: str = "batch",
+        online_window: int = 8,
+        online_steps: int = 1,
         **kwargs,
     ):
         backbone_kwargs, kwargs = split_backbone_kwargs(dict(kwargs))
@@ -227,6 +230,10 @@ class SSMDAN(ClassificationModule):
             raise ValueError("feature_alignment must be 'none' or 'autodial'.")
         if min(target_im_weight, im_tta_steps, im_tta_diversity_weight) < 0 or im_tta_lr <= 0:
             raise ValueError("Adaptation weights and IM-TTA steps must be non-negative.")
+        if tta_mode not in ("batch", "online"):
+            raise ValueError("tta_mode must be 'batch' or 'online'.")
+        if online_window < 2 or online_steps < 0:
+            raise ValueError("online_window must be >= 2 and online_steps >= 0.")
         # One AutoDIAL mixing weight per feature group: the three temporal-kernel
         # groups of the convolutional shortcut and the selective-SSM group.
         self.domain_norm = (
@@ -249,6 +256,11 @@ class SSMDAN(ClassificationModule):
         self.im_tta_steps = int(im_tta_steps)
         self.im_tta_lr = float(im_tta_lr)
         self.im_tta_diversity_weight = float(im_tta_diversity_weight)
+        # "batch": Stage 2 sees the whole evaluation set before predicting (transductive).
+        # "online": causal stream, as in T-TIME and BFT (see predict_online).
+        self.tta_mode = tta_mode
+        self.online_window = int(online_window)
+        self.online_steps = int(online_steps)
 
     # ----------------------------------------------------------------- inference
     def forward(self, x: Tensor, domain: str | None = None) -> Tensor:
@@ -492,3 +504,84 @@ class SSMDAN(ClassificationModule):
         # Dropout stays off; BatchNorm keeps using target batch statistics.
         self.eval()
         return final_stats
+
+    # ------------------------------------------------------------ Stage 2, online
+    def predict_online(self, target_loader, adapt: bool = True) -> Tensor:
+        """Causal Stage 2 over the evaluation trials in recording order.
+
+        Trials arrive one at a time, as in T-TIME and BFT. Trial ``i`` is
+        predicted from trials ``<= i`` only: BatchNorm uses the statistics of the
+        last ``online_window`` trials (Stage-1 running statistics for the first
+        trial), and the AutoDIAL target statistics start from Stage 1 (earlier
+        target sessions) and switch to the moments of the evaluation trials seen
+        so far once a full window has arrived. After the prediction, if
+        ``adapt``, ``online_steps`` InfoMax steps on the last window update the
+        backbone BatchNorm affine parameters; the update only affects later
+        trials. Labels in the loader are never read. Returns the logits.
+        """
+        device = next(self.parameters()).device
+        trials = torch.cat([batch[0] if isinstance(batch, (tuple, list)) else batch
+                            for batch in target_loader])
+        self._inference_domain = "target"
+        self.eval()
+        for parameter in self.parameters():
+            parameter.requires_grad_(False)
+
+        batch_norms = [m for m in self.model.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+        saved_momentum = [m.momentum for m in batch_norms]
+        parameters = []
+        for module in batch_norms:
+            module.momentum = 0.0      # train mode: batch statistics, running buffers left unchanged
+            if module.affine:
+                module.weight.requires_grad_(True)
+                module.bias.requires_grad_(True)
+                parameters.extend((module.weight, module.bias))
+        optimizer = torch.optim.Adam(parameters, lr=self.im_tta_lr) if adapt and parameters else None
+
+        def batch_statistics(enabled: bool):
+            for module in batch_norms:
+                module.train(enabled)
+
+        window_size = self.online_window
+        feature_sum = square_sum = None
+        seen = 0
+        logits = []
+        try:
+            for index in range(trials.size(0)):
+                window = trials[max(0, index - window_size + 1):index + 1].to(device)
+                batch_statistics(window.size(0) > 1)
+                with torch.no_grad():
+                    features = self.model.extract_features(window)
+                    newest = features[-1].double()
+                    feature_sum = newest.clone() if feature_sum is None else feature_sum + newest
+                    square_sum = newest.square() if square_sum is None else square_sum + newest.square()
+                    seen += 1
+                    if self.domain_norm is not None:
+                        if self.recalibrate_target_statistics and seen >= window_size:
+                            mean = feature_sum / seen
+                            var = ((square_sum - seen * mean.square()) / (seen - 1)).clamp_min(0.0)
+                            self.domain_norm.set_target_statistics(mean.float(), var.float())
+                        features = self.domain_norm(features, "target")
+                    logits.append(self.model.classify_features(self.aligner(features))[-1].cpu())
+
+                if optimizer is not None and window.size(0) >= window_size:
+                    batch_statistics(True)
+                    with torch.enable_grad():
+                        for _ in range(self.online_steps):
+                            probabilities = self.forward(window).softmax(dim=1)
+                            conditional = -(probabilities * probabilities.clamp_min(1e-6).log()).sum(dim=1).mean()
+                            marginal = probabilities.mean(dim=0)
+                            marginal_entropy = -(marginal * marginal.clamp_min(1e-6).log()).sum()
+                            loss = conditional - self.im_tta_diversity_weight * marginal_entropy
+                            optimizer.zero_grad(set_to_none=True)
+                            loss.backward()
+                            optimizer.step()
+        finally:
+            for module, momentum in zip(batch_norms, saved_momentum):
+                module.momentum = momentum
+            for parameter in self.parameters():
+                parameter.requires_grad_(False)
+            self.eval()
+        self.print(f"Online Stage 2 | adapt={adapt} | window={window_size} | steps={self.online_steps} | "
+                   f"lr={self.im_tta_lr:g} | trials={trials.size(0)}")
+        return torch.stack(logits)

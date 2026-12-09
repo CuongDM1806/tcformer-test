@@ -9,6 +9,11 @@ Lightning methods (SSM-DAN, its variants and the end-to-end baselines):
 3. Stage 2 (SSM-DAN): label-free adaptation on the evaluation trials.
 4. Score the evaluation session(s) (``test_*``) and the auxiliary all-session
    view (``all_sessions_*``); measure single-trial CPU latency.
+
+``stage1_checkpoints=DIR`` skips step 1 and loads ``DIR/S<id>.ckpt`` from an
+earlier run of the same configuration (for example to rerun Stage 2 only).
+With ``adaptation_kwargs.tta_mode: online`` steps 2-4 run causally, one trial
+at a time (``SSMDAN.predict_online``); the all-session view is then skipped.
 """
 import gc
 import os
@@ -92,7 +97,8 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     seed_everything(config["seed"])
     metrics = MetricsCallback(config.get("log_every_n_epochs", 10))
     checkpoint_name = f"S{subject_id:02d}"
-    for stale in (out_dir / "checkpoints").glob(f"{checkpoint_name}*.ckpt"):
+    reuse_dir = config.get("stage1_checkpoints")
+    for stale in ([] if reuse_dir else (out_dir / "checkpoints").glob(f"{checkpoint_name}*.ckpt")):
         stale.unlink()   # a rerun must not pick up an older checkpoint
     best = ModelCheckpoint(dirpath=out_dir / "checkpoints", filename=checkpoint_name, monitor="val_acc",
                            mode="max", save_top_k=1, save_last=False, auto_insert_metric_name=False)
@@ -101,16 +107,35 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     model = model_cls(**kwargs)
     param_count = sum(p.numel() for p in model.parameters())
 
+    online = getattr(model, "tta_mode", "batch") == "online"
+    if online and config["preprocessing"].get("ra_reference") == "per_session":
+        raise ValueError("Online Stage 2 needs a causal RA reference; per_session uses the whole evaluation session.")
+
     # ---------------- Stage 1 ----------------
-    started = time.time()
-    trainer.fit(model, datamodule=datamodule)
-    train_minutes = (time.time() - started) / 60
-    if not best.best_model_path:
-        raise RuntimeError(f"No source-validation checkpoint was saved for subject {subject_id}.")
-    model.load_state_dict(torch.load(best.best_model_path, map_location="cpu", weights_only=False)["state_dict"])
-    best_val_acc = float(best.best_model_score)
-    print(f"Best source-validation checkpoint | subject {subject_id} | val_acc={best_val_acc * 100:.2f}%",
-          flush=True)
+    if reuse_dir:
+        path = Path(reuse_dir) / f"{checkpoint_name}.ckpt"
+        if not path.exists():
+            raise FileNotFoundError(f"Stage-1 checkpoint not found: {path}")
+        datamodule.prepare_data()
+        datamodule.setup("fit")
+        state = torch.load(path, map_location="cpu", weights_only=False)
+        model.load_state_dict(state["state_dict"])
+        model.trainer = trainer      # self.print goes through the trainer
+        scores = [v.get("best_model_score") for k, v in state.get("callbacks", {}).items()
+                  if "ModelCheckpoint" in str(k) and isinstance(v, dict)]
+        best_val_acc = float(scores[0]) if scores and scores[0] is not None else float("nan")
+        train_minutes = None
+        print(f"Stage 1 reused from {path} | subject {subject_id} | val_acc={best_val_acc * 100:.2f}%", flush=True)
+    else:
+        started = time.time()
+        trainer.fit(model, datamodule=datamodule)
+        train_minutes = (time.time() - started) / 60
+        if not best.best_model_path:
+            raise RuntimeError(f"No source-validation checkpoint was saved for subject {subject_id}.")
+        model.load_state_dict(torch.load(best.best_model_path, map_location="cpu", weights_only=False)["state_dict"])
+        best_val_acc = float(best.best_model_score)
+        print(f"Best source-validation checkpoint | subject {subject_id} | val_acc={best_val_acc * 100:.2f}%",
+              flush=True)
 
     # Reuse the prepared loaders (trainer.test(datamodule=...) would reload every subject).
     test_loader = datamodule.test_dataloader()
@@ -119,8 +144,15 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     datamodule.target_dataset = datamodule.all_target_dataset = None
     gc.collect()
 
-    record = {"subject_id": subject_id, "best_val_acc": best_val_acc, "train_time_min": train_minutes,
-              "param_count": int(param_count)}
+    record = {"subject_id": subject_id, "best_val_acc": best_val_acc, "param_count": int(param_count)}
+    if train_minutes is not None:
+        record["train_time_min"] = train_minutes
+    if online:
+        record.update(_run_online(model, model_cls, kwargs, trainer, test_loader, config, subject_id,
+                                  datamodule_cls, gpu))
+        confusion_pct = np.asarray(record.pop("confusion_pct"))
+        return _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir,
+                              subject_id)
 
     # ---------------- same weights without IM-TTA ----------------
     if (config.get("evaluate_without_im_tta") and hasattr(model, "adapt_to_target")
@@ -158,6 +190,53 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
         print(f"TARGET SUBJECT {subject_id} {datamodule_cls.auxiliary_test_label} (auxiliary) | "
               f"acc={aux['acc'] * 100:.2f}%", flush=True)
 
+    return _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir, subject_id)
+
+
+def _online_scores(logits, labels, n_classes):
+    predictions = logits.argmax(dim=1)
+    counts = torch.zeros(n_classes, n_classes, dtype=torch.long)
+    for true, pred in zip(labels.tolist(), predictions.tolist()):
+        counts[true, pred] += 1
+    total = counts.sum().item()
+    observed = counts.trace().item() / total
+    expected = (counts.sum(dim=1).double() * counts.sum(dim=0).double()).sum().item() / total ** 2
+    kappa = (observed - expected) / (1 - expected) if expected < 1 else 0.0
+    loss = torch.nn.functional.cross_entropy(logits.float(), labels.long()).item()
+    return {"acc": observed, "loss": loss, "kappa": kappa}, counts
+
+
+def _run_online(model, model_cls, kwargs, trainer, test_loader, config, subject_id, datamodule_cls, gpu=0):
+    """Steps 2-4 in the causal stream (see SSMDAN.predict_online)."""
+    model.to(torch.device(f"cuda:{gpu}" if torch.cuda.is_available() else "cpu"))
+    labels = torch.cat([batch[1] for batch in test_loader])
+    n_classes = len(datamodule_cls.class_names)
+    record = {}
+    if config.get("evaluate_without_im_tta"):
+        reference = model_cls(**kwargs)
+        reference.load_state_dict(model.state_dict())
+        reference.to(next(model.parameters()).device)
+        reference.trainer = trainer
+        no_tta, _ = _online_scores(reference.predict_online(test_loader, adapt=False), labels, n_classes)
+        record.update({f"no_tta_{k}": v for k, v in no_tta.items()})
+        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA (online) | acc={no_tta['acc'] * 100:.2f}% | "
+              f"kappa={no_tta['kappa']:.4f}", flush=True)
+        del reference
+        gc.collect()
+    started = time.time()
+    test, counts = _online_scores(model.predict_online(test_loader, adapt=True), labels, n_classes)
+    record["test_time_s"] = time.time() - started
+    record.update({f"test_{k}": v for k, v in test.items()})
+    record["confusion_counts"] = counts.numpy().astype(int).tolist()
+    record["confusion_pct"] = (counts.double() / counts.sum(dim=1, keepdim=True).clamp_min(1) * 100).numpy()
+    if hasattr(model, "autodial_alpha") and model.autodial_alpha() is not None:
+        record["autodial_alpha"] = model.autodial_alpha()
+    print(f"TARGET SUBJECT {subject_id} {datamodule_cls.primary_test_label} (online) | acc={test['acc'] * 100:.2f}% | "
+          f"kappa={test['kappa']:.4f} | loss={test['loss']:.4f}", flush=True)
+    return record
+
+
+def _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir, subject_id):
     sample_x, _ = datamodule.test_dataset[0]
     record["cpu_latency_ms"] = measure_latency(model, (1, *sample_x.shape), device="cpu")
 

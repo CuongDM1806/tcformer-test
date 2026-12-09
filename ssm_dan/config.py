@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "configs"
 MERGED = ("preprocessing", "model_kwargs", "adaptation_kwargs", "method_settings")
 SCALARS = ("model", "runner", "max_epochs", "domain_adaptation", "evaluate_without_im_tta",
-           "log_every_n_epochs", "enable_progress_bar")
+           "log_every_n_epochs", "enable_progress_bar", "stage1_checkpoints")
 
 
 def load_yaml(path):

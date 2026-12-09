@@ -74,6 +74,12 @@ variants:
   no_autodial:
     description: without AutoDIAL feature normalization in Stage 1 (other Stage-1 losses, RA and IM-TTA kept)
     adaptation_kwargs: {feature_alignment: none}
+  online_tta:
+    description: >-
+      causal Stage 2 as in T-TIME and BFT: evaluation trials arrive one at a time, each is predicted
+      from the trials seen so far, then one InfoMax step on the last 8 trials updates the backbone
+      BatchNorm affine parameters (fixed session-1 RA reference)
+    adaptation_kwargs: {tta_mode: online, online_window: 8, online_steps: 1}
   per_session_ra:
     description: every session whitened by its own label-free RA reference
     preprocessing: {ra_reference: per_session}
