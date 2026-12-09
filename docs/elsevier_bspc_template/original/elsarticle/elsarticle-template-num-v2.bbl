@@ -1,0 +1,266 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{pfurtscheller1999erd}
+G.~Pfurtscheller, F.~H. Lopes~da Silva, Event-related {EEG/MEG} synchronization
+  and desynchronization: basic principles, Clinical Neurophysiology 110~(11)
+  (1999) 1842--1857.
+\newblock \href {https://doi.org/10.1016/S1388-2457(99)00141-8}
+  {\path{doi:10.1016/S1388-2457(99)00141-8}}.
+
+\bibitem{ramoser2000optimal}
+H.~Ramoser, J.~M{\"u}ller-Gerking, G.~Pfurtscheller, Optimal spatial filtering
+  of single trial {EEG} during imagined hand movement, IEEE Transactions on
+  Rehabilitation Engineering 8~(4) (2000) 441--446.
+\newblock \href {https://doi.org/10.1109/86.895946}
+  {\path{doi:10.1109/86.895946}}.
+
+\bibitem{ang2012filterbank}
+K.~K. Ang, Z.~Y. Chin, C.~Wang, C.~Guan, H.~Zhang, Filter bank common spatial
+  pattern algorithm on {BCI} competition {IV} datasets 2a and 2b, Frontiers in
+  Neuroscience 6 (2012) 39.
+\newblock \href {https://doi.org/10.3389/fnins.2012.00039}
+  {\path{doi:10.3389/fnins.2012.00039}}.
+
+\bibitem{schirrmeister2017deep}
+R.~T. Schirrmeister, J.~T. Springenberg, L.~D.~J. Fiederer, M.~Glasstetter,
+  K.~Eggensperger, M.~Tangermann, F.~Hutter, W.~Burgard, T.~Ball, Deep learning
+  with convolutional neural networks for {EEG} decoding and visualization,
+  Human Brain Mapping 38~(11) (2017) 5391--5420.
+\newblock \href {https://doi.org/10.1002/hbm.23730}
+  {\path{doi:10.1002/hbm.23730}}.
+
+\bibitem{lawhern2018eegnet}
+V.~J. Lawhern, A.~J. Solon, N.~R. Waytowich, S.~M. Gordon, C.~P. Hung, B.~J.
+  Lance, {EEGNet}: A compact convolutional neural network for {EEG}-based
+  brain--computer interfaces, Journal of Neural Engineering 15~(5) (2018)
+  056013.
+\newblock \href {https://doi.org/10.1088/1741-2552/aace8c}
+  {\path{doi:10.1088/1741-2552/aace8c}}.
+
+\bibitem{song2023eegconformer}
+Y.~Song, Q.~Zheng, B.~Liu, X.~Gao, {EEG Conformer}: Convolutional transformer
+  for {EEG} decoding and visualization, IEEE Transactions on Neural Systems and
+  Rehabilitation Engineering 31 (2023) 710--719.
+\newblock \href {https://doi.org/10.1109/TNSRE.2022.3230250}
+  {\path{doi:10.1109/TNSRE.2022.3230250}}.
+
+\bibitem{altaheri2023atcnet}
+H.~Altaheri, G.~Muhammad, M.~Alsulaiman, Physics-informed attention temporal
+  convolutional network for {EEG}-based motor imagery classification, IEEE
+  Transactions on Industrial Informatics 19~(2) (2023) 2249--2258.
+\newblock \href {https://doi.org/10.1109/TII.2022.3197419}
+  {\path{doi:10.1109/TII.2022.3197419}}.
+
+\bibitem{altaheri2025tcformer}
+H.~Altaheri, F.~Karray, A.-H. Karimi, Temporal convolutional transformer for
+  {EEG} based motor imagery decoding, Scientific Reports 15~(1) (2025) 32959.
+\newblock \href {https://doi.org/10.1038/s41598-025-16219-7}
+  {\path{doi:10.1038/s41598-025-16219-7}}.
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
+  {\L}.~Kaiser, I.~Polosukhin, Attention is all you need, in: Advances in
+  Neural Information Processing Systems, Vol.~30, 2017, pp. 5998--6008.
+
+\bibitem{gu2022s4}
+A.~Gu, K.~Goel, C.~R{\'e},
+  \href{https://openreview.net/forum?id=uYLFoz1vlAC}{Efficiently modeling long
+  sequences with structured state spaces}, in: International Conference on
+  Learning Representations, 2022.
+\newline\urlprefix\url{https://openreview.net/forum?id=uYLFoz1vlAC}
+
+\bibitem{gu2024mamba}
+A.~Gu, T.~Dao, \href{https://openreview.net/forum?id=tEYskw1VY2}{Mamba:
+  Linear-time sequence modeling with selective state spaces}, in: First
+  Conference on Language Modeling, 2024.
+\newline\urlprefix\url{https://openreview.net/forum?id=tEYskw1VY2}
+
+\bibitem{guo2025mimamba}
+M.~Guo, X.~Han, H.~Liu, J.~Zhu, J.~Zhang, Y.~Bai, G.~Ni, {MI-Mamba}: A hybrid
+  motor imagery electroencephalograph classification model with {Mamba}'s
+  global scanning, Annals of the New York Academy of Sciences 1544~(1) (2025)
+  242--253.
+\newblock \href {https://doi.org/10.1111/nyas.15288}
+  {\path{doi:10.1111/nyas.15288}}.
+
+\bibitem{yang2025stmamba}
+X.~Yang, Z.~Jia, Spatial-temporal {Mamba} network for {EEG}-based motor imagery
+  classification, in: Advanced Data Mining and Applications, Lecture Notes in
+  Computer Science, Springer Nature Singapore, 2025, pp. 418--432.
+\newblock \href {https://doi.org/10.1007/978-981-96-0821-8_28}
+  {\path{doi:10.1007/978-981-96-0821-8_28}}.
+
+\bibitem{jiang2024labram}
+W.-B. Jiang, L.-M. Zhao, B.-L. Lu, Large brain model for learning generic
+  representations with tremendous {EEG} data in {BCI}, in: International
+  Conference on Learning Representations, 2024.
+
+\bibitem{zhong2025eegdg}
+X.-C. Zhong, Q.~Wang, D.~Liu, Z.~Chen, J.-X. Liao, J.~Sun, Y.~Zhang, F.-L. Fan,
+  {EEG-DG}: A multi-source domain generalization framework for motor imagery
+  {EEG} classification, IEEE Journal of Biomedical and Health Informatics
+  29~(4) (2025) 2484--2495, first published online in 2024.
+\newblock \href {https://doi.org/10.1109/JBHI.2024.3431230}
+  {\path{doi:10.1109/JBHI.2024.3431230}}.
+
+\bibitem{long2015dan}
+M.~Long, Y.~Cao, J.~Wang, M.~I. Jordan, Learning transferable features with
+  deep adaptation networks, in: Proceedings of the 32nd International
+  Conference on Machine Learning, Vol.~37 of Proceedings of Machine Learning
+  Research, 2015, pp. 97--105.
+
+\bibitem{zhao2026rmetnet}
+Y.~Zhao, D.~He, F.~Ren, Q.~Xia, L.~Xu, G.~Xie, X.~Zhang, R.~Yang, S.~Zou,
+  B.~Jiang, {RMETNet}: A cross-subject motor imagery {EEG} signal
+  classification model based on {TSLANet} and {Riemannian} geometry features,
+  PLOS ONE 21~(4) (2026) e0347671.
+\newblock \href {https://doi.org/10.1371/journal.pone.0347671}
+  {\path{doi:10.1371/journal.pone.0347671}}.
+
+\bibitem{ganin2016dann}
+Y.~Ganin, E.~Ustinova, H.~Ajakan, P.~Germain, H.~Larochelle, F.~Laviolette,
+  M.~Marchand, V.~Lempitsky, Domain-adversarial training of neural networks,
+  Journal of Machine Learning Research 17~(59) (2016) 1--35.
+
+\bibitem{tang2020cdan}
+X.~Tang, X.~Zhang, Conditional adversarial domain adaptation neural network for
+  motor imagery {EEG} decoding, Entropy 22~(1) (2020) 96.
+\newblock \href {https://doi.org/10.3390/e22010096}
+  {\path{doi:10.3390/e22010096}}.
+
+\bibitem{carlucci2017autodial}
+F.~M. Carlucci, L.~Porzi, B.~Caputo, E.~Ricci, S.~Rota~Bul{\`o}, {AutoDIAL}:
+  Automatic {DomaIn} alignment layers, in: Proceedings of the IEEE
+  International Conference on Computer Vision (ICCV), 2017, pp. 5067--5075.
+
+\bibitem{zanini2018riemannian}
+P.~Zanini, M.~Congedo, C.~Jutten, S.~Said, Y.~Berthoumieu, Transfer learning: A
+  riemannian geometry framework with applications to brain--computer
+  interfaces, IEEE Transactions on Biomedical Engineering 65~(5) (2018)
+  1107--1116.
+\newblock \href {https://doi.org/10.1109/TBME.2017.2742541}
+  {\path{doi:10.1109/TBME.2017.2742541}}.
+
+\bibitem{li2024ttime}
+S.~Li, Z.~Wang, H.~Luo, L.~Ding, D.~Wu, {T-TIME}: Test-time information
+  maximization ensemble for plug-and-play {BCIs}, IEEE Transactions on
+  Biomedical Engineering 71~(2) (2024) 423--432.
+\newblock \href {https://doi.org/10.1109/TBME.2023.3303289}
+  {\path{doi:10.1109/TBME.2023.3303289}}.
+
+\bibitem{li2026bft}
+S.~Li, J.~Ouyang, Z.~Cui, Z.~Wang, T.~Jia, F.~Wan, D.~Wu, Backpropagation-free
+  test-time adaptation for lightweight {EEG}-based brain--computer interfaces,
+  IEEE Journal of Biomedical and Health Informatics (2026).
+\newblock \href {https://doi.org/10.1109/JBHI.2026.3725326}
+  {\path{doi:10.1109/JBHI.2026.3725326}}.
+
+\bibitem{liang2020shot}
+J.~Liang, D.~Hu, J.~Feng, Do we really need to access the source data? source
+  hypothesis transfer for unsupervised domain adaptation, in: Proceedings of
+  the 37th International Conference on Machine Learning, Vol. 119 of
+  Proceedings of Machine Learning Research, 2020, pp. 6028--6039.
+
+\bibitem{wang2021tent}
+D.~Wang, E.~Shelhamer, S.~Liu, B.~Olshausen, T.~Darrell, Tent: Fully test-time
+  adaptation by entropy minimization, in: International Conference on Learning
+  Representations, 2021.
+
+\bibitem{ingolfsson2020eegtcnet}
+T.~M. Ingolfsson, M.~Hersche, X.~Wang, N.~Kobayashi, L.~Cavigelli, L.~Benini,
+  {EEG-TCNet}: An accurate temporal convolutional network for embedded
+  motor-imagery brain--machine interfaces, in: Proc. IEEE International
+  Conference on Systems, Man, and Cybernetics (SMC), 2020, pp. 2958--2965.
+\newblock \href {https://doi.org/10.1109/SMC42975.2020.9283028}
+  {\path{doi:10.1109/SMC42975.2020.9283028}}.
+
+\bibitem{bai2018tcn}
+S.~Bai, J.~Z. Kolter, V.~Koltun, An empirical evaluation of generic
+  convolutional and recurrent networks for sequence modeling, arXiv preprint
+  arXiv:1803.01271 (2018).
+
+\bibitem{chen2010oas}
+Y.~Chen, A.~Wiesel, Y.~C. Eldar, A.~O. Hero, Shrinkage algorithms for {MMSE}
+  covariance estimation, IEEE Transactions on Signal Processing 58~(10) (2010)
+  5016--5029.
+\newblock \href {https://doi.org/10.1109/TSP.2010.2053029}
+  {\path{doi:10.1109/TSP.2010.2053029}}.
+
+\bibitem{he2020euclidean}
+H.~He, D.~Wu, Transfer learning for brain--computer interfaces: A euclidean
+  space data alignment approach, IEEE Transactions on Biomedical Engineering
+  67~(2) (2020) 399--410.
+\newblock \href {https://doi.org/10.1109/TBME.2019.2913914}
+  {\path{doi:10.1109/TBME.2019.2913914}}.
+
+\bibitem{jayaram2018moabb}
+V.~Jayaram, A.~Barachant, {MOABB}: Trustworthy algorithm benchmarking for
+  {BCI}s, Journal of Neural Engineering 15~(6) (2018) 066011.
+\newblock \href {https://doi.org/10.1088/1741-2552/aadea0}
+  {\path{doi:10.1088/1741-2552/aadea0}}.
+
+\bibitem{tangermann2012review}
+M.~Tangermann, K.-R. M{\"u}ller, A.~Aertsen, N.~Birbaumer, C.~Braun,
+  C.~Brunner, R.~Leeb, C.~Mehring, K.~J. Miller, G.~R. M{\"u}ller-Putz,
+  G.~Nolte, G.~Pfurtscheller, H.~Preissl, G.~Schalk, A.~Schl{\"o}gl,
+  C.~Vidaurre, S.~Waldert, B.~Blankertz, Review of the {BCI} competition {IV},
+  Frontiers in Neuroscience 6 (2012) 55.
+\newblock \href {https://doi.org/10.3389/fnins.2012.00055}
+  {\path{doi:10.3389/fnins.2012.00055}}.
+
+\bibitem{leeb2007virtual}
+R.~Leeb, F.~Lee, C.~Keinrath, R.~Scherer, H.~Bischof, G.~Pfurtscheller,
+  Brain--computer communication: Motivation, aim, and impact of exploring a
+  virtual apartment, IEEE Transactions on Neural Systems and Rehabilitation
+  Engineering 15~(4) (2007) 473--482.
+\newblock \href {https://doi.org/10.1109/TNSRE.2007.906956}
+  {\path{doi:10.1109/TNSRE.2007.906956}}.
+
+\bibitem{zhou2016trialselection}
+B.~Zhou, X.~Wu, Z.~Lv, L.~Zhang, X.~Guo, A fully automated trial selection
+  method for optimization of motor imagery based brain--computer interface,
+  PLOS ONE 11~(9) (2016) e0162657.
+\newblock \href {https://doi.org/10.1371/journal.pone.0162657}
+  {\path{doi:10.1371/journal.pone.0162657}}.
+
+\bibitem{lee2019openbmi}
+M.-H. Lee, O.-Y. Kwon, Y.-J. Kim, H.-K. Kim, Y.-E. Lee, J.~Williamson,
+  S.~Fazli, S.-W. Lee, {EEG} dataset and {OpenBMI} toolbox for three {BCI}
+  paradigms: an investigation into {BCI} illiteracy, GigaScience 8~(5) (2019)
+  giz002.
+\newblock \href {https://doi.org/10.1093/gigascience/giz002}
+  {\path{doi:10.1093/gigascience/giz002}}.
+
+\bibitem{lotte2015signal}
+F.~Lotte, Signal processing approaches to minimize or suppress calibration time
+  in oscillatory activity-based brain--computer interfaces, Proceedings of the
+  IEEE 103~(6) (2015) 871--890.
+\newblock \href {https://doi.org/10.1109/JPROC.2015.2404941}
+  {\path{doi:10.1109/JPROC.2015.2404941}}.
+
+\bibitem{liao2025eegencoder}
+W.~Liao, H.~Liu, W.~Wang, Advancing {BCI} with a transformer-based model for
+  motor imagery classification, Scientific Reports 15~(1) (2025) 23380.
+\newblock \href {https://doi.org/10.1038/s41598-025-06364-4}
+  {\path{doi:10.1038/s41598-025-06364-4}}.
+
+\bibitem{miao2025satransnet}
+T.~Miao, L.~Sha, K.~Huang, Y.~Li, B.~Liu, {SATrans-Net}: Sparse attention
+  transformer for {EEG}-based motor imagery decoding, Scientific Reports 16~(1)
+  (2025) 1192.
+\newblock \href {https://doi.org/10.1038/s41598-025-30806-8}
+  {\path{doi:10.1038/s41598-025-30806-8}}.
+
+\bibitem{wolpaw2002bci}
+J.~R. Wolpaw, N.~Birbaumer, D.~J. McFarland, G.~Pfurtscheller, T.~M. Vaughan,
+  Brain--computer interfaces for communication and control, Clinical
+  Neurophysiology 113~(6) (2002) 767--791.
+\newblock \href {https://doi.org/10.1016/S1388-2457(02)00057-3}
+  {\path{doi:10.1016/S1388-2457(02)00057-3}}.
+
+\end{thebibliography}

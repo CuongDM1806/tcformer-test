@@ -60,18 +60,20 @@
 
 \title{Học không gian trạng thái chọn lọc thích ứng miền cho giải mã EEG tưởng tượng vận động liên chủ thể}
 
-\author[aff1]{[Tên] [Họ]\corref{cor1}}
-\ead{dinhmanhcuong2003@gmail.com}
-\cortext[cor1]{Tác giả liên hệ.}
+\author[aff1]{Manh Cuong Dinh}
+\author[aff1]{Thi Cuc Bui\corref{cor1}}
+\ead{cuc.bui@phenikaa-uni.edu.vn}
+\author[aff1]{Van-Toi Nguyen\corref{cor1}}
+\ead{toi.nguyenvan@phenikaa-uni.edu.vn}
+\cortext[cor1]{Các tác giả liên hệ.}
 
-\affiliation[aff1]{organization={[Khoa], [Tên đầy đủ của cơ quan]},
-                   addressline={[Địa chỉ]},
-                   city={[Thành phố]},
-                   postcode={[Mã bưu chính]},
-                   country={[Quốc gia]}}
+\affiliation[aff1]{organization={Faculty of Electrical \& Electronic Engineering, PHENIKAA School of Computing, PHENIKAA University},
+                   city={Hanoi},
+                   postcode={12116},
+                   country={Vietnam}}
 
 \begin{abstract}
-Giải mã điện não đồ tưởng tượng vận động (MI-EEG) liên chủ thể gặp khó khăn do tỉ số tín hiệu trên nhiễu thấp, dữ liệu có nhãn khan hiếm, và độ dịch chuyển phân phối lớn giữa các chủ thể và các phiên ghi. Để giải quyết các thách thức này, nghiên cứu đề xuất SSM-DAN, được xây dựng trên một bộ mã hóa tích chập đa thang và bổ sung các khối không gian trạng thái chọn lọc hai chiều nhằm mô hình hóa phụ thuộc thời gian tầm xa với chi phí tăng tuyến tính theo độ dài lần thử. Để thu hẹp khác biệt giữa các chủ thể, SSM-DAN căn chỉnh dữ liệu đích ở cả tín hiệu, đặc trưng và quyết định: tín hiệu EEG của mỗi chủ thể được đưa về một tham chiếu Riemann chung, phần khác biệt còn lại trong không gian đặc trưng được xử lý bằng chuẩn hóa và đối sánh phân phối nguồn--đích, và mô hình được hiệu chỉnh lần cuối trên chính phiên đánh giá không nhãn trước khi dự đoán. Khung phương pháp được đánh giá trên bốn bộ dữ liệu MI-EEG công khai theo giao thức kiểm định bỏ-một-chủ-thể (leave-one-subject-out) với các phiên huấn luyện, thích ứng và kiểm thử được tách theo thứ tự thời gian. SSM-DAN đạt độ chính xác trung bình cao nhất trong mọi phương pháp được so sánh trên BCI Competition IV-2a và IV-2b, lần lượt 75,66\% và 84,35\%, và đạt 83,94\% trên Zhou2016, đều tính trung bình trên ba hạt giống ngẫu nhiên. Các nghiên cứu loại bỏ thành phần (ablation) trên các bộ dữ liệu này và trên bộ OpenBMI gồm 54 chủ thể cho thấy đóng góp của mỗi mức căn chỉnh phụ thuộc vào bộ dữ liệu, và việc ước lượng lại tham chiếu Riemann cho từng phiên tăng độ chính xác nhiều nhất trên OpenBMI, từ 79,75\% lên 83,62\%, nơi hiệp phương sai không gian của tín hiệu trôi giữa các ngày ghi.
+Giải mã điện não đồ tưởng tượng vận động (MI-EEG) liên chủ thể gặp khó khăn do tỉ số tín hiệu trên nhiễu thấp, dữ liệu có nhãn khan hiếm, và độ dịch chuyển phân phối lớn giữa các chủ thể và các phiên ghi. Để giải quyết các thách thức này, nghiên cứu đề xuất SSM-DAN, được xây dựng trên một bộ mã hóa tích chập đa thang và bổ sung các khối không gian trạng thái chọn lọc hai chiều nhằm mô hình hóa phụ thuộc thời gian tầm xa với chi phí tăng tuyến tính theo độ dài lần thử. Để thu hẹp khác biệt giữa các chủ thể, SSM-DAN căn chỉnh dữ liệu đích ở cả tín hiệu, đặc trưng và quyết định: tín hiệu EEG của mỗi chủ thể được đưa về một tham chiếu Riemann chung, phần khác biệt còn lại trong không gian đặc trưng được xử lý bằng chuẩn hóa và đối sánh phân phối nguồn--đích, và mô hình được hiệu chỉnh lần cuối trên chính phiên đánh giá không nhãn trước khi dự đoán. Khung phương pháp được đánh giá trên bốn bộ dữ liệu MI-EEG công khai theo giao thức kiểm định bỏ-một-chủ-thể (leave-one-subject-out) với các phiên huấn luyện, thích ứng và kiểm thử được tách theo thứ tự thời gian. SSM-DAN đạt độ chính xác trung bình cao nhất trong mọi phương pháp được so sánh trên BCI Competition IV-2a và IV-2b, lần lượt 75,66\% và 84,35\%, và đạt 83,94\% trên Zhou2016, đều tính trung bình trên ba hạt giống ngẫu nhiên. Các nghiên cứu loại bỏ thành phần (ablation) trên các bộ dữ liệu này và trên bộ OpenBMI gồm 54 chủ thể cho thấy đóng góp của mỗi mức căn chỉnh phụ thuộc vào bộ dữ liệu, và việc ước lượng lại tham chiếu Riemann cho từng phiên tăng độ chính xác nhiều nhất trên OpenBMI, từ 79,75\% lên 83,62\%, nơi hiệp phương sai không gian của tín hiệu trôi giữa các ngày ghi. Mã nguồn có tại \href{https://github.com/CuongDM1806/ssm-dan}{GitHub}.
 \end{abstract}
 
 \begin{keyword}

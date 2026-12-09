@@ -1,0 +1,241 @@
+\relax 
+\providecommand\zref@newlabel[2]{}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\emailauthor{cuc.bui@phenikaa-uni.edu.vn}{Thi Cuc Bui\corref {cor1}}
+\emailauthor{toi.nguyenvan@phenikaa-uni.edu.vn}{Van-Toi Nguyen\corref {cor1}}
+\Newlabel{cor1}{1}
+\providecommand \oddpage@label [2]{}
+\Newlabel{aff1}{a}
+\citation{pfurtscheller1999erd}
+\citation{ramoser2000optimal}
+\citation{ang2012filterbank}
+\citation{schirrmeister2017deep}
+\citation{lawhern2018eegnet}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{vaswani2017attention}
+\citation{gu2022s4}
+\citation{gu2024mamba}
+\citation{gu2024mamba}
+\citation{guo2025mimamba,yang2025stmamba}
+\citation{jiang2024labram}
+\citation{zhong2025eegdg}
+\citation{long2015dan}
+\citation{zhao2026rmetnet}
+\citation{ganin2016dann,tang2020cdan}
+\citation{carlucci2017autodial}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{1}{2}{Introduction}{section.1}{}}
+\citation{zanini2018riemannian}
+\citation{li2024ttime,li2026bft}
+\citation{liang2020shot}
+\citation{wang2021tent}
+\citation{li2024ttime}
+\citation{li2026bft}
+\citation{altaheri2025tcformer}
+\citation{gu2024mamba}
+\citation{pfurtscheller1999erd}
+\citation{altaheri2025tcformer}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Method}{4}{section.2}\protected@file@percent }
+\newlabel{sec:method}{{2}{4}{Method}{section.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architecture of SSM-DAN: (a) SSM backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:architecture_overview}{{1}{5}{Architecture of SSM-DAN: (a) SSM backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction}{figure.1}{}}
+\citation{altaheri2025tcformer}
+\citation{pfurtscheller1999erd}
+\citation{gu2022s4,gu2024mamba}
+\citation{ingolfsson2020eegtcnet,altaheri2023atcnet,altaheri2025tcformer}
+\citation{bai2018tcn}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Multi-scale convolutional encoder}{6}{subsection.2.1}\protected@file@percent }
+\newlabel{subsec:conv_frontend}{{2.1}{6}{Multi-scale convolutional encoder}{subsection.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Bidirectional selective state-space encoder}{6}{subsection.2.2}\protected@file@percent }
+\newlabel{subsec:ssm}{{2.2}{6}{Bidirectional selective state-space encoder}{subsection.2.2}{}}
+\citation{zanini2018riemannian}
+\citation{chen2010oas}
+\citation{he2020euclidean}
+\citation{carlucci2017autodial}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Local--global fusion and classification}{7}{subsection.2.3}\protected@file@percent }
+\newlabel{subsec:tcn}{{2.3}{7}{Local--global fusion and classification}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Riemannian signal alignment}{7}{subsection.2.4}\protected@file@percent }
+\newlabel{subsec:ra}{{2.4}{7}{Riemannian signal alignment}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Automatic domain alignment layer}{7}{subsection.2.5}\protected@file@percent }
+\newlabel{subsec:autodial}{{2.5}{7}{Automatic domain alignment layer}{subsection.2.5}{}}
+\citation{ganin2016dann}
+\citation{long2015dan}
+\citation{ganin2016dann}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Training objective}{8}{subsection.2.6}\protected@file@percent }
+\newlabel{subsec:uda}{{2.6}{8}{Training objective}{subsection.2.6}{}}
+\newlabel{eq:total_loss}{{7}{8}{Training objective}{equation.2.7}{}}
+\citation{liang2020shot}
+\citation{pfurtscheller1999erd}
+\citation{liang2020shot}
+\citation{wang2021tent}
+\newlabel{eq:im}{{8}{9}{Training objective}{equation.2.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Test-time adaptation}{9}{subsection.2.7}\protected@file@percent }
+\newlabel{subsec:imtta}{{2.7}{9}{Test-time adaptation}{subsection.2.7}{}}
+\citation{jayaram2018moabb}
+\citation{tangermann2012review}
+\citation{leeb2007virtual}
+\citation{tangermann2012review}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Two-stage adaptation. Stage~1 trains the backbone and the adaptation head (Fig.~\ref {fig:architecture_overview}), including $\alpha $, on labeled source and unlabeled target trials. Stage~2 (IM-TTA) starts from these weights, updates only the backbone BatchNorm parameters $\gamma ,\beta $ with $\mathcal  {L}_\mathrm  {IM}$ for five steps, and then re-estimates the AutoDIAL target statistics before predicting.}}{10}{figure.2}\protected@file@percent }
+\newlabel{fig:two_stage}{{2}{10}{Two-stage adaptation. Stage~1 trains the backbone and the adaptation head (Fig.~\ref {fig:architecture_overview}), including $\alpha $, on labeled source and unlabeled target trials. Stage~2 (IM-TTA) starts from these weights, updates only the backbone BatchNorm parameters $\gamma ,\beta $ with $\mathcal {L}_\mathrm {IM}$ for five steps, and then re-estimates the AutoDIAL target statistics before predicting}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Experimental Setup}{10}{section.3}\protected@file@percent }
+\newlabel{sec:experiments}{{3}{10}{Experimental Setup}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Datasets}{10}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:datasets}{{3.1}{10}{Datasets}{subsection.3.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Summary of the MI-EEG datasets (EOG channels excluded).}}{10}{table.1}\protected@file@percent }
+\newlabel{tab:datasets}{{1}{10}{Summary of the MI-EEG datasets (EOG channels excluded)}{table.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}BCI Competition IV-2a}{10}{subsubsection.3.1.1}\protected@file@percent }
+\newlabel{subsec:bcic2a}{{3.1.1}{10}{BCI Competition IV-2a}{subsubsection.3.1.1}{}}
+\citation{zhou2016trialselection}
+\citation{lee2019openbmi}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.2}BCI Competition IV-2b}{11}{subsubsection.3.1.2}\protected@file@percent }
+\newlabel{subsec:bcic2b}{{3.1.2}{11}{BCI Competition IV-2b}{subsubsection.3.1.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.3}Zhou2016}{11}{subsubsection.3.1.3}\protected@file@percent }
+\newlabel{subsec:zhou2016}{{3.1.3}{11}{Zhou2016}{subsubsection.3.1.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.4}OpenBMI}{11}{subsubsection.3.1.4}\protected@file@percent }
+\newlabel{subsec:openbmi}{{3.1.4}{11}{OpenBMI}{subsubsection.3.1.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Chronological LOSO protocol with test-time adaptation}{11}{subsection.3.2}\protected@file@percent }
+\newlabel{subsec:clean_protocol}{{3.2}{11}{Chronological LOSO protocol with test-time adaptation}{subsection.3.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Chronological session allocation in each LOSO fold. Evaluation-session labels are used only for scoring.}}{11}{table.2}\protected@file@percent }
+\newlabel{tab:protocol}{{2}{11}{Chronological session allocation in each LOSO fold. Evaluation-session labels are used only for scoring}{table.2}{}}
+\citation{lotte2015signal}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{ganin2016dann}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\citation{wolpaw2002bci}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Preprocessing and augmentation}{12}{subsection.3.3}\protected@file@percent }
+\newlabel{subsec:preprocessing}{{3.3}{12}{Preprocessing and augmentation}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Implementation details}{12}{subsection.3.4}\protected@file@percent }
+\newlabel{subsec:training}{{3.4}{12}{Implementation details}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Comparison methods}{12}{subsection.3.5}\protected@file@percent }
+\newlabel{subsec:baselines}{{3.5}{12}{Comparison methods}{subsection.3.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Settings of SSM-DAN. Values in parentheses apply to Zhou2016; $p\in [0,1]$ is the training progress.}}{13}{table.3}\protected@file@percent }
+\newlabel{tab:hyperparams}{{3}{13}{Settings of SSM-DAN. Values in parentheses apply to Zhou2016; $p\in [0,1]$ is the training progress}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Evaluation measures and reporting}{13}{subsection.3.6}\protected@file@percent }
+\newlabel{subsec:metrics}{{3.6}{13}{Evaluation measures and reporting}{subsection.3.6}{}}
+\newlabel{eq:itr}{{9}{13}{Evaluation measures and reporting}{equation.3.9}{}}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{14}{section.4}\protected@file@percent }
+\newlabel{sec:results}{{4}{14}{Results}{section.4}{}}
+\newlabel{RF1}{15}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{15}{table.4}\protected@file@percent }
+\newlabel{tab:results_2a}{{4}{15}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.4}{}}
+\newlabel{RF2}{16}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{16}{table.5}\protected@file@percent }
+\newlabel{tab:results_2b}{{5}{16}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.5}{}}
+\newlabel{RF3}{17}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{17}{table.6}\protected@file@percent }
+\newlabel{tab:results_zhou}{{6}{17}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.6}{}}
+\citation{altaheri2025tcformer}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name.}}{18}{figure.3}\protected@file@percent }
+\newlabel{fig:classwise}{{3}{18}{Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name}{figure.3}{}}
+\citation{song2023eegconformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2023atcnet}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\citation{liao2025eegencoder}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2.}}{19}{figure.4}\protected@file@percent }
+\newlabel{fig:seed_spread}{{4}{19}{Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref {tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table.}}{20}{table.7}\protected@file@percent }
+\newlabel{tab:published}{{7}{20}{Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref {tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Ablation study}{20}{section.5}\protected@file@percent }
+\newlabel{sec:ablation}{{5}{20}{Ablation study}{section.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Ablation results: mean $\pm $ SD of accuracy (\%) and $\kappa $; best per dataset in bold. All datasets averaged over three seeds. All variants except the last column use the fixed RA reference, estimated on the sessions recorded before evaluation. $^{b}$Without IM-TTA (Stage~1 result); later batch, in which the variant without RA reached 67.23, 83.27, 82.89, and 82.02\% at Stage~1 on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI. $^{c}$SD across targets averaged over the three seeds.}}{21}{table.8}\protected@file@percent }
+\newlabel{tab:ablation}{{8}{21}{Ablation results: mean $\pm $ SD of accuracy (\%) and $\kappa $; best per dataset in bold. All datasets averaged over three seeds. All variants except the last column use the fixed RA reference, estimated on the sessions recorded before evaluation. $^{b}$Without IM-TTA (Stage~1 result); later batch, in which the variant without RA reached 67.23, 83.27, 82.89, and 82.02\% at Stage~1 on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI. $^{c}$SD across targets averaged over the three seeds}{table.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Gain from IM-TTA on each target subject of SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Horizontal axis: accuracy after Stage~1, before IM-TTA; vertical axis: accuracy after IM-TTA minus accuracy before it; blue: higher, orange: lower. Each point is averaged over seeds 0--2 (OpenBMI: seeds 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets.}}{22}{figure.5}\protected@file@percent }
+\newlabel{fig:tta_gain}{{5}{22}{Gain from IM-TTA on each target subject of SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Horizontal axis: accuracy after Stage~1, before IM-TTA; vertical axis: accuracy after IM-TTA minus accuracy before it; blue: higher, orange: lower. Each point is averaged over seeds 0--2 (OpenBMI: seeds 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2).}}{22}{figure.6}\protected@file@percent }
+\newlabel{fig:energy}{{6}{22}{Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2)}{figure.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{22}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{6}{22}{Discussion}{section.6}{}}
+\citation{zanini2018riemannian}
+\newlabel{subsec:ra_reference}{{6}{23}{Discussion}{section.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{24}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{24}{Conclusion}{section.7}{}}
+\citation{tangermann2012review}
+\citation{zhou2016trialselection}
+\citation{lee2019openbmi}
+\citation{jayaram2018moabb}
+\bibstyle{elsarticle-num}
+\bibdata{references}
+\bibcite{pfurtscheller1999erd}{{1}{}{{}}{{}}}
+\bibcite{ramoser2000optimal}{{2}{}{{}}{{}}}
+\bibcite{ang2012filterbank}{{3}{}{{}}{{}}}
+\bibcite{schirrmeister2017deep}{{4}{}{{}}{{}}}
+\bibcite{lawhern2018eegnet}{{5}{}{{}}{{}}}
+\bibcite{song2023eegconformer}{{6}{}{{}}{{}}}
+\bibcite{altaheri2023atcnet}{{7}{}{{}}{{}}}
+\bibcite{altaheri2025tcformer}{{8}{}{{}}{{}}}
+\bibcite{vaswani2017attention}{{9}{}{{}}{{}}}
+\bibcite{gu2022s4}{{10}{}{{}}{{}}}
+\bibcite{gu2024mamba}{{11}{}{{}}{{}}}
+\bibcite{guo2025mimamba}{{12}{}{{}}{{}}}
+\bibcite{yang2025stmamba}{{13}{}{{}}{{}}}
+\bibcite{jiang2024labram}{{14}{}{{}}{{}}}
+\bibcite{zhong2025eegdg}{{15}{}{{}}{{}}}
+\bibcite{long2015dan}{{16}{}{{}}{{}}}
+\bibcite{zhao2026rmetnet}{{17}{}{{}}{{}}}
+\bibcite{ganin2016dann}{{18}{}{{}}{{}}}
+\bibcite{tang2020cdan}{{19}{}{{}}{{}}}
+\bibcite{carlucci2017autodial}{{20}{}{{}}{{}}}
+\bibcite{zanini2018riemannian}{{21}{}{{}}{{}}}
+\bibcite{li2024ttime}{{22}{}{{}}{{}}}
+\bibcite{li2026bft}{{23}{}{{}}{{}}}
+\bibcite{liang2020shot}{{24}{}{{}}{{}}}
+\bibcite{wang2021tent}{{25}{}{{}}{{}}}
+\bibcite{ingolfsson2020eegtcnet}{{26}{}{{}}{{}}}
+\bibcite{bai2018tcn}{{27}{}{{}}{{}}}
+\bibcite{chen2010oas}{{28}{}{{}}{{}}}
+\bibcite{he2020euclidean}{{29}{}{{}}{{}}}
+\bibcite{jayaram2018moabb}{{30}{}{{}}{{}}}
+\bibcite{tangermann2012review}{{31}{}{{}}{{}}}
+\bibcite{leeb2007virtual}{{32}{}{{}}{{}}}
+\bibcite{zhou2016trialselection}{{33}{}{{}}{{}}}
+\bibcite{lee2019openbmi}{{34}{}{{}}{{}}}
+\bibcite{lotte2015signal}{{35}{}{{}}{{}}}
+\bibcite{liao2025eegencoder}{{36}{}{{}}{{}}}
+\bibcite{miao2025satransnet}{{37}{}{{}}{{}}}
+\bibcite{wolpaw2002bci}{{38}{}{{}}{{}}}
+\providecommand\NAT@force@numbers{}\NAT@force@numbers
+\ulp@afterend
+\gdef \@abspage@last{29}

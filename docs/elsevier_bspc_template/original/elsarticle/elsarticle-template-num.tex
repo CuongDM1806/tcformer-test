@@ -1,5 +1,5 @@
 %% Elsevier elsarticle draft for Biomedical Signal Processing and Control.
-%% The author and affiliation fields below are intentionally left as placeholders.
+%% Authors and affiliation.
 \documentclass[preprint,12pt]{elsarticle}
 
 \usepackage{amssymb}
@@ -48,22 +48,20 @@
 
 \title{Domain-Adaptive Selective State-Space Learning for Cross-Subject Motor-Imagery EEG Decoding}
 
-%% Title page (Guide for Authors): given and family name of every author in
-%% submission-system order; full postal address of each affiliation, including
-%% the country; the corresponding author's e-mail is published with the article.
-%% Replace every [bracketed] field. Add further authors with \author[affX]{...}.
-\author[aff1]{[Given name(s)] [Family name]\corref{cor1}}
-\ead{dinhmanhcuong2003@gmail.com}
-\cortext[cor1]{Corresponding author.}
+\author[aff1]{Manh Cuong Dinh}
+\author[aff1]{Thi Cuc Bui\corref{cor1}}
+\ead{cuc.bui@phenikaa-uni.edu.vn}
+\author[aff1]{Van-Toi Nguyen\corref{cor1}}
+\ead{toi.nguyenvan@phenikaa-uni.edu.vn}
+\cortext[cor1]{Corresponding authors.}
 
-\affiliation[aff1]{organization={[Department], [Full institution name]},
-                   addressline={[Street address]},
-                   city={[City]},
-                   postcode={[Postcode]},
-                   country={[Country]}}
+\affiliation[aff1]{organization={Faculty of Electrical \& Electronic Engineering, PHENIKAA School of Computing, PHENIKAA University},
+                   city={Hanoi},
+                   postcode={12116},
+                   country={Vietnam}}
 
 \begin{abstract}
-Cross-subject motor-imagery electroencephalography (MI-EEG) decoding is hindered by low signal-to-noise ratios, scarce labeled data, and strong distribution shifts between subjects and sessions. To address these challenges, this study proposes SSM-DAN, which builds on a multi-scale convolutional encoder and adds bidirectional selective state-space blocks to model long-range temporal dependencies at a cost that grows linearly with trial length. To narrow the gap between subjects, SSM-DAN aligns the target data at the signal, feature, and decision levels: each subject's EEG is mapped to a common Riemannian reference, the remaining feature-level differences are handled by source--target normalization and distribution matching, and the model is finally recalibrated on the unlabeled evaluation session before prediction. The framework was evaluated on four public MI-EEG datasets using leave-one-subject-out validation with chronologically separated training, adaptation, and test sessions. SSM-DAN achieved the highest mean accuracies among all compared methods on BCI Competition IV-2a and IV-2b, 75.66\% and 84.35\%, and reached 83.94\% on Zhou2016, all averaged over three random seeds. Ablation studies on these datasets and on the 54-subject OpenBMI dataset showed that the contribution of each alignment level depends on the dataset, and that re-estimating the Riemannian reference for each session raised accuracy most on OpenBMI, from 79.75\% to 83.62\%, where the spatial covariance of the signals drifted between recording days.
+Cross-subject motor-imagery electroencephalography (MI-EEG) decoding is hindered by low signal-to-noise ratios, scarce labeled data, and strong distribution shifts between subjects and sessions. To address these challenges, this study proposes SSM-DAN, which builds on a multi-scale convolutional encoder and adds bidirectional selective state-space blocks to model long-range temporal dependencies at a cost that grows linearly with trial length. To narrow the gap between subjects, SSM-DAN aligns the target data at the signal, feature, and decision levels: each subject's EEG is mapped to a common Riemannian reference, the remaining feature-level differences are handled by source--target normalization and distribution matching, and the model is finally recalibrated on the unlabeled evaluation session before prediction. The framework was evaluated on four public MI-EEG datasets using leave-one-subject-out validation with chronologically separated training, adaptation, and test sessions. SSM-DAN achieved the highest mean accuracies among all compared methods on BCI Competition IV-2a and IV-2b, 75.66\% and 84.35\%, and reached 83.94\% on Zhou2016, all averaged over three random seeds. Ablation studies on these datasets and on the 54-subject OpenBMI dataset showed that the contribution of each alignment level depends on the dataset, and that re-estimating the Riemannian reference for each session raised accuracy most on OpenBMI, from 79.75\% to 83.62\%, where the spatial covariance of the signals drifted between recording days. The code is available at \href{https://github.com/CuongDM1806/ssm-dan}{GitHub}.
 \end{abstract}
 
 \begin{keyword}
