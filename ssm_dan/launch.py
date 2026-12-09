@@ -104,10 +104,7 @@ def python_for_training(platform: Platform, extra_packages=()):
     if extra_packages:
         sh([python, "-m", "pip", "install", "-q", *extra_packages] if python == Path(sys.executable)
            else [shutil.which("uv") or "uv", "pip", "install", "--python", python, *extra_packages])
-    if shutil.which("nvidia-smi"):
-        subprocess.run(["nvidia-smi", "-L"], check=False)
-    else:
-        print("No GPU found (nvidia-smi missing): training and adaptation run on the CPU.", flush=True)
+    subprocess.run(["nvidia-smi", "-L"], check=False)
     return python
 
 
