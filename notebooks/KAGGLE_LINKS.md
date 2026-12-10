@@ -11,7 +11,7 @@ Cả hai nhóm dưới đây đều chạy IM-TTA online: từng trial theo th�
 | A | `ssm_dan-no_da-online_tta`: không DA ở Stage 1 + IM-TTA online. Cột SSM-DAN của nhóm TTA. | output `ssm_dan-no_da`, thư mục `results/<dataset>/ssm_dan-no_da/seed<k>/checkpoints` |
 | B | `ssm_dan-online_tta`: SSM-DAN đầy đủ (có DA) + IM-TTA online | output `ssm_dan`, thư mục `results/<dataset>/ssm_dan/seed<k>/checkpoints` |
 
-OpenBMI chia 3 khoảng subject cho mỗi seed: 1–18, 19–36, 37–54.
+OpenBMI: nhóm A chia 3 khoảng subject mỗi seed (1–18, 19–36, 37–54); nhóm B chia 4 khoảng như lúc train `ssm_dan` (1–12, 13–24, 25–36, 37–54), để khớp với checkpoint của các output đó.
 
 ## A. no_da + IM-TTA online
 
@@ -67,14 +67,17 @@ OpenBMI chia 3 khoảng subject cho mỗi seed: 1–18, 19–36, 37–54.
 
 ### OpenBMI
 
-- [ssm_dan-online_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S01-18.ipynb)
-- [ssm_dan-online_tta_seed0_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S19-36.ipynb)
+- [ssm_dan-online_tta_seed0_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S01-12.ipynb)
+- [ssm_dan-online_tta_seed0_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S13-24.ipynb)
+- [ssm_dan-online_tta_seed0_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S25-36.ipynb)
 - [ssm_dan-online_tta_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S37-54.ipynb)
-- [ssm_dan-online_tta_seed1_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S01-18.ipynb)
-- [ssm_dan-online_tta_seed1_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S19-36.ipynb)
+- [ssm_dan-online_tta_seed1_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S01-12.ipynb)
+- [ssm_dan-online_tta_seed1_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S13-24.ipynb)
+- [ssm_dan-online_tta_seed1_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S25-36.ipynb)
 - [ssm_dan-online_tta_seed1_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S37-54.ipynb)
-- [ssm_dan-online_tta_seed2_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S01-18.ipynb)
-- [ssm_dan-online_tta_seed2_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S19-36.ipynb)
+- [ssm_dan-online_tta_seed2_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S01-12.ipynb)
+- [ssm_dan-online_tta_seed2_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S13-24.ipynb)
+- [ssm_dan-online_tta_seed2_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S25-36.ipynb)
 - [ssm_dan-online_tta_seed2_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S37-54.ipynb)
 
 ## Thêm
