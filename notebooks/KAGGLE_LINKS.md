@@ -35,9 +35,10 @@ OpenBMI: nhóm A chia 3 khoảng subject mỗi seed (1–18, 19–36, 37–54); 
 
 ### OpenBMI
 
-- [ssm_dan-no_da-online_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S01-18.ipynb)
-- [ssm_dan-no_da-online_tta_seed0_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S19-36.ipynb)
-- [ssm_dan-no_da-online_tta_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S37-54.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S01-13](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S01-13.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S14-27](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S14-27.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S28-41](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S28-41.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S42-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S42-54.ipynb)
 - [ssm_dan-no_da-online_tta_seed1_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S01-18.ipynb)
 - [ssm_dan-no_da-online_tta_seed1_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S19-36.ipynb)
 - [ssm_dan-no_da-online_tta_seed1_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S37-54.ipynb)
