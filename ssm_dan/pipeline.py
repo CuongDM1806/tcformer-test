@@ -31,6 +31,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 from . import config as cfg
 from .data import get_datamodule_cls
 from .models import get_model_cls
+from .models.backbone import rename_legacy_keys
 from .utils.latency import measure_latency
 from .utils.plotting import plot_confusion_matrix, plot_curve
 from .utils.seed import seed_everything
@@ -114,12 +115,15 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     # ---------------- Stage 1 ----------------
     if reuse_dir:
         path = Path(reuse_dir) / f"{checkpoint_name}.ckpt"
+        if not path.exists():   # checkpoints of the development code: subject_<id>_best-<epoch>-<val>.ckpt
+            legacy = sorted(Path(reuse_dir).glob(f"subject_{subject_id}_best-*.ckpt"))
+            path = legacy[0] if len(legacy) == 1 else path
         if not path.exists():
             raise FileNotFoundError(f"Stage-1 checkpoint not found: {path}")
         datamodule.prepare_data()
         datamodule.setup("fit")
         state = torch.load(path, map_location="cpu", weights_only=False)
-        model.load_state_dict(state["state_dict"])
+        model.load_state_dict(rename_legacy_keys(state["state_dict"]))
         model.trainer = trainer      # self.print goes through the trainer
         scores = [v.get("best_model_score") for k, v in state.get("callbacks", {}).items()
                   if "ModelCheckpoint" in str(k) and isinstance(v, dict)]
