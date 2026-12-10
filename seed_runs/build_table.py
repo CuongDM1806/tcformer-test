@@ -77,7 +77,7 @@ for ds in sorted({d for d, _ in runs}):
             "| model | seeds | " + " | ".join(h for _, h in SUM) + " | params (K) |",
             "|" + "---|" * (len(SUM) + 3)]
     out += [row for _, row in sorted(items)]
-    out += ["", "Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.", ""]
+    out += ["", "Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.", "Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).", ""]
 
 for (ds, model), rs in sorted(runs.items()):
     seeds = sorted({int(r["seed"]) for r in rs})

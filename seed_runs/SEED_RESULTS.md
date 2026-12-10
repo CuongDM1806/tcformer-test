@@ -23,6 +23,7 @@ Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test ac
 | ssm_dan-per_session_ra | 0,1,2 | 77.24 ± 0.43 | 0.697 ± 0.006 | 75.49 ± 0.37 | 59.75 ± 0.39 | 26.63 ± 0.72 | 132.0 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
+Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
 
 ## Tổng hợp — bcic2b (mean ± std qua các seed, ddof=1)
 
@@ -44,6 +45,7 @@ Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên s
 | ssm_dan-per_session_ra | 0,1,2 | 84.49 ± 0.51 | 0.690 ± 0.010 | 83.28 ± 0.02 (n=2) | 50.66 ± 1.40 (n=2) | 17.06 ± 1.90 (n=2) | 128.2 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
+Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
 
 ## Tổng hợp — openbmi (mean ± std qua các seed, ddof=1)
 
@@ -57,6 +59,7 @@ Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên s
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 23.09 ± 0.57 (n=2) | 139.6 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
+Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
 
 ## Tổng hợp — zhou2016 (mean ± std qua các seed, ddof=1)
 
@@ -69,6 +72,7 @@ Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên s
 | satransnet | 0,1,2 | 75.00 ± 1.04 | 0.625 ± 0.016 | — | 1.27 ± 0.02 (n=2) | 11.55 ± 0.27 (n=2) | 155.0 |
 | eegconformer | 0,1,2 | 77.56 ± 1.29 | 0.663 ± 0.019 | — | 1.63 ± 0.08 (n=2) | 12.52 ± 1.47 (n=2) | 858.7 |
 | rmetnet | 0,1,2 | 78.89 ± 1.99 | 0.683 ± 0.030 | — | 25.04 ± 0.99 (n=2) | 7.71 ± 0.53 (n=2) | 306.6 |
+| ssm_dan-no_da-online_tta | 1,2 | 79.42 ± 0.82 | 0.691 ± 0.012 | 79.42 ± 0.82 | — | 15.29 ± 0.76 | — |
 | bft | 0,1,2 | 81.89 ± 1.11 | 0.728 ± 0.017 | — | 0.36 ± 0.01 (n=2) | 3.12 ± 0.01 (n=2) | 51.0 |
 | ssm_dan-no_da | 0,1,2 | 82.00 ± 0.50 | 0.730 ± 0.007 | 70.39 ± 0.51 | 6.40 ± 0.10 | 18.69 ± 0.93 | 130.3 |
 | ssm_dan | 0,1,2 | 83.94 ± 0.54 | 0.759 ± 0.008 | 78.56 ± 3.47 | 11.17 ± 0.56 | 18.26 ± 1.18 | 130.4 |
@@ -78,6 +82,7 @@ Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên s
 | ssm_dan-no_ra | 0,1,2 | 85.89 ± 1.77 | 0.788 ± 0.026 | 82.89 ± 1.84 | 11.04 ± 0.11 | 17.80 ± 0.37 | 130.4 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
+Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
 
 ## atcnet — bcic2a
 
@@ -1274,6 +1279,23 @@ test_acc (%) theo subject:
 | 2 | 84.00 | 82.00 | 86.00 | 84.00 | 2.00 |
 | 3 | 83.33 | 86.00 | 81.33 | 83.56 | 2.34 |
 | 4 | 83.33 | 84.67 | 86.00 | 84.67 | 1.33 |
+
+## ssm_dan-no_da-online_tta — zhou2016
+
+| seed | n | test_acc | test_kappa | no_tta_acc | no_tta_kappa | best_val_acc | cpu_latency_ms |
+|---|---|---|---|---|---|---|---|
+| 1 | 4 | 78.83 ± 7.12 | 0.682 ± 0.107 | 78.83 ± 7.12 | 0.682 ± 0.107 | 88.28 ± 0.43 | 14.76 ± 0.25 |
+| 2 | 4 | 80.00 ± 5.48 | 0.700 ± 0.082 | 80.00 ± 5.48 | 0.700 ± 0.082 | 87.22 ± 0.51 | 15.83 ± 0.48 |
+| **across seeds** | 2 | 79.42 ± 0.82 | 0.691 ± 0.012 | 79.42 ± 0.82 | 0.691 ± 0.012 | 87.75 ± 0.75 | 15.29 ± 0.76 |
+
+test_acc (%) theo subject:
+
+| subject | s1 | s2 | mean | std |
+|---|---|---|---|---|
+| 1 | 66.67 | 70.67 | 68.67 | 2.83 |
+| 2 | 82.67 | 84.67 | 83.67 | 1.41 |
+| 3 | 84.67 | 82.00 | 83.33 | 1.89 |
+| 4 | 81.33 | 82.67 | 82.00 | 0.94 |
 
 ## ssm_dan-no_ra — zhou2016
 
