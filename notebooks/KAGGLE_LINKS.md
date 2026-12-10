@@ -68,9 +68,8 @@ OpenBMI: nhóm A chia 3 khoảng subject mỗi seed (1–18, 19–36, 37–54); 
 ### OpenBMI
 
 - [ssm_dan-online_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S01-18.ipynb)
-- [ssm_dan-online_tta_seed0_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S13-24.ipynb)
-- [ssm_dan-online_tta_seed0_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S25-36.ipynb)
-- [ssm_dan-online_tta_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S37-54.ipynb)
+- [ssm_dan-online_tta_seed0_S19-37](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S19-37.ipynb)
+- [ssm_dan-online_tta_seed0_S38-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S38-54.ipynb)
 - [ssm_dan-online_tta_seed1_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S01-12.ipynb)
 - [ssm_dan-online_tta_seed1_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S13-24.ipynb)
 - [ssm_dan-online_tta_seed1_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S25-36.ipynb)
