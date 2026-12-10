@@ -1,0 +1,92 @@
+# Link Kaggle: online IM-TTA (so sánh với T-TIME, BFT)
+
+Bấm link để Kaggle tạo notebook từ file trên GitHub (nhánh `main`). Mỗi notebook: bật **Internet**, rồi Run All.
+
+Cả hai nhóm dưới đây đều chạy IM-TTA online: từng trial theo thứ tự ghi, cửa sổ 8 trial, 1 bước mỗi trial, như T-TIME và BFT.
+
+**Nạp lại Stage 1 (để chạy được bằng CPU):** *Add Input* output của notebook offline cùng dataset và cùng seed. Ô đầu tiên phải in `Stage 1: /kaggle/input/...`; nếu in `trained in this notebook` thì không có checkpoint, khi đó cần GPU.
+
+| Nhóm | Biến thể | Checkpoint Stage 1 cần gắn |
+|---|---|---|
+| A | `ssm_dan-no_da-online_tta`: không DA ở Stage 1 + IM-TTA online. Cột SSM-DAN của nhóm TTA. | output `ssm_dan-no_da`, thư mục `results/<dataset>/ssm_dan-no_da/seed<k>/checkpoints` |
+| B | `ssm_dan-online_tta`: SSM-DAN đầy đủ (có DA) + IM-TTA online | output `ssm_dan`, thư mục `results/<dataset>/ssm_dan/seed<k>/checkpoints` |
+
+OpenBMI chia 3 khoảng subject cho mỗi seed: 1–18, 19–36, 37–54.
+
+## A. no_da + IM-TTA online
+
+### BCI IV-2a
+
+- [ssm_dan-no_da-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_da-online_tta_seed0.ipynb)
+- [ssm_dan-no_da-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_da-online_tta_seed1.ipynb)
+- [ssm_dan-no_da-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_da-online_tta_seed2.ipynb)
+
+### BCI IV-2b
+
+- [ssm_dan-no_da-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_da-online_tta_seed0.ipynb)
+- [ssm_dan-no_da-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_da-online_tta_seed1.ipynb)
+- [ssm_dan-no_da-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_da-online_tta_seed2.ipynb)
+
+### Zhou2016
+
+- [ssm_dan-no_da-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-no_da-online_tta_seed0.ipynb)
+- [ssm_dan-no_da-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-no_da-online_tta_seed1.ipynb)
+- [ssm_dan-no_da-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-no_da-online_tta_seed2.ipynb)
+
+### OpenBMI
+
+- [ssm_dan-no_da-online_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S01-18.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S19-36.ipynb)
+- [ssm_dan-no_da-online_tta_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed0_S37-54.ipynb)
+- [ssm_dan-no_da-online_tta_seed1_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S01-18.ipynb)
+- [ssm_dan-no_da-online_tta_seed1_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S19-36.ipynb)
+- [ssm_dan-no_da-online_tta_seed1_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed1_S37-54.ipynb)
+- [ssm_dan-no_da-online_tta_seed2_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed2_S01-18.ipynb)
+- [ssm_dan-no_da-online_tta_seed2_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed2_S19-36.ipynb)
+- [ssm_dan-no_da-online_tta_seed2_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_da-online_tta_seed2_S37-54.ipynb)
+
+## B. SSM-DAN + IM-TTA online
+
+### BCI IV-2a
+
+- [ssm_dan-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-online_tta_seed0.ipynb)
+- [ssm_dan-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-online_tta_seed1.ipynb)
+- [ssm_dan-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-online_tta_seed2.ipynb)
+
+### BCI IV-2b
+
+- [ssm_dan-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-online_tta_seed0.ipynb)
+- [ssm_dan-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-online_tta_seed1.ipynb)
+- [ssm_dan-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-online_tta_seed2.ipynb)
+
+### Zhou2016
+
+- [ssm_dan-online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-online_tta_seed0.ipynb)
+- [ssm_dan-online_tta_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-online_tta_seed1.ipynb)
+- [ssm_dan-online_tta_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-online_tta_seed2.ipynb)
+
+### OpenBMI
+
+- [ssm_dan-online_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S01-18.ipynb)
+- [ssm_dan-online_tta_seed0_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S19-36.ipynb)
+- [ssm_dan-online_tta_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed0_S37-54.ipynb)
+- [ssm_dan-online_tta_seed1_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S01-18.ipynb)
+- [ssm_dan-online_tta_seed1_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S19-36.ipynb)
+- [ssm_dan-online_tta_seed1_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed1_S37-54.ipynb)
+- [ssm_dan-online_tta_seed2_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S01-18.ipynb)
+- [ssm_dan-online_tta_seed2_S19-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S19-36.ipynb)
+- [ssm_dan-online_tta_seed2_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-online_tta_seed2_S37-54.ipynb)
+
+## Thêm
+
+Hai mục dưới cần GPU và không cần gắn input.
+
+### BCI IV-2b seed 0: chạy lại `ssm_dan-no_da` (có `no_tta`), rồi IM-TTA online trên checkpoint vừa tạo
+
+- [ssm_dan-no_da_with_online_tta_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_da_with_online_tta_seed0.ipynb)
+
+### BCI IV-2b: `ssm_dan-no_autodial` (bỏ AutoDIAL ở Stage 1)
+
+- [ssm_dan-no_autodial_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed0.ipynb)
+- [ssm_dan-no_autodial_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed1.ipynb)
+- [ssm_dan-no_autodial_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed2.ipynb)
