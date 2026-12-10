@@ -2,8 +2,9 @@
 
 Usage: python3 add_run.py MODEL DATASET SEED < paste.txt
 The paste is one value per line: the header names (any number), then one value
-per header for each subject, until the 'mean' row (mean/std rows are ignored and recomputed). Replaces any
-existing rows for the same (model, dataset, seed).
+per header for each subject, until the 'mean' row (mean/std rows are ignored and recomputed). Replaces the rows of the
+same (model, dataset, seed) and subjects, so a seed can be added in subject ranges; rows
+recovered from the paper (source != run) are all replaced.
 """
 import csv, sys
 from pathlib import Path
@@ -22,7 +23,11 @@ cols = list(rows[0].keys())
 for i, c in enumerate(hdr):  # new metric columns go right after their predecessor in the paste
     if c not in cols:
         cols.insert(cols.index(hdr[i - 1]) + 1, c)
-rows = [r for r in rows if (r["model"], r["dataset"], r["seed"]) != (model, ds, seed)]
+new_ids = {vals[i] for i in range(0, len(vals), k)}
+old_rows = [r for r in rows if (r["model"], r["dataset"], r["seed"]) == (model, ds, seed)]
+if any(r["source"] != "run" for r in old_rows):   # rows recovered from the paper: replace them all
+    new_ids = {r["subject_id"] for r in old_rows} | new_ids
+rows = [r for r in rows if (r["model"], r["dataset"], r["seed"]) != (model, ds, seed) or r["subject_id"] not in new_ids]
 for i in range(0, len(vals), k):
     d = dict(zip(hdr, vals[i:i + k]))
     rows.append({"model": model, "dataset": ds, "seed": seed, "source": "run", **d})
