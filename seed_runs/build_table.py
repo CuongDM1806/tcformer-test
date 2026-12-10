@@ -23,7 +23,7 @@ PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 19
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
           "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "ssm_dan": 132022, "ssm_dan-no_ra": 132022, "bft": 40593, "eegencoder": 197172}
 # Per-dataset counts where the input shape changes them (dataset, model) -> count.
-PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674, ("bcic2b", "ssm_dan-per_session_ra"): 128238, ("bcic2b", "eegconformer"): 759106, ("bcic2b", "atcnet"): 112794, ("zhou2016", "ssm_dan-per_session_ra"): 130418, ("zhou2016", "ssm_dan-no_ra"): 130418, ("zhou2016", "bft"): 50968, ("zhou2016", "ssm_dan-no_ra-no_da"): 130286, ("zhou2016", "ssm_dan-no_da"): 130286, ("zhou2016", "rmetnet"): 306638, ("zhou2016", "satransnet"): 154955, ("zhou2016", "tcformer"): 125608, ("zhou2016", "ttime"): 8435, ("zhou2016", "eegconformer"): 858659, ("zhou2016", "eegencoder"): 196751, ("zhou2016", "atcnet"): 113311, ("zhou2016", "ssm_dan"): 130418, ("zhou2016", "ssm_dan-source_only"): 96812, ("openbmi", "ssm_dan-no_da"): 139434, ("openbmi", "ssm_dan-no_ra-no_da"): 139434, ("openbmi", "ssm_dan"): 139566, ("openbmi", "ssm_dan-no_ra"): 139566, ("openbmi", "ssm_dan-per_session_ra"): 139566, ("openbmi", "ssm_dan-source_only"): 105960}
+PARAMS_DS = {("bcic2b", "ssm_dan-no_ra-no_da"): 128106, ("bcic2b", "ssm_dan-no_da"): 128106, ("bcic2b", "ssm_dan-no_ra"): 128238, ("bcic2b", "tcformer"): 123428, ("bcic2b", "eegencoder"): 196234, ("bcic2b", "ttime"): 6270, ("bcic2b", "bft"): 39943, ("bcic2b", "ssm_dan-source_only"): 94632, ("bcic2b", "ssm_dan"): 128238, ("bcic2b", "rmetnet"): 159141, ("bcic2b", "satransnet"): 153674, ("bcic2b", "ssm_dan-per_session_ra"): 128238, ("bcic2b", "eegconformer"): 759106, ("bcic2b", "atcnet"): 112794, ("zhou2016", "ssm_dan-per_session_ra"): 130418, ("zhou2016", "ssm_dan-no_ra"): 130418, ("zhou2016", "bft"): 50968, ("zhou2016", "ssm_dan-no_ra-no_da"): 130286, ("zhou2016", "ssm_dan-no_da"): 130286, ("zhou2016", "rmetnet"): 306638, ("zhou2016", "satransnet"): 154955, ("zhou2016", "tcformer"): 125608, ("zhou2016", "ttime"): 8435, ("zhou2016", "eegconformer"): 858659, ("zhou2016", "eegencoder"): 196751, ("zhou2016", "atcnet"): 113311, ("zhou2016", "ssm_dan"): 130418, ("zhou2016", "ssm_dan-source_only"): 96812, ("openbmi", "ssm_dan-no_da"): 139434, ("openbmi", "ssm_dan-no_ra-no_da"): 139434, ("openbmi", "ssm_dan"): 139566, ("openbmi", "ssm_dan-no_ra"): 139566, ("openbmi", "ssm_dan-per_session_ra"): 139566, ("openbmi", "ssm_dan-source_only"): 105960, ("openbmi", "ssm_dan-no_da-online_tta"): 139434, ("openbmi", "ssm_dan-online_tta"): 139566}
 
 runs = defaultdict(list)
 for r in rows:
@@ -56,7 +56,10 @@ for ds in sorted({d for d, _ in runs}):
             seeds = [s_ for s_ in seeds if s_ not in partial]
             rs = [r for r in rs if int(r["seed"]) in seeds]
             if not seeds:
-                items.append((float("inf"), f"| {model} | — | chưa đủ subject ({note}) |" + " |" * len(SUM)))
+                n_par = PARAMS_DS.get((ds, model), PARAMS.get(model))
+                par = f"{n_par/1000:.1f}" if n_par else "—"
+                cells = [model, "—", f"chưa đủ subject ({note})", "", "", "", "", par]
+                items.append((float("inf"), "| " + " | ".join(cells) + " |"))
                 continue
         cells = []
         for m, _ in SUM:
