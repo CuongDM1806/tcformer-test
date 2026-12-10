@@ -11,7 +11,7 @@ from pathlib import Path
 
 model, ds, seed = sys.argv[1:4]
 toks = [t.strip() for t in sys.stdin.read().split() if t.strip()]
-k = toks.index("1")  # first subject id ends the header
+k = next(i for i, t in enumerate(toks) if t.isdigit())  # first subject id ends the header
 hdr = toks[:k]
 assert hdr[0] == "subject_id", hdr
 vals = toks[k:toks.index("mean")]
