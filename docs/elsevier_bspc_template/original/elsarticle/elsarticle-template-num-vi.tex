@@ -103,7 +103,7 @@ Trên cơ sở đó, chúng tôi đề xuất SSM-DAN, một khung giải mã MI
 \begin{figure*}[p]
     \centering
     \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{figures/method_overview_vi_ab.pdf}
-    \caption{Kiến trúc SSM-DAN: (a) backbone SSM và (b) đầu thích ứng. Kích thước ghi theo kênh $\times$ thời gian; $\|$: phép ghép; $\oplus$: phép cộng; $\times N$: các khối SSM xếp chồng với chiều quét xen kẽ.}
+    \caption{Kiến trúc SSM-DAN: (a) backbone SSM-DAN và (b) đầu thích ứng. Kích thước ghi theo kênh $\times$ thời gian; $\|$: phép ghép; $\oplus$: phép cộng; $\times N$: các khối SSM xếp chồng với chiều quét xen kẽ.}
     \label{fig:architecture_overview}
 \end{figure*}
 
@@ -179,7 +179,7 @@ trong đó $p_j$ là phân phối lớp dự đoán của lần thử thứ $j$ 
 
 Sau Giai đoạn~1, mô hình đã được điều chỉnh cho chủ thể đích, nhưng chỉ theo các phiên ghi trước khi đánh giá. Trong thực tế, người dùng BCI thường sử dụng hệ thống qua nhiều phiên ở những thời điểm khác nhau, và tín hiệu EEG không dừng giữa các phiên \cite{pfurtscheller1999erd}, nên phiên cần giải mã khác với các phiên mô hình đã thấy. Giai đoạn~2 (Hình~\ref{fig:two_stage}) thu hẹp khoảng cách này bằng cách điều chỉnh mô hình theo các lần thử không nhãn của chính phiên đánh giá.
 
-Giai đoạn này kết hợp hai phương pháp thích ứng tại thời điểm kiểm thử: hàm mất mát cực đại hóa thông tin của SHOT \cite{liang2020shot}, giúp dự đoán chắc chắn nhưng vẫn cân bằng giữa các lớp, và cách của Tent \cite{wang2021tent} chỉ cập nhật tham số của các lớp chuẩn hóa. Phương pháp thu được, thích ứng tại thời điểm kiểm thử dựa trên cực đại hóa thông tin (IM-TTA), bắt đầu từ mô hình đã chọn và cực tiểu hóa Pt.~\eqref{eq:im} trên toàn bộ phiên đánh giá trong năm bước Adam, chỉ cập nhật các hệ số tỉ lệ và độ dời của BatchNorm trong backbone (Bảng~\ref{tab:hyperparams}). Thành phần đa dạng của hàm mất mát ngăn việc mọi lần thử bị gán vào cùng một lớp, còn việc cập nhật ít tham số giữ mô hình sau thích ứng gần với mô hình ban đầu.
+IM-TTA kết hợp hàm mất mát cực đại hóa thông tin của SHOT \cite{liang2020shot}, giúp dự đoán chắc chắn nhưng vẫn cân bằng giữa các lớp, với cách của Tent \cite{wang2021tent} chỉ thích ứng các lớp chuẩn hóa: bắt đầu từ mô hình đã chọn, phương pháp chuẩn hóa các lớp BatchNorm của backbone theo thống kê đích và cực tiểu hóa Pt.~\eqref{eq:im} bằng cách chỉ cập nhật hệ số tỉ lệ và độ dời của chúng, nên mô hình sau thích ứng vẫn gần mô hình ban đầu, còn thành phần đa dạng ngăn mọi lần thử bị dồn vào một lớp. IM-TTA chạy theo hai chế độ. Ở chế độ ngoại tuyến, toàn bộ phiên đánh giá được dùng như một lô trong năm bước Adam (Bảng~\ref{tab:hyperparams}). Ở chế độ trực tuyến, như T-TIME \cite{li2024ttime} và BFT \cite{li2026bft}, lần thử thứ $i$ chỉ được dự đoán từ các lần thử $j\le i$: BatchNorm dùng thống kê của $w$ lần thử gần nhất, và sau mỗi dự đoán, một bước Adam trên cùng cửa sổ cập nhật tham số BatchNorm cho các lần thử sau, nên không quyết định nào dùng tín hiệu tương lai hay nhãn.
 
 \begin{figure*}[!htbp]
     \centering
@@ -289,7 +289,8 @@ TCN và bộ phân loại & 2 khối dư, kernel 4, dilation 1 và 2, 4 nhóm; d
 Đầu thích ứng & $\alpha$ của AutoDIAL khởi tạo 0,5, momentum 0,1; bộ căn chỉnh $64\!\rightarrow\!128\!\rightarrow\!64$; bộ phân biệt miền 128 nơ-ron ẩn; dropout 0,3; hệ số đảo gradient $2/(1+e^{-10p})-1$ \cite{ganin2016dann} \\
 Hàm mất mát Giai đoạn~1 & trọng số 0,1 ($\mathcal{L}_\mathrm{IM}^{t}$), 1 ($\mathcal{L}_\mathrm{adv}$), 0,5 ($\mathcal{L}_\mathrm{mmd}$), 0,1 ($\mathcal{L}_\mathrm{tmmd}$); MK-MMD với năm kernel Gauss, độ rộng bằng $2^{-2},\dots,2^{2}$ lần trung bình bình phương khoảng cách từng cặp \\
 Tối ưu hóa & Adam, tốc độ học $9\times10^{-4}$ ($10^{-3}$), $\beta_1=0{,}5$, suy giảm trọng số $10^{-3}$ ($10^{-4}$); khởi động tuyến tính 3 epoch rồi suy giảm cosin; 125 (100) epoch; mỗi bước 48 (32) lần thử nguồn và 48 (32) lần thử đích \\
-IM-TTA & 5 bước Adam, tốc độ học $10^{-4}$, trọng số đa dạng 1; chỉ cập nhật $\gamma,\beta$ của BatchNorm trong backbone \\
+IM-TTA (ngoại tuyến) & 5 bước Adam trên toàn bộ phiên đánh giá, tốc độ học $10^{-4}$, trọng số đa dạng 1; chỉ cập nhật $\gamma,\beta$ của BatchNorm trong backbone \\
+IM-TTA (trực tuyến) & cửa sổ $w=8$ lần thử; 1 bước Adam cho mỗi lần thử sau khi dự đoán, tốc độ học $10^{-4}$, trọng số đa dạng 1; chỉ cập nhật $\gamma,\beta$ của BatchNorm trong backbone, chuẩn hóa theo thống kê của cửa sổ; thống kê đích của AutoDIAL được ước lượng lại từ các lần thử đã thấy \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -297,7 +298,7 @@ IM-TTA & 5 bước Adam, tốc độ học $10^{-4}$, trọng số đa dạng 1;
 \subsection{Các phương pháp so sánh}
 \label{subsec:baselines}
 
-Các phương pháp cơ sở được nhóm theo mức truy cập dữ liệu đích và so sánh với biến thể SSM-DAN có cùng mức truy cập: chỉ dùng nguồn (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}) và thích ứng tại thời điểm kiểm thử (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). Tất cả được huấn luyện lại từ mã nguồn công bố với thiết lập tối ưu do tác giả khuyến nghị, trên cùng các lượt LOSO, tiền xử lý, hạt giống ngẫu nhiên và cách chọn checkpoint theo tập kiểm định nguồn. Trên Zhou2016, hiệp phương sai của RMETNet được cộng một hệ số ridge bằng $10^{-3}$ lần trị riêng trung bình để luôn khả nghịch. Kết quả công bố theo các giao thức khác được liệt kê ở Bảng~\ref{tab:published}.
+Các phương pháp cơ sở được nhóm theo mức truy cập dữ liệu đích và so sánh với biến thể SSM-DAN có cùng mức truy cập: chỉ dùng nguồn (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}) và thích ứng tại thời điểm kiểm thử (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). T-TIME và BFT thích ứng trực tuyến theo từng lần thử, xuất phát từ một mô hình huấn luyện trên dữ liệu nguồn; vì vậy chúng được so sánh với SSM-DAN (nguồn + IM-TTA), biến thể chạy IM-TTA ở cùng chế độ trực tuyến (Mục~\ref{subsec:imtta}) và không có thích ứng miền Giai đoạn~1. SSM-DAN đầy đủ được báo cáo ở cả chế độ trực tuyến và ngoại tuyến. Tất cả được huấn luyện lại từ mã nguồn công bố với thiết lập tối ưu do tác giả khuyến nghị, trên cùng các lượt LOSO, tiền xử lý, hạt giống ngẫu nhiên và cách chọn checkpoint theo tập kiểm định nguồn. Trên Zhou2016, hiệp phương sai của RMETNet được cộng một hệ số ridge bằng $10^{-3}$ lần trị riêng trung bình để luôn khả nghịch. Kết quả công bố theo các giao thức khác được liệt kê ở Bảng~\ref{tab:published}.
 
 \subsection{Thước đo đánh giá và cách báo cáo}
 \label{subsec:metrics}
@@ -312,46 +313,47 @@ trong đó $P$ là độ chính xác, $N$ là số lớp và $T$ là cửa sổ 
 \section{Kết quả}
 \label{sec:results}
 
-Các phương pháp được so sánh trong từng nhóm có cùng mức truy cập dữ liệu đích (Mục~\ref{subsec:baselines}), và mọi thống kê được tính trên giá trị của từng chủ thể đích đã lấy trung bình qua ba hạt giống. Trên BCI IV-2a (Bảng~\ref{tab:results_2a}), SSM-DAN đạt độ chính xác trung bình $75{,}66\%$ ($\kappa=0{,}675$) và vượt mọi mô hình chỉ huấn luyện trên dữ liệu nguồn trên cả chín chủ thể đích ($p_\mathrm{Holm}=0{,}0312$). Phép so sánh với biến thể chỉ dùng dữ liệu nguồn của chính SSM-DAN cho thấy nguồn gốc của mức chênh này. Khi chưa thích ứng, bộ mã hóa không gian trạng thái đạt độ chính xác tương đương bộ mã hóa Transformer của TCFormer, mô hình dùng chung khối tích chập đầu vào (62,69 so với 61,15\%), trong khi dùng ít hơn khoảng một phần tư số tham số (98,4 so với 127,2~K), và thích ứng sau đó tăng thêm 13 điểm. Cho các phương pháp cơ sở cùng mức truy cập dữ liệu đích cũng không thu hẹp được khoảng cách. Khi chỉ dùng các phiên trước không nhãn, SSM-DAN (UDA Giai đoạn~1) đạt 71,22\%, so với 57,97\% của RMETNet, và cao hơn trên mọi chủ thể đích; tại thời điểm kiểm thử, SSM-DAN (IM-TTA) vượt có ý nghĩa BFT và vượt T-TIME, phương pháp cơ sở mạnh nhất, trên sáu trong chín chủ thể đích, cho thấy ưu thế của SSM-DAN vẫn được giữ ngay cả trước các phương pháp có cùng mức truy cập phiên đánh giá.
+Các phương pháp được so sánh trong từng nhóm có cùng mức truy cập dữ liệu đích (Mục~\ref{subsec:baselines}), và mọi thống kê được tính trên giá trị của từng chủ thể đích đã lấy trung bình qua ba hạt giống. Trên BCI IV-2a (Bảng~\ref{tab:results_2a}), SSM-DAN đạt độ chính xác trung bình $75{,}66\%$ ($\kappa=0{,}675$) và vượt mọi mô hình chỉ huấn luyện trên dữ liệu nguồn trên cả chín chủ thể đích ($p_\mathrm{Holm}=0{,}0273$). Phép so sánh với biến thể chỉ dùng dữ liệu nguồn của chính SSM-DAN cho thấy nguồn gốc của mức chênh này. Khi chưa thích ứng, bộ mã hóa không gian trạng thái đạt độ chính xác tương đương bộ mã hóa Transformer của TCFormer, mô hình dùng chung khối tích chập đầu vào (62,69 so với 61,15\%), trong khi dùng ít hơn khoảng một phần tư số tham số (98,4 so với 127,2~K), và thích ứng sau đó tăng thêm 13 điểm. Khi chỉ dùng các phiên trước không nhãn, SSM-DAN (UDA Giai đoạn~1) đạt 71,22\%, so với 57,97\% của RMETNet, và cao hơn trên mọi chủ thể đích. Theo giao thức trực tuyến của T-TIME và BFT, SSM-DAN (nguồn + IM-TTA) đạt 68,62\%, cao hơn T-TIME (66,00\%) và BFT (62,73\%) trên năm và bảy trong chín chủ thể đích, dù cả hai chênh lệch đều không còn ý nghĩa sau hiệu chỉnh Holm ($p_\mathrm{Holm}=0{,}36$ và $0{,}055$). Khi triển khai trực tuyến, mô hình đầy đủ đạt 73,23\%, thấp hơn kết quả ngoại tuyến 2,43 điểm và thấp hơn trên mọi chủ thể đích ($p=0{,}0039$), nhưng vẫn cao hơn T-TIME khoảng bảy điểm, nên phần lớn ưu thế của SSM-DAN vẫn được giữ khi mỗi lần thử phải được giải mã ngay khi đến.
 
 \begin{sidewaystable}
 \centering
-\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2a (bốn lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng độ chính xác, $\kappa$ và ITR. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với mô hình SSM-DAN cùng nhóm (Mục~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). --: mô hình tham chiếu. Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút) và thời gian phản hồi CPU cho một lần thử (ms).}
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2a (bốn lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với cột ghi ở hàng so với (NT: SSM-DAN đầy đủ, ngoại tuyến; GĐ1: SSM-DAN (UDA Giai đoạn~1); Ng: SSM-DAN (nguồn + IM-TTA); th.c.: cột tham chiếu); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). Trực tuyến: các lần thử đánh giá được xử lý lần lượt theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: IM-TTA thích ứng trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ được huấn luyện trên dữ liệu nguồn có nhãn, như T-TIME và BFT, và thích ứng bằng IM-TTA trực tuyến nhưng không có thích ứng miền Giai đoạn~1. RA được áp dụng như bước tiền xử lý ở mọi biến thể SSM-DAN, trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút; các biến thể trực tuyến dùng lại trọng số Giai đoạn~1) và thời gian phản hồi CPU cho một lần thử (ms).}
 \label{tab:results_2a}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\setlength{\tabcolsep}{0.8pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng tại\\thời điểm kiểm thử}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}} \\
 \midrule
-\multicolumn{13}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
-S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 78.24 & \textbf{80.90} \\
-S2 & 40.97 & 43.87 & 48.03 & 47.57 & 48.26 & 50.00 & 40.39 & 48.38 & 52.08 & 48.84 & 48.73 & \textbf{53.59} \\
-S3 & 79.40 & 78.70 & 81.83 & 79.51 & 72.69 & 82.06 & 72.92 & 92.82 & 75.69 & 75.81 & 89.24 & \textbf{93.87} \\
-S4 & 44.10 & 54.40 & 53.12 & 47.57 & 53.36 & 58.22 & 57.99 & 71.18 & 64.12 & 61.34 & 67.59 & \textbf{72.57} \\
-S5 & 50.81 & 45.95 & 59.14 & 48.15 & 57.52 & 57.52 & 39.93 & 47.34 & \textbf{69.33} & 65.51 & 64.81 & 67.82 \\
-S6 & 41.55 & 43.06 & 38.19 & 42.36 & 44.91 & 39.00 & 47.92 & 60.76 & 50.58 & 52.89 & 60.65 & \textbf{64.12} \\
-S7 & 71.76 & 67.01 & 72.45 & 69.91 & 72.69 & 74.54 & 62.73 & 84.38 & 82.06 & 73.84 & 78.82 & \textbf{88.66} \\
-S8 & 66.90 & 70.60 & 69.91 & 65.51 & 70.14 & 74.54 & 67.36 & 80.90 & 68.40 & 62.15 & 80.90 & \textbf{82.99} \\
-S9 & 47.11 & 56.83 & 59.14 & 49.54 & 60.76 & 60.30 & 66.55 & 74.42 & 64.81 & 58.10 & 71.53 & \textbf{76.39} \\
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 76.04 & 79.63 & \textbf{80.90} \\
+S2 & 40.97 & 43.87 & 48.03 & 47.57 & 48.26 & 50.00 & 40.39 & 48.38 & 52.08 & 48.84 & 46.41 & 52.20 & \textbf{53.59} \\
+S3 & 79.40 & 78.70 & 81.83 & 79.51 & 72.69 & 82.06 & 72.92 & 92.82 & 75.69 & 75.81 & 87.62 & 90.28 & \textbf{93.87} \\
+S4 & 44.10 & 54.40 & 53.12 & 47.57 & 53.36 & 58.22 & 57.99 & 71.18 & 64.12 & 61.34 & 63.89 & 69.91 & \textbf{72.57} \\
+S5 & 50.81 & 45.95 & 59.14 & 48.15 & 57.52 & 57.52 & 39.93 & 47.34 & \textbf{69.33} & 65.51 & 62.38 & 65.86 & 67.82 \\
+S6 & 41.55 & 43.06 & 38.19 & 42.36 & 44.91 & 39.00 & 47.92 & 60.76 & 50.58 & 52.89 & 59.61 & 62.27 & \textbf{64.12} \\
+S7 & 71.76 & 67.01 & 72.45 & 69.91 & 72.69 & 74.54 & 62.73 & 84.38 & 82.06 & 73.84 & 77.08 & 86.00 & \textbf{88.66} \\
+S8 & 66.90 & 70.60 & 69.91 & 65.51 & 70.14 & 74.54 & 67.36 & 80.90 & 68.40 & 62.15 & 75.12 & 78.36 & \textbf{82.99} \\
+S9 & 47.11 & 56.83 & 59.14 & 49.54 & 60.76 & 60.30 & 66.55 & 74.42 & 64.81 & 58.10 & 69.44 & 74.54 & \textbf{76.39} \\
 \midrule
-\multicolumn{13}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
-Đ.c.x. (\%) & 55.54 & 59.07 & 61.15 & 57.03 & 60.84 & 62.69 & 57.97 & 71.22 & 66.00 & 62.73 & 71.17 & \textbf{75.66} \\
- & $\pm$13.32 & $\pm$12.54 & $\pm$12.73 & $\pm$12.07 & $\pm$9.93 & $\pm$12.73 & $\pm$11.58 & $\pm$15.04 & $\pm$9.46 & $\pm$8.35 & $\pm$11.53 & \textbf{$\pm$11.89} \\
-$\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547 & 0.503 & 0.616 & \textbf{0.675} \\
- & $\pm$0.178 & $\pm$0.167 & $\pm$0.170 & $\pm$0.161 & $\pm$0.132 & $\pm$0.170 & $\pm$0.154 & $\pm$0.201 & $\pm$0.126 & $\pm$0.111 & $\pm$0.154 & \textbf{$\pm$0.159} \\
-ITR (bit/phút) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 10.88 & \textbf{13.08} \\
- & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.93 & \textbf{$\pm$5.82} \\
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 55.54 & 59.07 & 61.15 & 57.03 & 60.84 & 62.69 & 57.97 & 71.22 & 66.00 & 62.73 & 68.62 & 73.23 & \textbf{75.66} \\
+ & $\pm$13.32 & $\pm$12.54 & $\pm$12.73 & $\pm$12.07 & $\pm$9.93 & $\pm$12.73 & $\pm$11.58 & $\pm$15.04 & $\pm$9.46 & $\pm$8.35 & $\pm$11.38 & $\pm$11.31 & \textbf{$\pm$11.89} \\
+$\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547 & 0.503 & 0.582 & 0.643 & \textbf{0.675} \\
+ & $\pm$0.178 & $\pm$0.167 & $\pm$0.170 & $\pm$0.161 & $\pm$0.132 & $\pm$0.170 & $\pm$0.154 & $\pm$0.201 & $\pm$0.126 & $\pm$0.111 & $\pm$0.152 & $\pm$0.151 & \textbf{$\pm$0.159} \\
+ITR (bit/phút) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 9.76 & 11.80 & \textbf{13.08} \\
+ & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.63 & $\pm$5.15 & \textbf{$\pm$5.82} \\
 \midrule
-$p$ & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0742 & 0.0195 & 0.0039 & -- \\
-$p_\mathrm{Holm}$ & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0039 & 0.0312 & 0.0742 & 0.0391 & 0.0312 & -- \\
+so với & NT & NT & NT & NT & NT & NT & GĐ1 & NT & Ng & Ng & th.c. & NT & th.c. \\
+$p$ & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.3594 & 0.0273 & -- & 0.0039 & -- \\
+$p_\mathrm{Holm}$ & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0039 & 0.0273 & 0.3594 & 0.0547 & -- & 0.0039 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Chi phí}} \\
-Tham số (K) & 789.6 & 113.7 & 127.2 & 197.2 & 155.6 & 98.4 & 193.8 & 132.0 & 9.5 & 40.6 & 131.9 & 132.0 \\
-Huấn luyện (phút) & 11.08 & 50.78 & 37.90 & 13.87 & 9.09 & 39.35 & 47.00 & 57.74 & 5.82 & 1.47 & 39.52 & 58.20 \\
-CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 & 3.12 & 20.89 & 21.25 \\
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 789.6 & 113.7 & 127.2 & 197.2 & 155.6 & 98.4 & 193.8 & 132.0 & 9.5 & 40.6 & 131.9 & 132.0 & 132.0 \\
+Huấn luyện (ph) & 11.08 & 50.78 & 37.90 & 13.87 & 9.09 & 39.35 & 47.00 & 57.74 & 5.82 & 1.47 & 39.52 & 58.20 & 58.20 \\
+CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 & 3.12 & 17.09 & 17.91 & 21.25 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
@@ -360,86 +362,88 @@ CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 
 
 \begin{sidewaystable}
 \centering
-\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2b (hai lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng độ chính xác, $\kappa$ và ITR. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với mô hình SSM-DAN cùng nhóm (Mục~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). --: mô hình tham chiếu. Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút) và thời gian phản hồi CPU cho một lần thử (ms).}
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2b (hai lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với cột ghi ở hàng so với (NT: SSM-DAN đầy đủ, ngoại tuyến; GĐ1: SSM-DAN (UDA Giai đoạn~1); Ng: SSM-DAN (nguồn + IM-TTA); th.c.: cột tham chiếu); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). Trực tuyến: các lần thử đánh giá được xử lý lần lượt theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: IM-TTA thích ứng trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ được huấn luyện trên dữ liệu nguồn có nhãn, như T-TIME và BFT, và thích ứng bằng IM-TTA trực tuyến nhưng không có thích ứng miền Giai đoạn~1. RA được áp dụng như bước tiền xử lý ở mọi biến thể SSM-DAN, trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút; các biến thể trực tuyến dùng lại trọng số Giai đoạn~1) và thời gian phản hồi CPU cho một lần thử (ms).}
 \label{tab:results_2b}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\setlength{\tabcolsep}{0.8pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng tại\\thời điểm kiểm thử}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}} \\
 \midrule
-\multicolumn{13}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
-S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 77.40 & 77.71 \\
-S2 & 63.57 & 65.71 & \textbf{72.14} & 67.02 & 69.29 & 67.74 & 60.12 & 69.52 & 65.60 & 65.48 & 67.38 & 69.17 \\
-S3 & 55.21 & 61.04 & 60.63 & 58.65 & 64.17 & 62.29 & 54.79 & 64.38 & \textbf{84.69} & 62.40 & 64.58 & 65.94 \\
-S4 & 91.35 & 90.31 & 90.21 & 90.21 & 87.40 & 90.00 & 92.08 & 90.31 & 93.12 & \textbf{93.75} & 93.23 & 91.04 \\
-S5 & 94.48 & 96.15 & 96.25 & 96.56 & 96.25 & 96.67 & 94.79 & \textbf{97.92} & 97.19 & 95.31 & 95.94 & 96.98 \\
-S6 & 77.19 & 77.60 & 78.23 & 79.58 & 78.65 & 76.35 & 85.62 & 84.69 & 85.42 & 78.65 & 83.65 & \textbf{86.67} \\
-S7 & 81.87 & 85.52 & 85.62 & 88.96 & 86.15 & 85.83 & 85.21 & 89.79 & 73.23 & 86.56 & 89.38 & \textbf{91.46} \\
-S8 & 83.33 & 84.37 & 84.79 & 85.42 & 84.06 & 84.90 & 87.50 & 94.38 & 91.15 & 94.06 & 95.10 & \textbf{95.42} \\
-S9 & 81.56 & 82.81 & 85.00 & 82.08 & 80.83 & 83.44 & 82.60 & \textbf{85.31} & 57.60 & 79.79 & 81.67 & 84.79 \\
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 76.77 & 76.88 & 77.71 \\
+S2 & 63.57 & 65.71 & \textbf{72.14} & 67.02 & 69.29 & 67.74 & 60.12 & 69.52 & 65.60 & 65.48 & 67.98 & 69.52 & 69.17 \\
+S3 & 55.21 & 61.04 & 60.63 & 58.65 & 64.17 & 62.29 & 54.79 & 64.38 & \textbf{84.69} & 62.40 & 62.71 & 64.79 & 65.94 \\
+S4 & 91.35 & 90.31 & 90.21 & 90.21 & 87.40 & 90.00 & 92.08 & 90.31 & 93.12 & 93.75 & \textbf{93.85} & 90.21 & 91.04 \\
+S5 & 94.48 & 96.15 & 96.25 & 96.56 & 96.25 & 96.67 & 94.79 & \textbf{97.92} & 97.19 & 95.31 & 95.83 & 97.19 & 96.98 \\
+S6 & 77.19 & 77.60 & 78.23 & 79.58 & 78.65 & 76.35 & 85.62 & 84.69 & 85.42 & 78.65 & 81.56 & 84.58 & \textbf{86.67} \\
+S7 & 81.87 & 85.52 & 85.62 & 88.96 & 86.15 & 85.83 & 85.21 & 89.79 & 73.23 & 86.56 & 88.75 & 90.73 & \textbf{91.46} \\
+S8 & 83.33 & 84.37 & 84.79 & 85.42 & 84.06 & 84.90 & 87.50 & 94.38 & 91.15 & 94.06 & 94.38 & 94.79 & \textbf{95.42} \\
+S9 & 81.56 & 82.81 & 85.00 & 82.08 & 80.83 & 83.44 & 82.60 & \textbf{85.31} & 57.60 & 79.79 & 81.88 & 84.48 & 84.79 \\
 \midrule
-\multicolumn{13}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
-Đ.c.x. (\%) & 78.12 & 80.07 & 81.16 & 80.39 & 80.40 & 80.64 & 79.72 & 83.78 & 78.76 & 81.19 & 83.15 & \textbf{84.35} \\
- & $\pm$11.77 & $\pm$10.55 & $\pm$9.90 & $\pm$11.26 & $\pm$9.13 & $\pm$10.13 & $\pm$13.10 & $\pm$10.60 & $\pm$13.95 & $\pm$11.56 & $\pm$10.93 & \textbf{$\pm$10.52} \\
-$\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575 & 0.624 & 0.663 & \textbf{0.687} \\
- & $\pm$0.235 & $\pm$0.211 & $\pm$0.198 & $\pm$0.225 & $\pm$0.183 & $\pm$0.203 & $\pm$0.262 & $\pm$0.212 & $\pm$0.279 & $\pm$0.231 & $\pm$0.219 & \textbf{$\pm$0.210} \\
-ITR (bit/phút) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 6.14 & \textbf{6.53} \\
- & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & \textbf{$\pm$3.68} \\
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 78.12 & 80.07 & 81.16 & 80.39 & 80.40 & 80.64 & 79.72 & 83.78 & 78.76 & 81.19 & 82.63 & 83.69 & \textbf{84.35} \\
+ & $\pm$11.77 & $\pm$10.55 & $\pm$9.90 & $\pm$11.26 & $\pm$9.13 & $\pm$10.13 & $\pm$13.10 & $\pm$10.60 & $\pm$13.95 & $\pm$11.56 & $\pm$11.17 & $\pm$10.56 & \textbf{$\pm$10.52} \\
+$\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575 & 0.624 & 0.653 & 0.674 & \textbf{0.687} \\
+ & $\pm$0.235 & $\pm$0.211 & $\pm$0.198 & $\pm$0.225 & $\pm$0.183 & $\pm$0.203 & $\pm$0.262 & $\pm$0.212 & $\pm$0.279 & $\pm$0.231 & $\pm$0.223 & $\pm$0.211 & \textbf{$\pm$0.210} \\
+ITR (bit/phút) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 5.99 & 6.28 & \textbf{6.53} \\
+ & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & $\pm$3.65 & \textbf{$\pm$3.68} \\
 \midrule
-$p$ & 0.0078 & 0.0039 & 0.0742 & 0.0039 & 0.0078 & 0.0117 & 0.0195 & 0.1641 & 0.3008 & 0.0078 & 0.0742 & -- \\
-$p_\mathrm{Holm}$ & 0.0469 & 0.0312 & 0.2227 & 0.0312 & 0.0469 & 0.0469 & 0.0195 & 0.2227 & 0.3008 & 0.0156 & 0.2227 & -- \\
+so với & NT & NT & NT & NT & NT & NT & GĐ1 & NT & Ng & Ng & th.c. & NT & th.c. \\
+$p$ & 0.0078 & 0.0039 & 0.0742 & 0.0039 & 0.0078 & 0.0117 & 0.0195 & 0.1484 & 0.4258 & 0.0039 & -- & 0.0273 & -- \\
+$p_\mathrm{Holm}$ & 0.0391 & 0.0273 & 0.1484 & 0.0273 & 0.0391 & 0.0391 & 0.0195 & 0.1484 & 0.4258 & 0.0078 & -- & 0.0273 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Chi phí}} \\
-Tham số (K) & 759.1 & 112.8 & 123.4 & 196.2 & 153.7 & 94.6 & 159.1 & 128.2 & 6.3 & 39.9 & 128.1 & 128.2 \\
-Huấn luyện (phút) & 4.65 & 61.51 & 31.68 & 14.62 & 5.12 & 33.94 & 22.18 & 47.46 & 3.08 & 0.98 & 33.61 & 49.50 \\
-CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 2.70 & 14.26 & 15.39 \\
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 759.1 & 112.8 & 123.4 & 196.2 & 153.7 & 94.6 & 159.1 & 128.2 & 6.3 & 39.9 & 128.1 & 128.2 & 128.2 \\
+Huấn luyện (ph) & 4.65 & 61.51 & 31.68 & 14.62 & 5.12 & 33.94 & 22.18 & 47.46 & 3.08 & 0.98 & 33.61 & 49.50 & 49.50 \\
+CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 2.70 & 13.13 & 14.64 & 15.39 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
-BCI IV-2b, với ba kênh lưỡng cực, hai lớp và dịch chuyển giữa các phiên nhỏ hơn, dồn mọi phương pháp vào một khoảng hẹp (Bảng~\ref{tab:results_2b}). Ngay cả ở đây, SSM-DAN vẫn đạt độ chính xác, $\kappa$ và ITR cao nhất (84,35\%, 0,687 và 6,53~bit/phút) và vượt có ý nghĩa phần lớn các bộ giải mã chỉ dùng nguồn; SSM-DAN cũng vẫn dẫn trước TCFormer và các biến thể thích ứng một phần của chính nó, dù với chín chủ thể đích, các mức chênh hẹp hơn này chưa đạt ý nghĩa thống kê. Thứ tự trong các nhóm cùng mức truy cập vẫn giống BCI IV-2a, dù số kênh rất ít.
+BCI IV-2b, với ba kênh lưỡng cực, hai lớp và dịch chuyển giữa các phiên nhỏ hơn, dồn mọi phương pháp vào một khoảng hẹp (Bảng~\ref{tab:results_2b}). Ngay cả ở đây, SSM-DAN vẫn đạt độ chính xác, $\kappa$ và ITR cao nhất (84,35\%, 0,687 và 6,53~bit/phút) và vượt có ý nghĩa phần lớn các bộ giải mã chỉ dùng nguồn; SSM-DAN cũng vẫn dẫn trước TCFormer và kết quả Giai đoạn~1 của chính nó, dù với chín chủ thể đích, các mức chênh hẹp hơn này chưa đạt ý nghĩa thống kê. Ở chế độ trực tuyến, SSM-DAN (nguồn + IM-TTA) vượt BFT trên cả chín chủ thể đích ($p_\mathrm{Holm}=0{,}0078$) và cao hơn T-TIME về trung bình (82,63 so với 78,76\%) nhưng không có ý nghĩa, còn mô hình đầy đủ chỉ thấp hơn thích ứng ngoại tuyến 0,67 điểm (83,69\%).
 
 \begin{sidewaystable}
 \centering
-\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên phiên~3 của Zhou2016 (ba lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng độ chính xác, $\kappa$ và ITR. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với mô hình SSM-DAN cùng nhóm (Mục~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). --: mô hình tham chiếu. Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút) và thời gian phản hồi CPU cho một lần thử (ms).}
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên phiên~3 của Zhou2016 (ba lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định hạng có dấu Wilcoxon chính xác hai phía so với cột ghi ở hàng so với (NT: SSM-DAN đầy đủ, ngoại tuyến; GĐ1: SSM-DAN (UDA Giai đoạn~1); Ng: SSM-DAN (nguồn + IM-TTA); th.c.: cột tham chiếu); $p_\mathrm{Holm}$: $p$ hiệu chỉnh theo thủ tục Holm--Bonferroni trong từng nhóm (Mục~\ref{subsec:metrics}). Trực tuyến: các lần thử đánh giá được xử lý lần lượt theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: IM-TTA thích ứng trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ được huấn luyện trên dữ liệu nguồn có nhãn, như T-TIME và BFT, và thích ứng bằng IM-TTA trực tuyến nhưng không có thích ứng miền Giai đoạn~1. RA được áp dụng như bước tiền xử lý ở mọi biến thể SSM-DAN, trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 trung bình mỗi lượt (phút; các biến thể trực tuyến dùng lại trọng số Giai đoạn~1) và thời gian phản hồi CPU cho một lần thử (ms).}
 \label{tab:results_zhou}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\setlength{\tabcolsep}{0.8pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng tại\\thời điểm kiểm thử}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}} \\
 \midrule
-\multicolumn{13}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
-S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & $\mathbf{88.00}$ & 83.78 & 75.78 & 85.11 \\
-S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 81.56 & 85.33 & $\mathbf{86.00}$ & 84.00 & 83.56 \\
-S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & 78.67 & 81.78 & 73.11 & $\mathbf{83.56}$ & 81.56 \\
-S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 79.33 & 84.89 & 84.67 & 84.67 & $\mathbf{85.56}$ \\
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & \textbf{88.00} & 83.78 & 71.33 & 80.44 & 85.11 \\
+S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 81.56 & 85.33 & \textbf{86.00} & 83.11 & 83.11 & 83.56 \\
+S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & 78.67 & 81.78 & 73.11 & 82.44 & \textbf{83.11} & 81.56 \\
+S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 79.33 & 84.89 & 84.67 & 82.22 & 84.44 & \textbf{85.56} \\
 \midrule
-\multicolumn{13}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
-Đ.c.x. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 78.56 & \textbf{85.00} & 81.89 & 82.00 & 83.94 \\
- & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$2.49 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$3.61 & $\pm$1.57 \\
-$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \textbf{0.775} & 0.728 & 0.730 & 0.759 \\
- & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.037 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.054 & $\pm$0.023 \\
-ITR (bit/phút) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 9.77 & 10.58 \\
- & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.44 & $\pm$0.65 \\
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 78.56 & \textbf{85.00} & 81.89 & 79.78 & 82.78 & 83.94 \\
+ & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$2.49 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$4.89 & $\pm$1.45 & $\pm$1.57 \\
+$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \textbf{0.775} & 0.728 & 0.697 & 0.742 & 0.759 \\
+ & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.037 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.073 & $\pm$0.022 & $\pm$0.023 \\
+ITR (bit/phút) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 8.91 & 10.05 & 10.58 \\
+ & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.77 & $\pm$0.63 & $\pm$0.65 \\
 \midrule
-$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.8750 & 0.1250 & 0.6250 & 1.0000 & 0.8750 & -- \\
-$p_\mathrm{Holm}$ & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & -- \\
+so với & NT & NT & NT & NT & NT & NT & GĐ1 & NT & Ng & Ng & th.c. & NT & th.c. \\
+$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.8750 & 0.1250 & 0.2500 & 0.6250 & -- & 0.6250 & -- \\
+$p_\mathrm{Holm}$ & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.5000 & 0.6250 & -- & 0.6250 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Chi phí}} \\
-Tham số (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 \\
-Huấn luyện (phút) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 \\
-CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 18.54 & 19.14 \\
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 & 130.4 \\
+Huấn luyện (ph) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 & 11.70 \\
+CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 14.96 & 13.89 & 19.14 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
-Trên Zhou2016 (Bảng~\ref{tab:results_zhou}), nơi không chênh lệch nào có thể đạt ý nghĩa thống kê (Mục~\ref{subsec:metrics}), SSM-DAN đạt 83,94\% với độ lệch chuẩn giữa các chủ thể đích thấp nhất (1,57 điểm) và vượt mọi mô hình chỉ dùng nguồn trên từng chủ thể. Giữa các phương pháp thích ứng với phiên đánh giá, kết quả hội tụ, với T-TIME cao hơn khoảng một điểm về trung bình; ở Giai đoạn~1, SSM-DAN và RMETNet tương đương nhau, và thích ứng tại thời điểm kiểm thử đã đưa mô hình đầy đủ vượt lên trên cả hai, một xu hướng được thảo luận ở Mục~\ref{sec:discussion}.
+Trên Zhou2016 (Bảng~\ref{tab:results_zhou}), nơi không chênh lệch nào có thể đạt ý nghĩa thống kê (Mục~\ref{subsec:metrics}), SSM-DAN đạt 83,94\% với độ lệch chuẩn giữa các chủ thể đích thấp nhất (1,57 điểm) và vượt mọi mô hình chỉ dùng nguồn trên từng chủ thể. Giữa các phương pháp thích ứng trực tuyến, T-TIME chính xác nhất (85,00\%), cao hơn BFT (81,89\%) và SSM-DAN (nguồn + IM-TTA) (79,78\%), còn SSM-DAN đầy đủ đạt 82,78\% khi trực tuyến và 83,94\% khi ngoại tuyến; ở Giai đoạn~1, SSM-DAN và RMETNet tương đương nhau, và thích ứng tại thời điểm kiểm thử đã đưa mô hình đầy đủ vượt lên trên cả hai, một xu hướng được thảo luận ở Mục~\ref{sec:discussion}.
 
 
 \begin{figure*}[!htbp]
@@ -558,7 +562,7 @@ Các thí nghiệm loại bỏ thành phần còn cho thấy dịch chuyển gi�
 Kết quả trên OpenBMI bổ sung một bài học về yếu tố thời gian\label{subsec:ra_reference}. Tham chiếu cố định theo phiên đầu làm giảm độ chính xác vì hiệp phương sai không gian của nhiều chủ thể OpenBMI thay đổi giữa các phiên, nên phép làm trắng ước lượng ở một ngày không còn phù hợp với ngày tiếp theo; ước lượng lại tham chiếu cho từng phiên loại bỏ được tổn thất này và cho mức tăng lớn nhất trong các bộ dữ liệu (Mục~\ref{sec:ablation}). Với cùng một người dùng, dịch chuyển giữa các ngày vì thế có thể gây hại không kém dịch chuyển giữa các người, và căn chỉnh nên được xem là một đại lượng cần theo dõi theo thời gian hơn là một lần hiệu chuẩn duy nhất, phù hợp với việc đưa tâm theo từng phiên của RA gốc \cite{zanini2018riemannian}.
 
 
-Các phát hiện này cũng làm rõ giới hạn của phép so sánh với các phương pháp khác. Do IM-TTA dùng tín hiệu không nhãn của phiên đánh giá, cũng như tham chiếu theo từng phiên, SSM-DAN mang tính chuyển nạp, và phép so sánh công bằng nhất là với các phương pháp có cùng mức truy cập dữ liệu đích, trong đó T-TIME mạnh nhất trên BCI IV-2a và Zhou2016. Zhou2016 là bộ dữ liệu mà SSM-DAN ít khác biệt nhất so với các phương pháp khác, và cấu trúc của bộ dữ liệu này giới hạn những gì nó có thể phân định. Với bốn người tham gia và 14 điện cực, bộ dữ liệu cung cấp ít chủ thể nguồn để học đặc trưng bất biến giữa các chủ thể và ít kênh cho căn chỉnh không gian. Trong điều kiện đó, các phương pháp thích ứng với phiên đánh giá cho kết quả hội tụ, trong khi trên BCI IV-2a, với nhiều lớp hơn và tập chủ thể lớn hơn, cùng khung phương pháp này vượt mọi phương pháp cơ sở với cách biệt lớn. BCI IV-2b có ít kênh, và chưa có phương pháp cơ sở nào được chạy trên OpenBMI, nên các chênh lệch nhỏ trên những bộ dữ liệu này cũng không nên được diễn giải quá mức.
+Các phát hiện này cũng làm rõ giới hạn của phép so sánh với các phương pháp khác. Do IM-TTA dùng tín hiệu không nhãn của phiên đánh giá, cũng như tham chiếu theo từng phiên, SSM-DAN mang tính chuyển nạp. Khi chạy trực tuyến, xử lý từng lần thử như T-TIME và BFT, mô hình đầy đủ chỉ thấp hơn thích ứng ngoại tuyến từ 0,7 đến 2,4 điểm, nên ưu thế của nó trên hai bộ BCI không phụ thuộc vào việc thấy toàn bộ phiên đánh giá, còn trên Zhou2016, T-TIME vẫn chính xác nhất. Zhou2016 là bộ dữ liệu mà SSM-DAN ít khác biệt nhất so với các phương pháp khác, và cấu trúc của bộ dữ liệu này giới hạn những gì nó có thể phân định. Với bốn người tham gia và 14 điện cực, bộ dữ liệu cung cấp ít chủ thể nguồn để học đặc trưng bất biến giữa các chủ thể và ít kênh cho căn chỉnh không gian. Trong điều kiện đó, các phương pháp thích ứng với phiên đánh giá cho kết quả hội tụ, trong khi trên BCI IV-2a, với nhiều lớp hơn và tập chủ thể lớn hơn, cùng khung phương pháp này vượt mọi phương pháp cơ sở với cách biệt lớn. BCI IV-2b có ít kênh, và chưa có phương pháp cơ sở nào được chạy trên OpenBMI, nên các chênh lệch nhỏ trên những bộ dữ liệu này cũng không nên được diễn giải quá mức.
 
 Ngoài độ chính xác trên các bộ dữ liệu chuẩn, những đặc điểm này liên quan trực tiếp đến việc ứng dụng MI-BCI trong lâm sàng, nơi người dùng thường là bệnh nhân chứ không phải người tình nguyện khỏe mạnh. Trong phục hồi chức năng vận động và giao tiếp hỗ trợ, một phiên hiệu chuẩn có nhãn kéo dài làm mệt những người dùng vốn đã hạn chế về sự tập trung và khả năng tưởng tượng vận động, và quá trình điều trị đưa cùng một người dùng quay lại qua nhiều ngày. SSM-DAN bắt đầu từ một mô hình huấn luyện trên những người khác và thích ứng với người dùng mới bằng chính các lần thử không nhãn của người đó, nên việc giải mã có thể bắt đầu mà không cần dữ liệu hiệu chuẩn có nhãn, và tham chiếu theo từng phiên theo kịp độ trôi giữa các ngày mà những phiên lặp lại như vậy tạo ra (Mục~\ref{sec:ablation}). Bộ giải mã cũng gọn nhẹ, với khoảng 130~K tham số và khoảng 15--21~ms cho mỗi lần thử trên CPU (Bảng~\ref{tab:results_2a}--\ref{tab:results_zhou}), phù hợp với các hệ thống đặt tại giường bệnh và các hệ thống di động không cần phần cứng chuyên dụng. Đánh giá khung phương pháp trên các nhóm bệnh nhân và trong các phiên vòng kín là bước tiếp theo tự nhiên hướng tới ứng dụng này.
 

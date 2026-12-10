@@ -1,6 +1,6 @@
 """Draw the SSM-DAN method figure as an SVG that imports cleanly into Figma.
 
-Large-print architecture diagram: (a) the SSM backbone and (b) the adaptation
+Large-print architecture diagram: (a) the SSM-DAN backbone and (b) the adaptation
 head side by side as stacks of layer bars, the Stage-1 objective under (b),
 and (c) the two training stages as horizontal data paths underneath. Every
 bar, arrow and text run is its own element (no markers, filters or <tspan>
@@ -37,7 +37,7 @@ VI_TEXT = {
     'only BN γ, β updated': 'chỉ cập nhật BN γ, β', 'AutoDIAL stats re-estimated': 'ước lượng lại AutoDIAL',
     'update': 'cập nhật', '×5 steps': '×5 bước', 'weights': 'trọng số',
     'source': 'nguồn', 'target': 'đích', 'loss': 'mất mát', 'TTA update': 'cập nhật TTA',
-    'Two-stage adaptation': 'Thích ứng hai giai đoạn', '(a) SSM backbone': '(a) Mạng xương sống SSM',
+    'Two-stage adaptation': 'Thích ứng hai giai đoạn', '(a) SSM-DAN backbone': '(a) Mạng xương sống SSM-DAN',
     '(b) Adaptation head': '(b) Đầu thích ứng', 'Stage-1 objective': 'Hàm mục tiêu Giai đoạn 1',
     '64-dim feature': 'đặc trưng 64 chiều', '64 = 4 groups': '64 = 4 nhóm', '× 16 channels': '× 16 kênh',
 }
@@ -690,7 +690,7 @@ H = C_BOTTOM + 16
 backgrounds = []
 _save = out[:]
 out.clear()
-frame(PA[0], TOP, PA[1], TOP_BOTTOM, PANEL_TINT['panel_a'], '(a) SSM backbone', 'panel_a')
+frame(PA[0], TOP, PA[1], TOP_BOTTOM, PANEL_TINT['panel_a'], '(a) SSM-DAN backbone', 'panel_a')
 frame(PB[0], TOP, PB[1], B_BOTTOM, PANEL_TINT['panel_b'], '(b) Adaptation head', 'panel_b')
 group('stage1_objective')
 rect(OBJ_X0, OBJ_TOP, OBJ_X1 - OBJ_X0, OBJ_H, '#B7791F', '#FFF4DC', rx=26, width=3.2, dashed=True)

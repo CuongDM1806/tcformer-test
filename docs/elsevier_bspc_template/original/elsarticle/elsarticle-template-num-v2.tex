@@ -91,7 +91,7 @@ Building on these observations, we propose SSM-DAN, a cross-subject MI decoding 
 \begin{figure*}[p]
     \centering
     \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{figures/method_overview_ab.pdf}
-    \caption{Architecture of SSM-DAN: (a) SSM backbone and (b) adaptation head. Sizes are channels $\times$ time; $\|$: concatenation; $\oplus$: addition; $\times N$: stacked SSM blocks with alternating scan direction.}
+    \caption{Architecture of SSM-DAN: (a) SSM-DAN backbone and (b) adaptation head. Sizes are channels $\times$ time; $\|$: concatenation; $\oplus$: addition; $\times N$: stacked SSM blocks with alternating scan direction.}
     \label{fig:architecture_overview}
 \end{figure*}
 
@@ -167,7 +167,7 @@ where $p_j$ is the predicted class distribution of the $j$-th of $N$ unlabeled t
 
 After Stage~1, the model is fitted to the target subject, but only to the sessions recorded before evaluation. In practice, a BCI user operates the system over several sessions held at different times, and EEG is non-stationary across sessions \cite{pfurtscheller1999erd}, so the session to be decoded differs from those the model has already seen. Stage~2 (Fig.~\ref{fig:two_stage}) closes this gap by adjusting the model to the unlabeled trials of the evaluation session itself.
 
-This stage combines two test-time adaptation methods: the information-maximization loss of SHOT \cite{liang2020shot}, which makes predictions confident while keeping them balanced across classes, and the choice of Tent \cite{wang2021tent} to update only the parameters of the normalization layers. The resulting information-maximization test-time adaptation (IM-TTA) starts from the selected model and minimizes Eq.~\eqref{eq:im} over the whole evaluation session for five Adam steps, updating only the BatchNorm scales and shifts of the backbone (Table~\ref{tab:hyperparams}). The diversity term of the loss prevents all trials from being assigned to one class, and updating few parameters keeps the adapted model close to the one it starts from.
+IM-TTA combines the information-maximization loss of SHOT \cite{liang2020shot}, which makes predictions confident yet balanced across classes, with the choice of Tent \cite{wang2021tent} to adapt only the normalization layers: starting from the selected model, it normalizes the backbone BatchNorm layers with target statistics and minimizes Eq.~\eqref{eq:im} by updating only their scales and shifts, so the adapted model stays close to the original while the diversity term prevents all trials from collapsing onto one class. It runs in two modes. Offline, the whole evaluation session is used as one batch for five Adam steps (Table~\ref{tab:hyperparams}). Online, as in T-TIME \cite{li2024ttime} and BFT \cite{li2026bft}, trial $i$ is predicted from trials $j\le i$ only: BatchNorm uses the statistics of the last $w$ trials, and after each prediction one Adam step on the same window updates the BatchNorm parameters for later trials, so no decision uses future signals or labels.
 
 \begin{figure*}[!htbp]
     \centering
@@ -277,7 +277,8 @@ TCN and classifier & 2 residual blocks, kernel 4, dilations 1 and 2, 4 groups; d
 Adaptation head & AutoDIAL $\alpha$ initialized to 0.5, momentum 0.1; aligner $64\!\rightarrow\!128\!\rightarrow\!64$; discriminator with 128 hidden units; dropout 0.3; gradient-reversal coefficient $2/(1+e^{-10p})-1$ \cite{ganin2016dann} \\
 Stage~1 losses & weights 0.1 ($\mathcal{L}_\mathrm{IM}^{t}$), 1 ($\mathcal{L}_\mathrm{adv}$), 0.5 ($\mathcal{L}_\mathrm{mmd}$), 0.1 ($\mathcal{L}_\mathrm{tmmd}$); MK-MMD with five Gaussian kernels, bandwidths $2^{-2},\dots,2^{2}$ times the mean squared pairwise distance \\
 Optimization & Adam, learning rate $9\times10^{-4}$ ($10^{-3}$), $\beta_1=0.5$, weight decay $10^{-3}$ ($10^{-4}$); 3-epoch linear warm-up, then cosine decay; 125 (100) epochs; 48 (32) source and 48 (32) target trials per step \\
-IM-TTA & 5 Adam steps, learning rate $10^{-4}$, diversity weight 1; backbone BatchNorm $\gamma,\beta$ only \\
+IM-TTA (offline) & 5 Adam steps on the whole evaluation session, learning rate $10^{-4}$, diversity weight 1; backbone BatchNorm $\gamma,\beta$ only \\
+IM-TTA (online) & window $w=8$ trials; 1 Adam step per trial after its prediction, learning rate $10^{-4}$, diversity weight 1; backbone BatchNorm $\gamma,\beta$ only, normalized with the window statistics; AutoDIAL target statistics re-estimated from the trials seen so far \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -285,7 +286,7 @@ IM-TTA & 5 Adam steps, learning rate $10^{-4}$, diversity weight 1; backbone Bat
 \subsection{Comparison methods}
 \label{subsec:baselines}
 
-Baselines are grouped by target-data access and compared with the SSM-DAN variant of the same access: source-only (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}), and test-time adaptation (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). All are re-trained from their released code with their recommended optimizer settings, under the same folds, preprocessing, seed, and source-validation checkpoint selection. On Zhou2016, a ridge of $10^{-3}$ times the mean eigenvalue keeps the RMETNet covariances invertible. Published results under other protocols are listed in Table~\ref{tab:published}.
+Baselines are grouped by target-data access and compared with the SSM-DAN variant of the same access: source-only (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}), and test-time adaptation (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). T-TIME and BFT adapt online, one trial at a time, from a model trained on source data; they are therefore compared with SSM-DAN (source + IM-TTA), which runs IM-TTA in the same online mode (Section~\ref{subsec:imtta}) and has no Stage~1 domain adaptation. The complete SSM-DAN is reported both online and offline. All are re-trained from their released code with their recommended optimizer settings, under the same folds, preprocessing, seed, and source-validation checkpoint selection. On Zhou2016, a ridge of $10^{-3}$ times the mean eigenvalue keeps the RMETNet covariances invertible. Published results under other protocols are listed in Table~\ref{tab:published}.
 
 \subsection{Evaluation measures and reporting}
 \label{subsec:metrics}
@@ -300,46 +301,47 @@ where $P$ is the accuracy, $N$ the number of classes, and $T$ the decoded window
 \section{Results}
 \label{sec:results}
 
-The methods are compared within groups of equal access to target data (Section~\ref{subsec:baselines}), and every statistic is computed on target-level values averaged over the three seeds. On BCI IV-2a (Table~\ref{tab:results_2a}), SSM-DAN achieved a mean accuracy of $75.66\%$ ($\kappa=0.675$) and outperformed every model trained on source data alone on all nine targets ($p_\mathrm{Holm}=0.0312$). The comparison with its own source-only variant indicates where this margin originates. Without adaptation, the state-space encoder performed on par with the Transformer encoder of TCFormer, with which it shares the convolutional front end (62.69 vs.\ 61.15\%), while using about a quarter fewer parameters (98.4 vs.\ 127.2~K), and adaptation then added a further 13 points. Giving the baselines the same access to target data did not close the gap. With only earlier unlabeled sessions, SSM-DAN (Stage~1 UDA) reached 71.22\%, against 57.97\% for RMETNet, and was ahead on every target; at test time, SSM-DAN (IM-TTA) significantly outperformed BFT and exceeded T-TIME, the strongest baseline, on six of the nine targets, so the advantage of SSM-DAN persists even against methods with the same access to the evaluation session.
+The methods are compared within groups of equal access to target data (Section~\ref{subsec:baselines}), and every statistic is computed on target-level values averaged over the three seeds. On BCI IV-2a (Table~\ref{tab:results_2a}), SSM-DAN achieved a mean accuracy of $75.66\%$ ($\kappa=0.675$) and outperformed every model trained on source data alone on all nine targets ($p_\mathrm{Holm}=0.0273$). The comparison with its own source-only variant indicates where this margin originates. Without adaptation, the state-space encoder performed on par with the Transformer encoder of TCFormer, with which it shares the convolutional front end (62.69 vs.\ 61.15\%), while using about a quarter fewer parameters (98.4 vs.\ 127.2~K), and adaptation then added a further 13 points. With only earlier unlabeled sessions, SSM-DAN (Stage~1 UDA) reached 71.22\%, against 57.97\% for RMETNet, and was ahead on every target. Under the online protocol of T-TIME and BFT, SSM-DAN (source + IM-TTA) reached 68.62\%, above T-TIME (66.00\%) and BFT (62.73\%) on five and seven of the nine targets, although neither difference survived the Holm correction ($p_\mathrm{Holm}=0.36$ and $0.055$). Deployed online, the complete model reached 73.23\%, 2.43 points below its offline result and lower on every target ($p=0.0039$), yet still about seven points above T-TIME, so most of the advantage of SSM-DAN remains when each trial must be decoded as it arrives.
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per accuracy, $\kappa$, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref{subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
 \label{tab:results_2a}
 \scriptsize
 \setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Test-time\\adaptation}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
 \midrule
-\multicolumn{13}{l}{\textit{Target subject accuracy (\%)}} \\
-S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 78.24 & \textbf{80.90} \\
-S2 & 40.97 & 43.87 & 48.03 & 47.57 & 48.26 & 50.00 & 40.39 & 48.38 & 52.08 & 48.84 & 48.73 & \textbf{53.59} \\
-S3 & 79.40 & 78.70 & 81.83 & 79.51 & 72.69 & 82.06 & 72.92 & 92.82 & 75.69 & 75.81 & 89.24 & \textbf{93.87} \\
-S4 & 44.10 & 54.40 & 53.12 & 47.57 & 53.36 & 58.22 & 57.99 & 71.18 & 64.12 & 61.34 & 67.59 & \textbf{72.57} \\
-S5 & 50.81 & 45.95 & 59.14 & 48.15 & 57.52 & 57.52 & 39.93 & 47.34 & \textbf{69.33} & 65.51 & 64.81 & 67.82 \\
-S6 & 41.55 & 43.06 & 38.19 & 42.36 & 44.91 & 39.00 & 47.92 & 60.76 & 50.58 & 52.89 & 60.65 & \textbf{64.12} \\
-S7 & 71.76 & 67.01 & 72.45 & 69.91 & 72.69 & 74.54 & 62.73 & 84.38 & 82.06 & 73.84 & 78.82 & \textbf{88.66} \\
-S8 & 66.90 & 70.60 & 69.91 & 65.51 & 70.14 & 74.54 & 67.36 & 80.90 & 68.40 & 62.15 & 80.90 & \textbf{82.99} \\
-S9 & 47.11 & 56.83 & 59.14 & 49.54 & 60.76 & 60.30 & 66.55 & 74.42 & 64.81 & 58.10 & 71.53 & \textbf{76.39} \\
+\multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
+S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 76.04 & 79.63 & \textbf{80.90} \\
+S2 & 40.97 & 43.87 & 48.03 & 47.57 & 48.26 & 50.00 & 40.39 & 48.38 & 52.08 & 48.84 & 46.41 & 52.20 & \textbf{53.59} \\
+S3 & 79.40 & 78.70 & 81.83 & 79.51 & 72.69 & 82.06 & 72.92 & 92.82 & 75.69 & 75.81 & 87.62 & 90.28 & \textbf{93.87} \\
+S4 & 44.10 & 54.40 & 53.12 & 47.57 & 53.36 & 58.22 & 57.99 & 71.18 & 64.12 & 61.34 & 63.89 & 69.91 & \textbf{72.57} \\
+S5 & 50.81 & 45.95 & 59.14 & 48.15 & 57.52 & 57.52 & 39.93 & 47.34 & \textbf{69.33} & 65.51 & 62.38 & 65.86 & 67.82 \\
+S6 & 41.55 & 43.06 & 38.19 & 42.36 & 44.91 & 39.00 & 47.92 & 60.76 & 50.58 & 52.89 & 59.61 & 62.27 & \textbf{64.12} \\
+S7 & 71.76 & 67.01 & 72.45 & 69.91 & 72.69 & 74.54 & 62.73 & 84.38 & 82.06 & 73.84 & 77.08 & 86.00 & \textbf{88.66} \\
+S8 & 66.90 & 70.60 & 69.91 & 65.51 & 70.14 & 74.54 & 67.36 & 80.90 & 68.40 & 62.15 & 75.12 & 78.36 & \textbf{82.99} \\
+S9 & 47.11 & 56.83 & 59.14 & 49.54 & 60.76 & 60.30 & 66.55 & 74.42 & 64.81 & 58.10 & 69.44 & 74.54 & \textbf{76.39} \\
 \midrule
-\multicolumn{13}{l}{\textit{Mean $\pm$ SD}} \\
-Acc. (\%) & 55.54 & 59.07 & 61.15 & 57.03 & 60.84 & 62.69 & 57.97 & 71.22 & 66.00 & 62.73 & 71.17 & \textbf{75.66} \\
- & $\pm$13.32 & $\pm$12.54 & $\pm$12.73 & $\pm$12.07 & $\pm$9.93 & $\pm$12.73 & $\pm$11.58 & $\pm$15.04 & $\pm$9.46 & $\pm$8.35 & $\pm$11.53 & \textbf{$\pm$11.89} \\
-$\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547 & 0.503 & 0.616 & \textbf{0.675} \\
- & $\pm$0.178 & $\pm$0.167 & $\pm$0.170 & $\pm$0.161 & $\pm$0.132 & $\pm$0.170 & $\pm$0.154 & $\pm$0.201 & $\pm$0.126 & $\pm$0.111 & $\pm$0.154 & \textbf{$\pm$0.159} \\
-ITR (bits/min) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 10.88 & \textbf{13.08} \\
- & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.93 & \textbf{$\pm$5.82} \\
+\multicolumn{14}{l}{\textit{Mean $\pm$ SD}} \\
+Acc. (\%) & 55.54 & 59.07 & 61.15 & 57.03 & 60.84 & 62.69 & 57.97 & 71.22 & 66.00 & 62.73 & 68.62 & 73.23 & \textbf{75.66} \\
+ & $\pm$13.32 & $\pm$12.54 & $\pm$12.73 & $\pm$12.07 & $\pm$9.93 & $\pm$12.73 & $\pm$11.58 & $\pm$15.04 & $\pm$9.46 & $\pm$8.35 & $\pm$11.38 & $\pm$11.31 & \textbf{$\pm$11.89} \\
+$\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547 & 0.503 & 0.582 & 0.643 & \textbf{0.675} \\
+ & $\pm$0.178 & $\pm$0.167 & $\pm$0.170 & $\pm$0.161 & $\pm$0.132 & $\pm$0.170 & $\pm$0.154 & $\pm$0.201 & $\pm$0.126 & $\pm$0.111 & $\pm$0.152 & $\pm$0.151 & \textbf{$\pm$0.159} \\
+ITR (bits/min) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 9.76 & 11.80 & \textbf{13.08} \\
+ & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.63 & $\pm$5.15 & \textbf{$\pm$5.82} \\
 \midrule
-$p$ & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0742 & 0.0195 & 0.0039 & -- \\
-$p_\mathrm{Holm}$ & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0312 & 0.0039 & 0.0312 & 0.0742 & 0.0391 & 0.0312 & -- \\
+vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
+$p$ & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.3594 & 0.0273 & -- & 0.0039 & -- \\
+$p_\mathrm{Holm}$ & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0039 & 0.0273 & 0.3594 & 0.0547 & -- & 0.0039 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Cost}} \\
-Params (K) & 789.6 & 113.7 & 127.2 & 197.2 & 155.6 & 98.4 & 193.8 & 132.0 & 9.5 & 40.6 & 131.9 & 132.0 \\
-Train (min) & 11.08 & 50.78 & 37.90 & 13.87 & 9.09 & 39.35 & 47.00 & 57.74 & 5.82 & 1.47 & 39.52 & 58.20 \\
-CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 & 3.12 & 20.89 & 21.25 \\
+\multicolumn{14}{l}{\textit{Cost}} \\
+Params (K) & 789.6 & 113.7 & 127.2 & 197.2 & 155.6 & 98.4 & 193.8 & 132.0 & 9.5 & 40.6 & 131.9 & 132.0 & 132.0 \\
+Train (min) & 11.08 & 50.78 & 37.90 & 13.87 & 9.09 & 39.35 & 47.00 & 57.74 & 5.82 & 1.47 & 39.52 & 58.20 & 58.20 \\
+CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 & 3.12 & 17.09 & 17.91 & 21.25 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
@@ -348,86 +350,88 @@ CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per accuracy, $\kappa$, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref{subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
 \label{tab:results_2b}
 \scriptsize
 \setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Test-time\\adaptation}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
 \midrule
-\multicolumn{13}{l}{\textit{Target subject accuracy (\%)}} \\
-S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 77.40 & 77.71 \\
-S2 & 63.57 & 65.71 & \textbf{72.14} & 67.02 & 69.29 & 67.74 & 60.12 & 69.52 & 65.60 & 65.48 & 67.38 & 69.17 \\
-S3 & 55.21 & 61.04 & 60.63 & 58.65 & 64.17 & 62.29 & 54.79 & 64.38 & \textbf{84.69} & 62.40 & 64.58 & 65.94 \\
-S4 & 91.35 & 90.31 & 90.21 & 90.21 & 87.40 & 90.00 & 92.08 & 90.31 & 93.12 & \textbf{93.75} & 93.23 & 91.04 \\
-S5 & 94.48 & 96.15 & 96.25 & 96.56 & 96.25 & 96.67 & 94.79 & \textbf{97.92} & 97.19 & 95.31 & 95.94 & 96.98 \\
-S6 & 77.19 & 77.60 & 78.23 & 79.58 & 78.65 & 76.35 & 85.62 & 84.69 & 85.42 & 78.65 & 83.65 & \textbf{86.67} \\
-S7 & 81.87 & 85.52 & 85.62 & 88.96 & 86.15 & 85.83 & 85.21 & 89.79 & 73.23 & 86.56 & 89.38 & \textbf{91.46} \\
-S8 & 83.33 & 84.37 & 84.79 & 85.42 & 84.06 & 84.90 & 87.50 & 94.38 & 91.15 & 94.06 & 95.10 & \textbf{95.42} \\
-S9 & 81.56 & 82.81 & 85.00 & 82.08 & 80.83 & 83.44 & 82.60 & \textbf{85.31} & 57.60 & 79.79 & 81.67 & 84.79 \\
+\multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
+S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 76.77 & 76.88 & 77.71 \\
+S2 & 63.57 & 65.71 & \textbf{72.14} & 67.02 & 69.29 & 67.74 & 60.12 & 69.52 & 65.60 & 65.48 & 67.98 & 69.52 & 69.17 \\
+S3 & 55.21 & 61.04 & 60.63 & 58.65 & 64.17 & 62.29 & 54.79 & 64.38 & \textbf{84.69} & 62.40 & 62.71 & 64.79 & 65.94 \\
+S4 & 91.35 & 90.31 & 90.21 & 90.21 & 87.40 & 90.00 & 92.08 & 90.31 & 93.12 & 93.75 & \textbf{93.85} & 90.21 & 91.04 \\
+S5 & 94.48 & 96.15 & 96.25 & 96.56 & 96.25 & 96.67 & 94.79 & \textbf{97.92} & 97.19 & 95.31 & 95.83 & 97.19 & 96.98 \\
+S6 & 77.19 & 77.60 & 78.23 & 79.58 & 78.65 & 76.35 & 85.62 & 84.69 & 85.42 & 78.65 & 81.56 & 84.58 & \textbf{86.67} \\
+S7 & 81.87 & 85.52 & 85.62 & 88.96 & 86.15 & 85.83 & 85.21 & 89.79 & 73.23 & 86.56 & 88.75 & 90.73 & \textbf{91.46} \\
+S8 & 83.33 & 84.37 & 84.79 & 85.42 & 84.06 & 84.90 & 87.50 & 94.38 & 91.15 & 94.06 & 94.38 & 94.79 & \textbf{95.42} \\
+S9 & 81.56 & 82.81 & 85.00 & 82.08 & 80.83 & 83.44 & 82.60 & \textbf{85.31} & 57.60 & 79.79 & 81.88 & 84.48 & 84.79 \\
 \midrule
-\multicolumn{13}{l}{\textit{Mean $\pm$ SD}} \\
-Acc. (\%) & 78.12 & 80.07 & 81.16 & 80.39 & 80.40 & 80.64 & 79.72 & 83.78 & 78.76 & 81.19 & 83.15 & \textbf{84.35} \\
- & $\pm$11.77 & $\pm$10.55 & $\pm$9.90 & $\pm$11.26 & $\pm$9.13 & $\pm$10.13 & $\pm$13.10 & $\pm$10.60 & $\pm$13.95 & $\pm$11.56 & $\pm$10.93 & \textbf{$\pm$10.52} \\
-$\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575 & 0.624 & 0.663 & \textbf{0.687} \\
- & $\pm$0.235 & $\pm$0.211 & $\pm$0.198 & $\pm$0.225 & $\pm$0.183 & $\pm$0.203 & $\pm$0.262 & $\pm$0.212 & $\pm$0.279 & $\pm$0.231 & $\pm$0.219 & \textbf{$\pm$0.210} \\
-ITR (bits/min) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 6.14 & \textbf{6.53} \\
- & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & \textbf{$\pm$3.68} \\
+\multicolumn{14}{l}{\textit{Mean $\pm$ SD}} \\
+Acc. (\%) & 78.12 & 80.07 & 81.16 & 80.39 & 80.40 & 80.64 & 79.72 & 83.78 & 78.76 & 81.19 & 82.63 & 83.69 & \textbf{84.35} \\
+ & $\pm$11.77 & $\pm$10.55 & $\pm$9.90 & $\pm$11.26 & $\pm$9.13 & $\pm$10.13 & $\pm$13.10 & $\pm$10.60 & $\pm$13.95 & $\pm$11.56 & $\pm$11.17 & $\pm$10.56 & \textbf{$\pm$10.52} \\
+$\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575 & 0.624 & 0.653 & 0.674 & \textbf{0.687} \\
+ & $\pm$0.235 & $\pm$0.211 & $\pm$0.198 & $\pm$0.225 & $\pm$0.183 & $\pm$0.203 & $\pm$0.262 & $\pm$0.212 & $\pm$0.279 & $\pm$0.231 & $\pm$0.223 & $\pm$0.211 & \textbf{$\pm$0.210} \\
+ITR (bits/min) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 5.99 & 6.28 & \textbf{6.53} \\
+ & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & $\pm$3.65 & \textbf{$\pm$3.68} \\
 \midrule
-$p$ & 0.0078 & 0.0039 & 0.0742 & 0.0039 & 0.0078 & 0.0117 & 0.0195 & 0.1641 & 0.3008 & 0.0078 & 0.0742 & -- \\
-$p_\mathrm{Holm}$ & 0.0469 & 0.0312 & 0.2227 & 0.0312 & 0.0469 & 0.0469 & 0.0195 & 0.2227 & 0.3008 & 0.0156 & 0.2227 & -- \\
+vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
+$p$ & 0.0078 & 0.0039 & 0.0742 & 0.0039 & 0.0078 & 0.0117 & 0.0195 & 0.1484 & 0.4258 & 0.0039 & -- & 0.0273 & -- \\
+$p_\mathrm{Holm}$ & 0.0391 & 0.0273 & 0.1484 & 0.0273 & 0.0391 & 0.0391 & 0.0195 & 0.1484 & 0.4258 & 0.0078 & -- & 0.0273 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Cost}} \\
-Params (K) & 759.1 & 112.8 & 123.4 & 196.2 & 153.7 & 94.6 & 159.1 & 128.2 & 6.3 & 39.9 & 128.1 & 128.2 \\
-Train (min) & 4.65 & 61.51 & 31.68 & 14.62 & 5.12 & 33.94 & 22.18 & 47.46 & 3.08 & 0.98 & 33.61 & 49.50 \\
-CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 2.70 & 14.26 & 15.39 \\
+\multicolumn{14}{l}{\textit{Cost}} \\
+Params (K) & 759.1 & 112.8 & 123.4 & 196.2 & 153.7 & 94.6 & 159.1 & 128.2 & 6.3 & 39.9 & 128.1 & 128.2 & 128.2 \\
+Train (min) & 4.65 & 61.51 & 31.68 & 14.62 & 5.12 & 33.94 & 22.18 & 47.46 & 3.08 & 0.98 & 33.61 & 49.50 & 49.50 \\
+CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 2.70 & 13.13 & 14.64 & 15.39 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
-BCI IV-2b, with three bipolar channels, two classes, and a smaller shift between sessions, compresses all methods into a narrow range (Table~\ref{tab:results_2b}). Even here, SSM-DAN kept the highest accuracy, $\kappa$, and ITR (84.35\%, 0.687, and 6.53~bits/min) and was significantly ahead of most source-only decoders; it also remained ahead of TCFormer and of its own partially adapted variants, although with nine targets these narrower margins did not reach significance. The ordering within the matched groups matched that on BCI IV-2a, despite the very small montage.
+BCI IV-2b, with three bipolar channels, two classes, and a smaller shift between sessions, compresses all methods into a narrow range (Table~\ref{tab:results_2b}). Even here, SSM-DAN kept the highest accuracy, $\kappa$, and ITR (84.35\%, 0.687, and 6.53~bits/min) and was significantly ahead of most source-only decoders; it also remained ahead of TCFormer and of its own Stage~1 result, although with nine targets these narrower margins did not reach significance. Online, SSM-DAN (source + IM-TTA) outperformed BFT on all nine targets ($p_\mathrm{Holm}=0.0078$) and exceeded T-TIME on average (82.63 vs.\ 78.76\%) without significance, and the complete model lost only 0.67 points relative to offline adaptation (83.69\%).
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per accuracy, $\kappa$, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref{subsec:baselines}); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref{subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
 \label{tab:results_zhou}
 \scriptsize
 \setlength{\tabcolsep}{1.25pt}
-\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}c}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
- & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Test-time\\adaptation}}} &  \\
-\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(IM-TTA)} & \textbf{SSM-DAN} \\
+ & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
 \midrule
-\multicolumn{13}{l}{\textit{Target subject accuracy (\%)}} \\
-S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & $\mathbf{88.00}$ & 83.78 & 75.78 & 85.11 \\
-S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 81.56 & 85.33 & $\mathbf{86.00}$ & 84.00 & 83.56 \\
-S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & 78.67 & 81.78 & 73.11 & $\mathbf{83.56}$ & 81.56 \\
-S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 79.33 & 84.89 & 84.67 & 84.67 & $\mathbf{85.56}$ \\
+\multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
+S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & \textbf{88.00} & 83.78 & 71.33 & 80.44 & 85.11 \\
+S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 81.56 & 85.33 & \textbf{86.00} & 83.11 & 83.11 & 83.56 \\
+S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & 78.67 & 81.78 & 73.11 & 82.44 & \textbf{83.11} & 81.56 \\
+S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 79.33 & 84.89 & 84.67 & 82.22 & 84.44 & \textbf{85.56} \\
 \midrule
-\multicolumn{13}{l}{\textit{Mean $\pm$ SD}} \\
-Acc. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 78.56 & \textbf{85.00} & 81.89 & 82.00 & 83.94 \\
- & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$2.49 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$3.61 & $\pm$1.57 \\
-$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \textbf{0.775} & 0.728 & 0.730 & 0.759 \\
- & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.037 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.054 & $\pm$0.023 \\
-ITR (bits/min) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 9.77 & 10.58 \\
- & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.44 & $\pm$0.65 \\
+\multicolumn{14}{l}{\textit{Mean $\pm$ SD}} \\
+Acc. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 78.56 & \textbf{85.00} & 81.89 & 79.78 & 82.78 & 83.94 \\
+ & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$2.49 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$4.89 & $\pm$1.45 & $\pm$1.57 \\
+$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \textbf{0.775} & 0.728 & 0.697 & 0.742 & 0.759 \\
+ & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.037 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.073 & $\pm$0.022 & $\pm$0.023 \\
+ITR (bits/min) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 8.91 & 10.05 & 10.58 \\
+ & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.77 & $\pm$0.63 & $\pm$0.65 \\
 \midrule
-$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.8750 & 0.1250 & 0.6250 & 1.0000 & 0.8750 & -- \\
-$p_\mathrm{Holm}$ & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & -- \\
+vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
+$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.8750 & 0.1250 & 0.2500 & 0.6250 & -- & 0.6250 & -- \\
+$p_\mathrm{Holm}$ & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.5000 & 0.6250 & -- & 0.6250 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Cost}} \\
-Params (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 \\
-Train (min) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 \\
-CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 18.54 & 19.14 \\
+\multicolumn{14}{l}{\textit{Cost}} \\
+Params (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 & 130.4 \\
+Train (min) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 & 11.70 \\
+CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 14.96 & 13.89 & 19.14 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
-On Zhou2016 (Table~\ref{tab:results_zhou}), where no difference can reach significance (Section~\ref{subsec:metrics}), SSM-DAN reached 83.94\% with the lowest standard deviation across targets (1.57 points) and exceeded every source-only model on each target. Among the methods that adapt to the evaluation session, results converged, with T-TIME about one point higher on average; at Stage~1, SSM-DAN and RMETNet were on par, and test-time adaptation lifted the complete model above both, a pattern discussed in Section~\ref{sec:discussion}.
+On Zhou2016 (Table~\ref{tab:results_zhou}), where no difference can reach significance (Section~\ref{subsec:metrics}), SSM-DAN reached 83.94\% with the lowest standard deviation across targets (1.57 points) and exceeded every source-only model on each target. Among the methods that adapt online, T-TIME was the most accurate (85.00\%), ahead of BFT (81.89\%) and SSM-DAN (source + IM-TTA) (79.78\%), while the complete SSM-DAN reached 82.78\% online and 83.94\% offline; at Stage~1, SSM-DAN and RMETNet were on par, and test-time adaptation lifted the complete model above both, a pattern discussed in Section~\ref{sec:discussion}.
 
 
 \begin{figure*}[!htbp]
@@ -545,7 +549,7 @@ The ablations further indicate that subject shift is not a single phenomenon. Pa
 The OpenBMI results add a lesson about time\label{subsec:ra_reference}. A reference fixed on the first session lowered accuracy because the spatial covariance of many OpenBMI subjects changed between sessions, so a whitening estimated on one day no longer fitted the next; re-estimating it for each session removed this loss and gave the largest gain of any dataset (Section~\ref{sec:ablation}). For a given user, the shift between days can therefore be as damaging as the shift between people, and alignment is better treated as a quantity tracked over time than as a one-off calibration, in line with the per-session re-centering of the original RA \cite{zanini2018riemannian}.
 
 
-These findings also qualify the comparison with other methods. Because IM-TTA uses unlabeled signals of the evaluation session, as does the session-specific reference, SSM-DAN is transductive, and its fairest comparison is with methods of the same target access, among which T-TIME was the strongest on BCI IV-2a and Zhou2016. Zhou2016 is the dataset on which SSM-DAN was least distinctive, and its structure limits what it can reveal. With four participants and 14 electrodes, it offers few source subjects for learning subject-invariant features and few channels for spatial alignment. Under these conditions, the methods that adapt to the evaluation session converge, whereas on BCI IV-2a, with more classes and a larger cohort, the same framework led every baseline by a wide margin. BCI IV-2b has few channels, and no baselines were run on OpenBMI, so small differences on these datasets should not be overinterpreted either.
+These findings also qualify the comparison with other methods. Because IM-TTA uses unlabeled signals of the evaluation session, as does the session-specific reference, SSM-DAN is transductive. Run online, trial by trial as T-TIME and BFT are, the complete model lost between 0.7 and 2.4 points relative to offline adaptation, so its advantage on the two BCI datasets does not depend on seeing the whole evaluation session, whereas on Zhou2016 T-TIME remained the most accurate. Zhou2016 is the dataset on which SSM-DAN was least distinctive, and its structure limits what it can reveal. With four participants and 14 electrodes, it offers few source subjects for learning subject-invariant features and few channels for spatial alignment. Under these conditions, the methods that adapt to the evaluation session converge, whereas on BCI IV-2a, with more classes and a larger cohort, the same framework led every baseline by a wide margin. BCI IV-2b has few channels, and no baselines were run on OpenBMI, so small differences on these datasets should not be overinterpreted either.
 
 Beyond benchmark accuracy, these properties bear directly on the clinical use of MI-BCIs, whose intended users are often patients rather than healthy volunteers. In motor rehabilitation and assistive communication, a long labeled calibration session tires users whose attention and capacity for motor imagery may already be limited, and therapy brings the same user back over many days. SSM-DAN starts from a model trained on other people and adapts to the new user with that user's own unlabeled trials, so decoding can begin without labeled calibration data, and the session-specific reference follows the day-to-day drift that such repeated sessions produce (Section~\ref{sec:ablation}). The decoder is also compact, with roughly 130~K parameters and about 15--21~ms per trial on a CPU (Tables~\ref{tab:results_2a}--\ref{tab:results_zhou}), which suits bedside and portable systems without dedicated hardware. Evaluating the framework with patient cohorts and in closed-loop sessions is the natural next step toward this use.
 

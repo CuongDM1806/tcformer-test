@@ -41,8 +41,8 @@
 \citation{altaheri2025tcformer}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Method}{4}{section.2}\protected@file@percent }
 \newlabel{sec:method}{{2}{4}{Method}{section.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architecture of SSM-DAN: (a) SSM backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction.}}{5}{figure.1}\protected@file@percent }
-\newlabel{fig:architecture_overview}{{1}{5}{Architecture of SSM-DAN: (a) SSM backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architecture of SSM-DAN: (a) SSM-DAN backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:architecture_overview}{{1}{5}{Architecture of SSM-DAN: (a) SSM-DAN backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction}{figure.1}{}}
 \citation{altaheri2025tcformer}
 \citation{pfurtscheller1999erd}
 \citation{gu2022s4,gu2024mamba}
@@ -67,12 +67,14 @@
 \citation{ganin2016dann}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Training objective}{8}{subsection.2.6}\protected@file@percent }
 \newlabel{subsec:uda}{{2.6}{8}{Training objective}{subsection.2.6}{}}
-\newlabel{eq:total_loss}{{7}{8}{Training objective}{equation.2.7}{}}
+\newlabel{eq:total_loss}{{7}{8}{Training objective}{equation.7}{}}
 \citation{liang2020shot}
 \citation{pfurtscheller1999erd}
 \citation{liang2020shot}
 \citation{wang2021tent}
-\newlabel{eq:im}{{8}{9}{Training objective}{equation.2.8}{}}
+\citation{li2024ttime}
+\citation{li2026bft}
+\newlabel{eq:im}{{8}{9}{Training objective}{equation.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Test-time adaptation}{9}{subsection.2.7}\protected@file@percent }
 \newlabel{subsec:imtta}{{2.7}{9}{Test-time adaptation}{subsection.2.7}{}}
 \citation{jayaram2018moabb}
@@ -113,18 +115,17 @@
 \citation{zhao2026rmetnet}
 \citation{li2024ttime}
 \citation{li2026bft}
-\citation{wolpaw2002bci}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Preprocessing and augmentation}{12}{subsection.3.3}\protected@file@percent }
 \newlabel{subsec:preprocessing}{{3.3}{12}{Preprocessing and augmentation}{subsection.3.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Implementation details}{12}{subsection.3.4}\protected@file@percent }
 \newlabel{subsec:training}{{3.4}{12}{Implementation details}{subsection.3.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Comparison methods}{12}{subsection.3.5}\protected@file@percent }
 \newlabel{subsec:baselines}{{3.5}{12}{Comparison methods}{subsection.3.5}{}}
+\citation{wolpaw2002bci}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Settings of SSM-DAN. Values in parentheses apply to Zhou2016; $p\in [0,1]$ is the training progress.}}{13}{table.3}\protected@file@percent }
 \newlabel{tab:hyperparams}{{3}{13}{Settings of SSM-DAN. Values in parentheses apply to Zhou2016; $p\in [0,1]$ is the training progress}{table.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Evaluation measures and reporting}{13}{subsection.3.6}\protected@file@percent }
 \newlabel{subsec:metrics}{{3.6}{13}{Evaluation measures and reporting}{subsection.3.6}{}}
-\newlabel{eq:itr}{{9}{13}{Evaluation measures and reporting}{equation.3.9}{}}
 \citation{song2023eegconformer}
 \citation{altaheri2023atcnet}
 \citation{altaheri2025tcformer}
@@ -141,28 +142,31 @@
 \citation{zhao2026rmetnet}
 \citation{li2024ttime}
 \citation{li2026bft}
-\citation{song2023eegconformer}
-\citation{altaheri2023atcnet}
-\citation{altaheri2025tcformer}
-\citation{liao2025eegencoder}
-\citation{miao2025satransnet}
-\citation{zhao2026rmetnet}
-\citation{li2024ttime}
-\citation{li2026bft}
+\newlabel{eq:itr}{{9}{14}{Evaluation measures and reporting}{equation.9}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Results}{14}{section.4}\protected@file@percent }
 \newlabel{sec:results}{{4}{14}{Results}{section.4}{}}
 \newlabel{RF1}{15}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{15}{table.4}\protected@file@percent }
-\newlabel{tab:results_2a}{{4}{15}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}}{15}{table.4}\protected@file@percent }
+\newlabel{tab:results_2a}{{4}{15}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms)}{table.4}{}}
 \newlabel{RF2}{16}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{16}{table.5}\protected@file@percent }
-\newlabel{tab:results_2b}{{5}{16}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.5}{}}
-\newlabel{RF3}{17}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms).}}{17}{table.6}\protected@file@percent }
-\newlabel{tab:results_zhou}{{6}{17}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per accuracy, $\kappa $, and ITR row. $p$: two-sided exact Wilcoxon signed-rank test against the SSM-DAN model of the same category (Section~\ref {subsec:baselines}); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each category (Section~\ref {subsec:metrics}). --: reference model. Cost: trainable parameters (K), mean Stage~1 training time per fold (min), and single-trial CPU response time (ms)}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}}{16}{table.5}\protected@file@percent }
+\newlabel{tab:results_2b}{{5}{16}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms)}{table.5}{}}
+\citation{song2023eegconformer}
+\citation{altaheri2023atcnet}
 \citation{altaheri2025tcformer}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name.}}{18}{figure.3}\protected@file@percent }
-\newlabel{fig:classwise}{{3}{18}{Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name}{figure.3}{}}
+\citation{liao2025eegencoder}
+\citation{miao2025satransnet}
+\citation{zhao2026rmetnet}
+\citation{li2024ttime}
+\citation{li2026bft}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name.}}{17}{figure.3}\protected@file@percent }
+\newlabel{fig:classwise}{{3}{17}{Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name}{figure.3}{}}
+\newlabel{RF3}{18}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm  {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}}{18}{table.6}\protected@file@percent }
+\newlabel{tab:results_zhou}{{6}{18}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm {Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref {subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms)}{table.6}{}}
+\citation{altaheri2025tcformer}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2.}}{19}{figure.4}\protected@file@percent }
+\newlabel{fig:seed_spread}{{4}{19}{Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2}{figure.4}{}}
 \citation{song2023eegconformer}
 \citation{altaheri2025tcformer}
 \citation{altaheri2023atcnet}
@@ -174,8 +178,6 @@
 \citation{li2024ttime}
 \citation{li2026bft}
 \citation{liao2025eegencoder}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2.}}{19}{figure.4}\protected@file@percent }
-\newlabel{fig:seed_spread}{{4}{19}{Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref {tab:results_2a}--\ref {tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2}{figure.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref {tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table.}}{20}{table.7}\protected@file@percent }
 \newlabel{tab:published}{{7}{20}{Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref {tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table}{table.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Ablation study}{20}{section.5}\protected@file@percent }
@@ -184,20 +186,20 @@
 \newlabel{tab:ablation}{{8}{21}{Ablation results: mean $\pm $ SD of accuracy (\%) and $\kappa $; best per dataset in bold. All datasets averaged over three seeds. All variants except the last column use the fixed RA reference, estimated on the sessions recorded before evaluation. $^{b}$Without IM-TTA (Stage~1 result); later batch, in which the variant without RA reached 67.23, 83.27, 82.89, and 82.02\% at Stage~1 on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI. $^{c}$SD across targets averaged over the three seeds}{table.8}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Gain from IM-TTA on each target subject of SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Horizontal axis: accuracy after Stage~1, before IM-TTA; vertical axis: accuracy after IM-TTA minus accuracy before it; blue: higher, orange: lower. Each point is averaged over seeds 0--2 (OpenBMI: seeds 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets.}}{22}{figure.5}\protected@file@percent }
 \newlabel{fig:tta_gain}{{5}{22}{Gain from IM-TTA on each target subject of SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Horizontal axis: accuracy after Stage~1, before IM-TTA; vertical axis: accuracy after IM-TTA minus accuracy before it; blue: higher, orange: lower. Each point is averaged over seeds 0--2 (OpenBMI: seeds 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets}{figure.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2).}}{22}{figure.6}\protected@file@percent }
-\newlabel{fig:energy}{{6}{22}{Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2)}{figure.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{22}{section.6}\protected@file@percent }
-\newlabel{sec:discussion}{{6}{22}{Discussion}{section.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2).}}{23}{figure.6}\protected@file@percent }
+\newlabel{fig:energy}{{6}{23}{Per-target energy drift and gain from the session-specific RA reference: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho $ is the Spearman correlation, not computed for the four Zhou2016 targets. Horizontal axis: median trial energy of the evaluation session(s) divided by that of the reference session(s), both whitened with the reference fitted on the reference session(s) (log scale). Vertical axis: accuracy of the session-specific reference minus that of the fixed reference, averaged over the seeds available for both (BCI IV-2a: three; BCI IV-2b, Zhou2016, and OpenBMI: seeds 1 and 2)}{figure.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{23}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{6}{23}{Discussion}{section.6}{}}
 \citation{zanini2018riemannian}
-\newlabel{subsec:ra_reference}{{6}{23}{Discussion}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{24}{section.7}\protected@file@percent }
-\newlabel{sec:conclusion}{{7}{24}{Conclusion}{section.7}{}}
+\newlabel{subsec:ra_reference}{{6}{24}{Discussion}{section.6}{}}
 \citation{tangermann2012review}
 \citation{zhou2016trialselection}
 \citation{lee2019openbmi}
 \citation{jayaram2018moabb}
 \bibstyle{elsarticle-num}
 \bibdata{references}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{25}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{25}{Conclusion}{section.7}{}}
 \bibcite{pfurtscheller1999erd}{{1}{}{{}}{{}}}
 \bibcite{ramoser2000optimal}{{2}{}{{}}{{}}}
 \bibcite{ang2012filterbank}{{3}{}{{}}{{}}}
@@ -238,4 +240,4 @@
 \bibcite{wolpaw2002bci}{{38}{}{{}}{{}}}
 \providecommand\NAT@force@numbers{}\NAT@force@numbers
 \ulp@afterend
-\gdef \@abspage@last{29}
+\gdef \@abspage@last{30}

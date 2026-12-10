@@ -2,7 +2,7 @@
 <rect x="0" y="1685" width="1500" height="538" fill="#FFFFFF"/>
 <g id="panel_a">
 <rect x="16.0" y="16.0" width="684.0" height="1661.0" rx="26" fill="#F1F5FB" stroke="#1A1A1A" stroke-width="3.2" stroke-dasharray="7 5"/>
-<text x="42.0" y="62.0" font-family="Arial" font-size="34" font-weight="bold" fill="#1F2933">(a) SSM backbone</text>
+<text x="42.0" y="62.0" font-family="Arial" font-size="34" font-weight="bold" fill="#1F2933">(a) SSM-DAN backbone</text>
 </g>
 <g id="panel_b">
 <rect x="716.0" y="16.0" width="768.0" height="1187.0" rx="26" fill="#F6F2FB" stroke="#1A1A1A" stroke-width="3.2" stroke-dasharray="7 5"/>
