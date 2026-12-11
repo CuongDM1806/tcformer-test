@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  10 DEC 2026 22:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  11 DEC 2026 22:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1056,14 +1056,14 @@ File: figures/method_overview_ab.pdf Graphic file (type pdf)
 Package pdftex.def Info: figures/method_overview_ab.pdf  used on input line 93.
 
 (pdftex.def)             Requested size: 388.19215pt x 482.67322pt.
- [4] [5 <./figures/method_overview_ab.pdf>] [6] [7] [8]
-<figures/method_overview_c.pdf, id=295, 1129.33919pt x 405.43468pt>
+ [4] [5 <./figures/method_overview_ab.pdf>] [6] [7] [8] [9]
+<figures/method_overview_c.pdf, id=301, 1129.33919pt x 405.43468pt>
 File: figures/method_overview_c.pdf Graphic file (type pdf)
 <use figures/method_overview_c.pdf>
 Package pdftex.def Info: figures/method_overview_c.pdf  used on input line 174.
 
 (pdftex.def)             Requested size: 390.0pt x 140.01122pt.
- [9] [10 <./figures/method_overview_c.pdf>] [11]
+ [10 <./figures/method_overview_c.pdf>] [11]
 Underfull \hbox (badness 10000) in paragraph at lines 274--274
 []|\T1/cmr/m/n/10.95 Convolutional
  []
@@ -1088,38 +1088,32 @@ Underfull \hbox (badness 10000) in paragraph at lines 281--281
 []|\T1/cmr/m/n/10.95 IM-TTA (on-
  []
 
-[12] [13] [14] [15] [16]
-<figures/classwise_confusion.pdf, id=436, 491.6508pt x 193.96364pt>
+[12] [13] [14]
+<figures/classwise_confusion.pdf, id=417, 491.6508pt x 193.96364pt>
 File: figures/classwise_confusion.pdf Graphic file (type pdf)
 <use figures/classwise_confusion.pdf>
 Package pdftex.def Info: figures/classwise_confusion.pdf  used on input line 43
-9.
+3.
 (pdftex.def)             Requested size: 358.79929pt x 141.55675pt.
- [17 <./figures/classwise_confusion.pdf>] [18]
-<figures/seed_spread.pdf, id=462, 498.57939pt x 233.07451pt>
-File: figures/seed_spread.pdf Graphic file (type pdf)
-<use figures/seed_spread.pdf>
-Package pdftex.def Info: figures/seed_spread.pdf  used on input line 450.
-(pdftex.def)             Requested size: 390.0pt x 182.32016pt.
- [19 <./figures/seed_spread.pdf>] [20]
-<figures/tta_gain.pdf, id=557, 502.61433pt x 181.40147pt>
+ [15 <./figures/classwise_confusion.pdf>] [16] [17] [18] [19]
+[20]
+<figures/tta_gain.pdf, id=489, 502.61433pt x 181.40147pt>
 File: figures/tta_gain.pdf Graphic file (type pdf)
 <use figures/tta_gain.pdf>
-Package pdftex.def Info: figures/tta_gain.pdf  used on input line 528.
+Package pdftex.def Info: figures/tta_gain.pdf  used on input line 513.
 (pdftex.def)             Requested size: 390.0pt x 140.76183pt.
- [21]
-<figures/energy_gain.pdf, id=568, 500.43211pt x 188.48393pt>
+<figures/energy_gain.pdf, id=492, 500.43211pt x 188.48393pt>
 File: figures/energy_gain.pdf Graphic file (type pdf)
 <use figures/energy_gain.pdf>
-Package pdftex.def Info: figures/energy_gain.pdf  used on input line 537.
+Package pdftex.def Info: figures/energy_gain.pdf  used on input line 522.
 (pdftex.def)             Requested size: 390.0pt x 146.89607pt.
- [22 <./figures/tta_gain.pdf>] [23 <./figures/energy_gain.pdf>] [24] (elsarticl
-e-template-num-v2.bbl [25] [26] [27]
+ [21 <./figures/tta_gain.pdf>] [22 <./figures/energy_gain.pdf>] [23]
+(elsarticle-template-num-v2.bbl [24] [25] [26]
 Underfull \hbox (badness 1173) in paragraph at lines 157--162
 []\T1/cmr/m/n/12 S. Li, J. Ouyang, Z. Cui, Z. Wang, T. Jia, F. Wan, D. Wu,
  []
 
-[28] [29]) [30] (elsarticle-template-num-v2.aux
+[27] [28]) [29] (elsarticle-template-num-v2.aux
 * soulpos - computing points - it may take a few seconds *
 \openout5 = `elsarticle-template-num-v2.upb'.
 
@@ -1134,13 +1128,13 @@ ged.
 (rerunfilecheck)             Checksum: 21A4EEA1BB05E0F128A9373B2E61E291;3972.
  ) 
 Here is how much of TeX's memory you used:
- 29793 strings out of 467871
- 576078 string characters out of 5418376
- 1042482 words of memory out of 5000000
- 58053 multiletter control sequences out of 15000+600000
+ 29783 strings out of 467871
+ 575813 string characters out of 5418376
+ 1057769 words of memory out of 5000000
+ 58045 multiletter control sequences out of 15000+600000
  647751 words of font info for 93 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,17n,108p,2123b,730s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,18n,108p,2123b,730s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\Admin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
 1200.pk> <C:\Users\Admin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecbx0800.pk> <C:\Users\Admin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1175,9 +1169,9 @@ eX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/Admin/AppData/Local/Progr
 ams/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/Users/Admin/AppDa
 ta/Local/Programs/MiKTeX/fonts/type1/urw/helvetic/uhvb8a.pfb><C:/Users/Admin/Ap
 pData/Local/Programs/MiKTeX/fonts/type1/urw/helvetic/uhvr8a.pfb>
-Output written on elsarticle-template-num-v2.pdf (30 pages, 878773 bytes).
+Output written on elsarticle-template-num-v2.pdf (29 pages, 834563 bytes).
 PDF statistics:
- 1444 PDF objects out of 1728 (max. 8388607)
- 123 named destinations out of 1000 (max. 500000)
- 14571 words of extra memory for PDF output out of 17280 (max. 10000000)
+ 1367 PDF objects out of 1440 (max. 8388607)
+ 121 named destinations out of 1000 (max. 500000)
+ 14566 words of extra memory for PDF output out of 17280 (max. 10000000)
 

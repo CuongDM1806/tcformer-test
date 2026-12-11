@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  10 DEC 2026 22:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  11 DEC 2026 22:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1268,43 +1268,38 @@ Underfull \hbox (badness 10000) in paragraph at lines 293--293
  []
 
 [13] [14] [15] [16] [17]
-<figures/classwise_confusion.pdf, id=441, 491.6508pt x 193.96364pt>
+<figures/classwise_confusion.pdf, id=435, 491.6508pt x 193.96364pt>
 File: figures/classwise_confusion.pdf Graphic file (type pdf)
 <use figures/classwise_confusion.pdf>
-Package pdftex.def Info: figures/classwise_confusion.pdf  used on input line 45
-1.
+Package pdftex.def Info: figures/classwise_confusion.pdf  used on input line 44
+5.
 (pdftex.def)             Requested size: 358.79929pt x 141.55675pt.
- [18 <./figures/classwise_confusion.pdf>] [19]
-<figures/seed_spread.pdf, id=468, 498.57939pt x 233.07451pt>
-File: figures/seed_spread.pdf Graphic file (type pdf)
-<use figures/seed_spread.pdf>
-Package pdftex.def Info: figures/seed_spread.pdf  used on input line 462.
-(pdftex.def)             Requested size: 390.0pt x 182.32016pt.
- [20 <./figures/seed_spread.pdf>] [21]
-<figures/tta_gain.pdf, id=562, 502.61433pt x 181.40147pt>
+ [18 <./figures/classwise_confusion.pdf>] [19] [20]
+<figures/tta_gain.pdf, id=486, 502.61433pt x 181.40147pt>
 File: figures/tta_gain.pdf Graphic file (type pdf)
 <use figures/tta_gain.pdf>
-Package pdftex.def Info: figures/tta_gain.pdf  used on input line 541.
+Package pdftex.def Info: figures/tta_gain.pdf  used on input line 526.
 (pdftex.def)             Requested size: 390.0pt x 140.76183pt.
- [22]
-<figures/energy_gain.pdf, id=573, 500.43211pt x 188.48393pt>
+
+[21]
+<figures/energy_gain.pdf, id=497, 500.43211pt x 188.48393pt>
 File: figures/energy_gain.pdf Graphic file (type pdf)
 <use figures/energy_gain.pdf>
-Package pdftex.def Info: figures/energy_gain.pdf  used on input line 550.
+Package pdftex.def Info: figures/energy_gain.pdf  used on input line 535.
 (pdftex.def)             Requested size: 390.0pt x 146.89607pt.
- [23 <./figures/tta_gain.pdf>] [24 <./figures/energy_gain.pdf>] [25] [26] (elsa
-rticle-template-num-vi-v2.bbl
+ [22 <./figures/tta_gain.pdf>] [23 <./figures/energy_gain.pdf>] [24]
+[25] (elsarticle-template-num-vi-v2.bbl
 
 Package microtype Warning: I cannot find a protrusion list for font
 (microtype)                `T5/cmtt/m/n/12'. Switching off
 (microtype)                protrusion for this font on input line 13.
 
-[27] [28]
+[26] [27]
 Underfull \hbox (badness 1173) in paragraph at lines 157--162
 []\T5/cmr/m/n/12 S. Li, J. Ouyang, Z. Cui, Z. Wang, T. Jia, F. Wan, D. Wu,
  []
 
-[29] [30]) [31] (elsarticle-template-num-vi-v2.aux
+[28] [29]) [30] (elsarticle-template-num-vi-v2.aux
 * soulpos - computing points - it may take a few seconds *
 \openout5 = `elsarticle-template-num-vi-v2.upb'.
 
@@ -1319,13 +1314,13 @@ hanged.
 (rerunfilecheck)             Checksum: 9223F7B2E584484B1BB763F024F3B4A2;4707.
  ) 
 Here is how much of TeX's memory you used:
- 30234 strings out of 467871
- 581857 string characters out of 5418376
- 1051781 words of memory out of 5000000
- 58473 multiletter control sequences out of 15000+600000
+ 30224 strings out of 467871
+ 581592 string characters out of 5418376
+ 1045570 words of memory out of 5000000
+ 58465 multiletter control sequences out of 15000+600000
  651988 words of font info for 96 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,17n,108p,2658b,730s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,18n,108p,2658b,730s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmbx10.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmex10.pfb><C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -1358,9 +1353,9 @@ ata/Local/Programs/MiKTeX/fonts/type1/vntex/vnr/vnti7.pfb><C:/Users/Admin/AppDa
 ta/Local/Programs/MiKTeX/fonts/type1/vntex/vnr/vnti8.pfb><C:/Users/Admin/AppDat
 a/Local/Programs/MiKTeX/fonts/type1/vntex/vnr/vntt10.pfb><C:/Users/Admin/AppDat
 a/Local/Programs/MiKTeX/fonts/type1/vntex/vnr/vntt12.pfb>
-Output written on elsarticle-template-num-vi-v2.pdf (31 pages, 905176 bytes).
+Output written on elsarticle-template-num-vi-v2.pdf (30 pages, 860234 bytes).
 PDF statistics:
- 878 PDF objects out of 1000 (max. 8388607)
- 125 named destinations out of 1000 (max. 500000)
- 13547 words of extra memory for PDF output out of 14400 (max. 10000000)
+ 801 PDF objects out of 1000 (max. 8388607)
+ 123 named destinations out of 1000 (max. 500000)
+ 13542 words of extra memory for PDF output out of 14400 (max. 10000000)
 

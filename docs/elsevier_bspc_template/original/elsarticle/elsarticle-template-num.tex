@@ -167,7 +167,7 @@ where $p_j$ is the predicted class distribution of the $j$-th of $N$ unlabeled t
 
 After Stage~1, the model is fitted to the target subject, but only to the sessions recorded before evaluation. In practice, a BCI user operates the system over several sessions held at different times, and EEG is non-stationary across sessions \cite{pfurtscheller1999erd}, so the session to be decoded differs from those the model has already seen. Stage~2 (Fig.~\ref{fig:two_stage}) closes this gap by adjusting the model to the unlabeled trials of the evaluation session itself.
 
-IM-TTA combines the information-maximization loss of SHOT \cite{liang2020shot}, which makes predictions confident yet balanced across classes, with the choice of Tent \cite{wang2021tent} to adapt only the normalization layers: starting from the selected model, it normalizes the backbone BatchNorm layers with target statistics and minimizes Eq.~\eqref{eq:im} by updating only their scales and shifts, so the adapted model stays close to the original while the diversity term prevents all trials from collapsing onto one class. It runs in two modes. Offline, the whole evaluation session is used as one batch for five Adam steps (Table~\ref{tab:hyperparams}). Online, as in T-TIME \cite{li2024ttime} and BFT \cite{li2026bft}, trial $i$ is predicted from trials $j\le i$ only: BatchNorm uses the statistics of the last $w$ trials, and after each prediction one Adam step on the same window updates the BatchNorm parameters for later trials, so no decision uses future signals or labels.
+IM-TTA combines the information-maximization loss of SHOT \cite{liang2020shot}, which makes predictions confident yet balanced across classes, with the choice of Tent \cite{wang2021tent} to adapt only the normalization layers: starting from the selected model, it normalizes the backbone BatchNorm layers with target statistics and minimizes Eq.~\eqref{eq:im} by updating only their scales and shifts, so the adapted model stays close to the original while the diversity term prevents all trials from collapsing onto one class. It runs in two modes. Offline, the whole evaluation session is used as one batch for five Adam steps (Table~\ref{tab:hyperparams}). Online, as in T-TIME \cite{li2024ttime} and BFT \cite{li2026bft}, trial $i$ is predicted from trials $j\le i$ only: BatchNorm uses the statistics of the last $w$ trials, and after each prediction one Adam step on the same window updates the BatchNorm parameters for later trials, so no decision uses future signals or labels. The window includes the current trial and grows with the first trials (Stage~1 statistics for the very first one), and, as in T-TIME and BFT, the InfoMax update and the re-estimation of the AutoDIAL target statistics start once $w$ trials have arrived.
 
 \begin{figure*}[!htbp]
     \centering
@@ -286,7 +286,7 @@ IM-TTA (online) & window $w=8$ trials; 1 Adam step per trial after its predictio
 \subsection{Comparison methods}
 \label{subsec:baselines}
 
-Baselines are grouped by target-data access and compared with the SSM-DAN variant of the same access: source-only (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}), and test-time adaptation (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). T-TIME and BFT adapt online, one trial at a time, from a model trained on source data; they are therefore compared with SSM-DAN (source + IM-TTA), which runs IM-TTA in the same online mode (Section~\ref{subsec:imtta}) and has no Stage~1 domain adaptation. The complete SSM-DAN is reported both online and offline. All are re-trained from their released code with their recommended optimizer settings, under the same folds, preprocessing, seed, and source-validation checkpoint selection. On Zhou2016, a ridge of $10^{-3}$ times the mean eigenvalue keeps the RMETNet covariances invertible. Published results under other protocols are listed in Table~\ref{tab:published}.
+Baselines are grouped by target-data access and compared with the SSM-DAN variant of the same access: source-only (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}), and test-time adaptation (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). T-TIME and BFT start from a model trained on source data and adapt online, one trial at a time. Their matched counterpart is therefore SSM-DAN (source + IM-TTA), which is likewise trained without target data and runs IM-TTA in the same online mode (Section~\ref{subsec:imtta}), whereas the complete SSM-DAN is reported both online, to measure what causal deployment costs, and offline. All are re-trained from their released code with their recommended optimizer settings, under the same folds, preprocessing, seed, and source-validation checkpoint selection. On Zhou2016, a ridge of $10^{-3}$ times the mean eigenvalue keeps the RMETNet covariances invertible. Published results under other protocols are listed in Table~\ref{tab:published}.
 
 \subsection{Evaluation measures and reporting}
 \label{subsec:metrics}
@@ -301,19 +301,19 @@ where $P$ is the accuracy, $N$ the number of classes, and $T$ the decoded window
 \section{Results}
 \label{sec:results}
 
-The methods are compared within groups of equal access to target data (Section~\ref{subsec:baselines}), and every statistic is computed on target-level values averaged over the three seeds. On BCI IV-2a (Table~\ref{tab:results_2a}), SSM-DAN achieved a mean accuracy of $75.66\%$ ($\kappa=0.675$) and outperformed every model trained on source data alone on all nine targets ($p_\mathrm{Holm}=0.0273$). The comparison with its own source-only variant indicates where this margin originates. Without adaptation, the state-space encoder performed on par with the Transformer encoder of TCFormer, with which it shares the convolutional front end (62.69 vs.\ 61.15\%), while using about a quarter fewer parameters (98.4 vs.\ 127.2~K), and adaptation then added a further 13 points. With only earlier unlabeled sessions, SSM-DAN (Stage~1 UDA) reached 71.22\%, against 57.97\% for RMETNet, and was ahead on every target. Under the online protocol of T-TIME and BFT, SSM-DAN (source + IM-TTA) reached 68.62\%, above T-TIME (66.00\%) and BFT (62.73\%) on five and seven of the nine targets, although neither difference survived the Holm correction ($p_\mathrm{Holm}=0.36$ and $0.055$). Deployed online, the complete model reached 73.23\%, 2.43 points below its offline result and lower on every target ($p=0.0039$), yet still about seven points above T-TIME, so most of the advantage of SSM-DAN remains when each trial must be decoded as it arrives.
+The methods are compared within groups of equal access to target data (Section~\ref{subsec:baselines}), and every statistic is computed on target-level values averaged over the three seeds. On BCI IV-2a (Table~\ref{tab:results_2a}), SSM-DAN reached $75.66\%$ ($\kappa=0.675$) and significantly outperformed every model trained on source data alone on all nine targets. Its own source-only variant shows where this margin comes from: without adaptation, the state-space encoder performed on par with the Transformer encoder of TCFormer, with which it shares the convolutional front end, while using about a quarter fewer parameters, and adaptation then added about 13 points. With only earlier unlabeled sessions, SSM-DAN (Stage~1 UDA) was ahead of RMETNet on every target, by 13 points on average. Under the same online protocol as the two test-time baselines, SSM-DAN (source + IM-TTA) was the most accurate of the three, ahead of BFT on seven of the nine targets, a margin that fell just short of significance after correction for multiple comparisons, and ahead of T-TIME on average. Deployed online, the complete model reached 73.23\%, about 2.4 points below its offline result but still about seven points above the strongest baseline, so most of the advantage of SSM-DAN remains when each trial must be decoded as it arrives.
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2a (four classes), averaged over three seeds. Bold: best per row. $p$: exact two-sided Wilcoxon signed-rank test against the reference with the same symbol ($\dagger$: SSM-DAN offline; $\ddagger$: SSM-DAN (Stage~1 UDA); $\S$: SSM-DAN (source + IM-TTA)); $p_\mathrm{Holm}$: Holm-corrected within each group. Online: trials adapted one at a time in recording order, as in T-TIME and BFT; offline: on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on source data only, like T-TIME and BFT; RA is used in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), Stage~1 training time per fold (min), and single-trial CPU time (ms).}
 \label{tab:results_2a}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
+\setlength{\tabcolsep}{1.0pt}
 \begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
  & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
 \cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline}$^{\dagger}$ \\
 \midrule
 \multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
 S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 76.04 & 79.63 & \textbf{80.90} \\
@@ -334,8 +334,7 @@ $\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547
 ITR (bits/min) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 9.76 & 11.80 & \textbf{13.08} \\
  & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.63 & $\pm$5.15 & \textbf{$\pm$5.82} \\
 \midrule
-vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
-$p$ & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.0039 & 0.3594 & 0.0273 & -- & 0.0039 & -- \\
+$p$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\ddagger}$ & 0.0039$^{\dagger}$ & 0.3594$^{\S}$ & 0.0273$^{\S}$ & ref. & 0.0039$^{\dagger}$ & ref. \\
 $p_\mathrm{Holm}$ & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0039 & 0.0273 & 0.3594 & 0.0547 & -- & 0.0039 & -- \\
 \midrule
 \multicolumn{14}{l}{\textit{Cost}} \\
@@ -350,15 +349,15 @@ CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on BCI IV-2b (two classes), averaged over three seeds. Bold: best per row. $p$: exact two-sided Wilcoxon signed-rank test against the reference with the same symbol ($\dagger$: SSM-DAN offline; $\ddagger$: SSM-DAN (Stage~1 UDA); $\S$: SSM-DAN (source + IM-TTA)); $p_\mathrm{Holm}$: Holm-corrected within each group. Online: trials adapted one at a time in recording order, as in T-TIME and BFT; offline: on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on source data only, like T-TIME and BFT; RA is used in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), Stage~1 training time per fold (min), and single-trial CPU time (ms).}
 \label{tab:results_2b}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
+\setlength{\tabcolsep}{1.0pt}
 \begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
  & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
 \cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline}$^{\dagger}$ \\
 \midrule
 \multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
 S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 76.77 & 76.88 & 77.71 \\
@@ -379,8 +378,7 @@ $\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575
 ITR (bits/min) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 5.99 & 6.28 & \textbf{6.53} \\
  & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & $\pm$3.65 & \textbf{$\pm$3.68} \\
 \midrule
-vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
-$p$ & 0.0078 & 0.0039 & 0.0742 & 0.0039 & 0.0078 & 0.0117 & 0.0195 & 0.1484 & 0.4258 & 0.0039 & -- & 0.0273 & -- \\
+$p$ & 0.0078$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0742$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0078$^{\dagger}$ & 0.0117$^{\dagger}$ & 0.0195$^{\ddagger}$ & 0.1484$^{\dagger}$ & 0.4258$^{\S}$ & 0.0039$^{\S}$ & ref. & 0.0273$^{\dagger}$ & ref. \\
 $p_\mathrm{Holm}$ & 0.0391 & 0.0273 & 0.1484 & 0.0273 & 0.0391 & 0.0391 & 0.0195 & 0.1484 & 0.4258 & 0.0078 & -- & 0.0273 & -- \\
 \midrule
 \multicolumn{14}{l}{\textit{Cost}} \\
@@ -391,19 +389,19 @@ CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 
 \end{tabular}
 \end{sidewaystable}
 
-BCI IV-2b, with three bipolar channels, two classes, and a smaller shift between sessions, compresses all methods into a narrow range (Table~\ref{tab:results_2b}). Even here, SSM-DAN kept the highest accuracy, $\kappa$, and ITR (84.35\%, 0.687, and 6.53~bits/min) and was significantly ahead of most source-only decoders; it also remained ahead of TCFormer and of its own Stage~1 result, although with nine targets these narrower margins did not reach significance. Online, SSM-DAN (source + IM-TTA) outperformed BFT on all nine targets ($p_\mathrm{Holm}=0.0078$) and exceeded T-TIME on average (82.63 vs.\ 78.76\%) without significance, and the complete model lost only 0.67 points relative to offline adaptation (83.69\%).
+BCI IV-2b, with three bipolar channels, two classes, and a smaller shift between sessions, compresses all methods into a narrow range (Table~\ref{tab:results_2b}). Even here, SSM-DAN kept the highest accuracy, $\kappa$, and ITR (84.35\%) and was significantly ahead of most source-only decoders; it also remained ahead of TCFormer and of its own Stage~1 result, although with nine targets these narrower margins did not reach significance. Online, SSM-DAN (source + IM-TTA) significantly outperformed BFT on all nine targets and exceeded T-TIME on average, and the complete model lost less than one point relative to offline adaptation. On Zhou2016 (Table~\ref{tab:results_zhou}), where no difference can reach significance (Section~\ref{subsec:metrics}), SSM-DAN reached 83.94\% with the lowest standard deviation across targets and exceeded every source-only model on each target. Among the methods that adapt online, T-TIME was the most accurate, followed by BFT and SSM-DAN (source + IM-TTA), while the complete SSM-DAN stayed within about two points of it both online and offline; at Stage~1, SSM-DAN and RMETNet were on par, and test-time adaptation lifted the complete model above both.
 
 \begin{sidewaystable}
 \centering
-\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: two-sided exact Wilcoxon signed-rank test against the column named in the row vs.\ (Off.: complete SSM-DAN, offline; S1: SSM-DAN (Stage~1 UDA); Src: SSM-DAN (source + IM-TTA); ref.: reference column); $p_\mathrm{Holm}$: $p$ adjusted by the Holm--Bonferroni procedure within each group (Section~\ref{subsec:metrics}). Online: the evaluation trials are processed one at a time in recording order, as in T-TIME and BFT; offline: IM-TTA adapts on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on labeled source data only, like T-TIME and BFT, and adapts with online IM-TTA but without Stage~1 domain adaptation. RA is applied as preprocessing in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), mean Stage~1 training time per fold (min; the online variants reuse the Stage~1 weights), and single-trial CPU response time (ms).}
+\caption{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa$ and mean information transfer rate (ITR, Eq.~\eqref{eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: exact two-sided Wilcoxon signed-rank test against the reference with the same symbol ($\dagger$: SSM-DAN offline; $\ddagger$: SSM-DAN (Stage~1 UDA); $\S$: SSM-DAN (source + IM-TTA)); $p_\mathrm{Holm}$: Holm-corrected within each group. Online: trials adapted one at a time in recording order, as in T-TIME and BFT; offline: on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on source data only, like T-TIME and BFT; RA is used in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), Stage~1 training time per fold (min), and single-trial CPU time (ms).}
 \label{tab:results_zhou}
 \scriptsize
-\setlength{\tabcolsep}{1.25pt}
+\setlength{\tabcolsep}{1.0pt}
 \begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
 \toprule
  & \multicolumn{6}{c}{\textit{\colhead{Source-only\\training}}} & \multicolumn{2}{c}{\textit{\colhead{Unsupervised\\domain adaptation}}} & \multicolumn{3}{c}{\textit{\colhead{Online test-time\\adaptation}}} & \multicolumn{2}{c}{\textit{\colhead{Complete\\SSM-DAN}}} \\
 \cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
- & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline} \\
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(source-\\only)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(Stage~1\\UDA)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(source\\+ IM-TTA)} & \colhead{Online} & \textbf{Offline}$^{\dagger}$ \\
 \midrule
 \multicolumn{14}{l}{\textit{Target subject accuracy (\%)}} \\
 S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & \textbf{88.00} & 83.78 & 71.33 & 80.44 & 85.11 \\
@@ -419,8 +417,7 @@ $\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \text
 ITR (bits/min) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 8.91 & 10.05 & 10.58 \\
  & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.77 & $\pm$0.63 & $\pm$0.65 \\
 \midrule
-vs. & Off. & Off. & Off. & Off. & Off. & Off. & S1 & Off. & Src & Src & ref. & Off. & ref. \\
-$p$ & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.1250 & 0.8750 & 0.1250 & 0.2500 & 0.6250 & -- & 0.6250 & -- \\
+$p$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.8750$^{\ddagger}$ & 0.1250$^{\dagger}$ & 0.2500$^{\S}$ & 0.6250$^{\S}$ & ref. & 0.6250$^{\dagger}$ & ref. \\
 $p_\mathrm{Holm}$ & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.5000 & 0.6250 & -- & 0.6250 & -- \\
 \midrule
 \multicolumn{14}{l}{\textit{Cost}} \\
@@ -431,32 +428,20 @@ CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 &
 \end{tabular}
 \end{sidewaystable}
 
-On Zhou2016 (Table~\ref{tab:results_zhou}), where no difference can reach significance (Section~\ref{subsec:metrics}), SSM-DAN reached 83.94\% with the lowest standard deviation across targets (1.57 points) and exceeded every source-only model on each target. Among the methods that adapt online, T-TIME was the most accurate (85.00\%), ahead of BFT (81.89\%) and SSM-DAN (source + IM-TTA) (79.78\%), while the complete SSM-DAN reached 82.78\% online and 83.94\% offline; at Stage~1, SSM-DAN and RMETNet were on par, and test-time adaptation lifted the complete model above both, a pattern discussed in Section~\ref{sec:discussion}.
-
-
 \begin{figure*}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/classwise_confusion.pdf}
-\caption{Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a (left), BCI IV-2b (middle), and Zhou2016 (right). Each subject's matrix is normalized by the number of trials of each true class and then averaged over target subjects, so the diagonal gives the mean recall of each class; the macro-averaged F1 score is given under each dataset name.}
+\caption{Mean confusion matrices of SSM-DAN (seed 0) on the evaluation sessions of BCI IV-2a, BCI IV-2b, and Zhou2016 (left to right), row-normalized per subject and averaged over targets, so the diagonal gives the mean recall of each class; macro-F1 is shown under each dataset name.}
 \label{fig:classwise}
 \end{figure*}
 
-Mean accuracy could still conceal a model that favors an easy class, a risk that is specific to test-time adaptation, whose entropy objective may collapse predictions onto a few classes. The mean confusion matrices in Fig.~\ref{fig:classwise} show that this did not occur: macro-F1 tracked accuracy on every dataset and no class was systematically neglected. The remaining errors were also physiologically plausible. On BCI IV-2a, feet imagery was most often confused with tongue imagery, two tasks represented near the midline of the sensorimotor cortex, whereas the lateralized hand classes were recognized best.
+The mean confusion matrices in Fig.~\ref{fig:classwise} show balanced predictions across classes, a property worth verifying since the entropy objective of test-time adaptation can collapse predictions onto a few classes: macro-F1 tracked accuracy on every dataset and no class was neglected. The remaining errors were physiologically plausible: on BCI IV-2a, feet and tongue imagery, both represented near the midline of the sensorimotor cortex, were confused most often, whereas the lateralized hand classes were recognized best.
 
-The per-target results also show how little SSM-DAN depends on the random seed (Fig.~\ref{fig:seed_spread}). Its three runs with different seeds differed by at most one point on every dataset. This is far smaller than the gap between SSM-DAN and the strongest baseline on BCI IV-2a and BCI IV-2b, so SSM-DAN stays ahead there with any seed.
-
-\begin{figure*}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/seed_spread.pdf}
-\caption{Seed-to-seed variation of each method on (a) BCI IV-2a, (b) BCI IV-2b, and (c) Zhou2016, with the SSM-DAN variants in the column order of Tables~\ref{tab:results_2a}--\ref{tab:results_zhou}. Each dot is the mean target accuracy of one seed relative to the mean over the seeds; the bar spans the lowest to the highest seed, so a shorter bar means a result less dependent on the seed. Seeds 0--2.}
-\label{fig:seed_spread}
-\end{figure*}
-
-Finally, Table~\ref{tab:published} places these results alongside the accuracies reported in the original articles. The published values were obtained under different protocols, most of them less demanding than the one adopted here, and are therefore not directly comparable. The T-TIME and BFT articles evaluate only two classes, left and right hand, whereas BCI IV-2a and Zhou2016 have four and three classes here. Several studies train and test within the same session, and EEGEncoder merges the data of all subjects, the test subjects included; here, the target subject is unseen during training and is evaluated on a session recorded on another day. The released code of SATrans-Net and RMETNet selects the epoch with the labels of the evaluation set, and RMETNet adapts directly to the evaluation trials, whereas we select the model on source data only and Stage~1 uses only earlier, unlabeled sessions. These differences explain why most re-runs are lower than the published values on BCI IV-2a. When the protocol is close to ours, the differences are small. The TCFormer benchmark \cite{altaheri2025tcformer} uses the same session split and differs mainly in averaging over five seeds. Against it, our re-runs of TCFormer and ATCNet are within three points on both BCI datasets, and our re-run of EEG Conformer is even higher. On BCI IV-2b, where the shift between sessions is smaller, several re-runs match or exceed the published values, for example SATrans-Net (80.40 vs.\ 79.64\%).
+The accuracies reported in the original articles, listed beside our re-runs in Table~\ref{tab:published}, were mostly obtained under less demanding protocols and are therefore not directly comparable. T-TIME and BFT were evaluated on two classes only, whereas BCI IV-2a and Zhou2016 have four and three here; several studies train and test within one session, and EEGEncoder pools all subjects, test subjects included, whereas here the target subject is unseen in training and is evaluated on another day. These differences account for the lower re-runs on BCI IV-2a. Under similar protocols the gaps are small: against the TCFormer benchmark \cite{altaheri2025tcformer}, which uses the same session split and averages over five seeds, our re-runs of TCFormer and ATCNet are within three points on both BCI datasets and that of EEG Conformer is higher, and on BCI IV-2b, where sessions shift less, several re-runs match or exceed the published values, e.g., SATrans-Net (80.40 vs.\ 79.64\%).
 
 \begin{table*}[!htbp]
 \centering
-\caption{Published cross-subject accuracy (\%) of the baselines versus their re-runs under the protocol of this study (Table~\ref{tab:protocol}), averaged over three seeds. --: not reported; settings (a)--(e) are given below the table.}
+\caption{Published cross-subject accuracy (\%) of the baselines versus their re-runs under our protocol (Table~\ref{tab:protocol}, three seeds). --: not reported; settings (a)--(e) below.}
 \label{tab:published}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -480,7 +465,7 @@ BFT~\cite{li2026bft} & (e) & 77.47$^{\dagger}$ & -- & 84.38$^{\dagger}$ & 62.73 
 \end{adjustbox}
 \par\smallskip
 \begin{minipage}{\textwidth}\scriptsize
-(a) Same session split as ours; model from the last epoch, averaged over five seeds; preprocessing specific to each model. (b) No LOSO result is reported. The subject-independent accuracy given in \cite{liao2025eegencoder} (74.48\% on BCI IV-2a, abstract and ablation study) is obtained by merging the training and test data of all subjects, so it is not listed. (c) LOSO with no reported session split; the best test accuracy over epochs is reported. (d) The held-out subject serves as the MMD/RA target; mean of the five best epochs. (e) Online test-time adaptation, evaluated on session~1 only; for BFT, its BFT-D variant, the one re-run here. $^{\dagger}$Two-class task (left vs.\ right hand).
+(a) Same session split; last-epoch model averaged over five seeds; model-specific preprocessing. (b) No LOSO result; the 74.48\% on BCI IV-2a in \cite{liao2025eegencoder} pools the training and test data of all subjects. (c), (d) Cross-subject evaluation under a different protocol; in (d), the held-out subject takes part in adaptation. (e) Online test-time adaptation on session~1 only; BFT-D for BFT. $^{\dagger}$Two-class task (left vs.\ right hand).
 \end{minipage}
 \end{table*}
 
@@ -491,7 +476,7 @@ Table~\ref{tab:ablation} removes one component at a time, on the three benchmark
 
 \begin{table*}[!htbp]
 \centering
-\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$; best per dataset in bold. All datasets averaged over three seeds. All variants except the last column use the fixed RA reference, estimated on the sessions recorded before evaluation. $^{b}$Without IM-TTA (Stage~1 result); later batch, in which the variant without RA reached 67.23, 83.27, 82.89, and 82.02\% at Stage~1 on BCI IV-2a, BCI IV-2b, Zhou2016, and OpenBMI. $^{c}$SD across targets averaged over the three seeds.}
+\caption{Ablation results: mean $\pm$ SD of accuracy (\%) and $\kappa$ over three seeds; best per dataset in bold. All variants except the last column use the fixed RA reference, estimated on the sessions recorded before evaluation. $^{b}$Stage~1 result (without IM-TTA), from a later batch in which the variant without RA reached 67.23, 83.27, 82.89, and 82.02\% at Stage~1 (BCI IV-2a, IV-2b, Zhou2016, OpenBMI). $^{c}$SD across targets, averaged over the seeds.}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -526,7 +511,7 @@ IM-TTA was the step with the most consistent effect. Fig.~\ref{fig:tta_gain} res
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/tta_gain.pdf}
-\caption{Gain from IM-TTA on each target subject of SSM-DAN: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI. Horizontal axis: accuracy after Stage~1, before IM-TTA; vertical axis: accuracy after IM-TTA minus accuracy before it; blue: higher, orange: lower. Each point is averaged over seeds 0--2 (OpenBMI: seeds 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets.}
+\caption{Per-target gain of SSM-DAN from IM-TTA on (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, and (d) OpenBMI: accuracy before IM-TTA (Stage~1, horizontal) against the change it brings (vertical); blue: gain, orange: loss. Points are averaged over seeds 0--2 (OpenBMI: 1 and 2); $p$: two-sided Wilcoxon signed-rank test, not computed for the four Zhou2016 targets.}
 \label{fig:tta_gain}
 \end{figure*}
 
