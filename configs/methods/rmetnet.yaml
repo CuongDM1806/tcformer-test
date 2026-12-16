@@ -18,5 +18,5 @@ log_every_n_epochs: 25
 datasets:
   bcic2a: {method_settings: {epochs: 500}}     # as reported for BCI IV-2a
   bcic2b: {}
-  zhou2016: {method_settings: {cov_reg: 0.001}}  # Zhou2016 trials can be rank-deficient
-  openbmi: {}
+  zhou2016: {method_settings: {cov_reg: 0.001}}  # stabilize rank-deficient trial covariances
+  openbmi: {method_settings: {cov_reg: 0.001}}
