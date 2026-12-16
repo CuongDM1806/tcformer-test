@@ -18,6 +18,14 @@
 \citation{altaheri2025tcformer}
 \citation{vaswani2017attention}
 \citation{gu2022s4}
+\citation{gu2022s4}
+\citation{gu2022s4}
+\citation{gu2022s4}
+\citation{gu2022s4}
+\citation{gu2024mamba}
+\citation{gu2024mamba}
+\citation{gu2024mamba}
+\citation{gu2024mamba}
 \citation{gu2024mamba}
 \citation{gu2024mamba}
 \citation{guo2025mimamba,yang2025stmamba}
@@ -26,6 +34,10 @@
 \citation{long2015dan}
 \citation{zhao2026rmetnet}
 \citation{ganin2016dann,tang2020cdan}
+\citation{carlucci2017autodial}
+\citation{carlucci2017autodial}
+\citation{carlucci2017autodial}
+\citation{carlucci2017autodial}
 \citation{carlucci2017autodial}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
 \newlabel{sec:introduction}{{1}{2}{Introduction}{section.1}{}}
@@ -39,10 +51,18 @@
 \citation{gu2024mamba}
 \citation{pfurtscheller1999erd}
 \citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Method}{4}{section.2}\protected@file@percent }
 \newlabel{sec:method}{{2}{4}{Method}{section.2}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architecture of SSM-DAN: (a) SSM-DAN backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction.}}{5}{figure.1}\protected@file@percent }
 \newlabel{fig:architecture_overview}{{1}{5}{Architecture of SSM-DAN: (a) SSM-DAN backbone and (b) adaptation head. Sizes are channels $\times $ time; $\|$: concatenation; $\oplus $: addition; $\times N$: stacked SSM blocks with alternating scan direction}{figure.1}{}}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
 \citation{altaheri2025tcformer}
 \citation{pfurtscheller1999erd}
 \citation{gu2022s4,gu2024mamba}
@@ -67,14 +87,30 @@
 \citation{ganin2016dann}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Training objective}{8}{subsection.2.6}\protected@file@percent }
 \newlabel{subsec:uda}{{2.6}{8}{Training objective}{subsection.2.6}{}}
-\newlabel{eq:total_loss}{{7}{8}{Training objective}{equation.7}{}}
+\newlabel{eq:total_loss}{{7}{8}{Training objective}{equation.2.7}{}}
 \citation{liang2020shot}
 \citation{pfurtscheller1999erd}
 \citation{liang2020shot}
+\citation{liang2020shot}
+\citation{liang2020shot}
+\citation{liang2020shot}
+\citation{liang2020shot}
+\citation{wang2021tent}
+\citation{wang2021tent}
+\citation{wang2021tent}
+\citation{wang2021tent}
 \citation{wang2021tent}
 \citation{li2024ttime}
+\citation{li2024ttime}
+\citation{li2024ttime}
+\citation{li2024ttime}
+\citation{li2024ttime}
 \citation{li2026bft}
-\newlabel{eq:im}{{8}{9}{Training objective}{equation.8}{}}
+\citation{li2026bft}
+\citation{li2026bft}
+\citation{li2026bft}
+\citation{li2026bft}
+\newlabel{eq:im}{{8}{9}{Training objective}{equation.2.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Test-time adaptation}{9}{subsection.2.7}\protected@file@percent }
 \newlabel{subsec:imtta}{{2.7}{9}{Test-time adaptation}{subsection.2.7}{}}
 \citation{jayaram2018moabb}
@@ -126,7 +162,7 @@
 \citation{wolpaw2002bci}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Evaluation measures and reporting}{14}{subsection.3.6}\protected@file@percent }
 \newlabel{subsec:metrics}{{3.6}{14}{Evaluation measures and reporting}{subsection.3.6}{}}
-\newlabel{eq:itr}{{9}{14}{Evaluation measures and reporting}{equation.9}{}}
+\newlabel{eq:itr}{{9}{14}{Evaluation measures and reporting}{equation.3.9}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Results}{14}{section.4}\protected@file@percent }
 \newlabel{sec:results}{{4}{14}{Results}{section.4}{}}
 \citation{song2023eegconformer}
@@ -164,6 +200,10 @@
 \newlabel{RF3}{18}
 \@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref  {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: exact two-sided Wilcoxon signed-rank test against the reference with the same symbol ($\dagger $: SSM-DAN offline; $\ddagger $: SSM-DAN (Stage~1 UDA); $\S  $: SSM-DAN (source + IM-TTA)); $p_\mathrm  {Holm}$: Holm-corrected within each group. Online: trials adapted one at a time in recording order, as in T-TIME and BFT; offline: on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on source data only, like T-TIME and BFT; RA is used in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), Stage~1 training time per fold (min), and single-trial CPU time (ms).}}{18}{table.6}\protected@file@percent }
 \newlabel{tab:results_zhou}{{6}{18}{Per-subject LOSO accuracy (\%), with mean Cohen's $\kappa $ and mean information transfer rate (ITR, Eq.~\eqref {eq:itr}), on session~3 of Zhou2016 (three classes), averaged over three seeds. Bold: best per row. $p$: exact two-sided Wilcoxon signed-rank test against the reference with the same symbol ($\dagger $: SSM-DAN offline; $\ddagger $: SSM-DAN (Stage~1 UDA); $\S $: SSM-DAN (source + IM-TTA)); $p_\mathrm {Holm}$: Holm-corrected within each group. Online: trials adapted one at a time in recording order, as in T-TIME and BFT; offline: on the whole evaluation session. SSM-DAN (source + IM-TTA) is trained on source data only, like T-TIME and BFT; RA is used in every SSM-DAN variant except SSM-DAN (source-only). Cost: trainable parameters (K), Stage~1 training time per fold (min), and single-trial CPU time (ms)}{table.6}{}}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
+\citation{altaheri2025tcformer}
 \citation{altaheri2025tcformer}
 \citation{song2023eegconformer}
 \citation{altaheri2025tcformer}

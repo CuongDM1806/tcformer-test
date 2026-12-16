@@ -1,0 +1,578 @@
+%% Bản dịch tiếng Việt của elsarticle-template-num.tex (bản tiếng Anh là bản gốc để nộp).
+%% Luôn cập nhật song song với bản tiếng Anh. Biên dịch bằng pdflatex như bản
+%% tiếng Anh; cần gói vntex (Ubuntu: sudo apt install texlive-lang-other).
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{url}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{rotating}
+\usepackage{etoolbox}
+\usepackage[section]{placeins}
+\usepackage[colorinlistoftodos]{todonotes} % notes; use [disable] before submission
+\usepackage{soulutf8}\sethlcolor{yellow} % \hl{...} = yellow highlight; remove before submission
+\usepackage[hidelinks]{hyperref}
+\usepackage{pdfcomment}
+% Tô vàng/ghi chú đồng bộ từ trang đọc (paper-viewer): \tovang[ghi chú]{đoạn chữ}
+% tạo đoạn tô vàng PDF thật kèm ghi chú. Đặt \ghichufalse trước khi nộp bài.
+\newif\ifghichu \ghichutrue
+\newcommand{\tovang}[2][]{\ifghichu\pdfmarkupcomment[markup=Highlight,color={1 0.94 0.42},author={Ghi chú}]{#2}{#1}\else#2\fi}
+% \ghichule{ghi chú}: ghi chú dán (biểu tượng ở lề trái/phải), như sticky note trong trình đọc PDF.
+\newcommand{\ghichule}[1]{\ifghichu\pdfmargincomment[icon=Comment,color={1 0.94 0.42},author={Ghi chú}]{#1}\fi}
+\usepackage[expansion=false]{microtype}
+% Let lines with long hyphenated compounds stretch instead of overflowing.
+\setlength{\emergencystretch}{2em}
+
+% Keep floats in the section that cites them instead of drifting to the end.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% Table captions sit above the table: separate them from the top rule and
+% give rows a little more vertical room.
+\AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{6pt}\renewcommand{\arraystretch}{1.15}}
+\newcommand{\colhead}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}
+\AtBeginEnvironment{table*}{\setlength{\belowcaptionskip}{6pt}\renewcommand{\arraystretch}{1.15}}
+
+% Vietnamese captions and headings.
+\abstracttitle{Tóm tắt}
+\keywordtitle{Từ khóa}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\journal{Biomedical Signal Processing and Control}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Học không gian trạng thái chọn lọc thích ứng miền cho giải mã EEG tưởng tượng vận động liên chủ thể}
+
+\author[aff1]{Manh Cuong Dinh}
+\author[aff1]{Thi Cuc Bui\corref{cor1}}
+\ead{cuc.bui@phenikaa-uni.edu.vn}
+\author[aff1]{Van-Toi Nguyen\corref{cor1}}
+\ead{toi.nguyenvan@phenikaa-uni.edu.vn}
+\cortext[cor1]{Các tác giả liên hệ.}
+
+\affiliation[aff1]{organization={Faculty of Electrical \& Electronic Engineering, PHENIKAA School of Computing, PHENIKAA University},
+                   city={Hanoi},
+                   postcode={12116},
+                   country={Vietnam}}
+
+\begin{abstract}
+Giải mã điện não đồ tưởng tượng vận động (MI-EEG) liên chủ thể gặp khó khăn do tỉ số tín hiệu trên nhiễu thấp, dữ liệu có nhãn khan hiếm, và độ dịch chuyển phân phối lớn giữa các chủ thể và các phiên ghi. \hl{Chúng tôi đề xuất SSM-DAN, kết hợp bộ mã hóa tích chập đa thang với các khối không gian trạng thái chọn lọc hai chiều để mô hình hóa phụ thuộc thời gian tầm xa với chi phí tuyến tính theo độ dài lần thử.} Để thu hẹp khác biệt giữa các chủ thể, SSM-DAN căn chỉnh dữ liệu đích ở cả tín hiệu, đặc trưng và quyết định: tín hiệu EEG của mỗi chủ thể được đưa về một tham chiếu Riemann chung, phần khác biệt còn lại trong không gian đặc trưng được xử lý bằng chuẩn hóa và đối sánh phân phối nguồn--đích, và mô hình được hiệu chỉnh lần cuối trên chính phiên đánh giá không nhãn trước khi dự đoán. Khung phương pháp được đánh giá trên bốn bộ dữ liệu MI-EEG công khai theo giao thức kiểm định bỏ-một-chủ-thể (leave-one-subject-out) với các phiên huấn luyện, thích ứng và kiểm thử được tách theo thứ tự thời gian. SSM-DAN đạt độ chính xác trung bình cao nhất trong mọi phương pháp được so sánh trên BCI Competition IV-2a và IV-2b, lần lượt 75,66\% và 84,35\%, và đạt 83,94\% trên Zhou2016, đều tính trung bình trên ba hạt giống ngẫu nhiên. Các nghiên cứu loại bỏ thành phần (ablation) trên các bộ dữ liệu này và trên bộ OpenBMI gồm 54 chủ thể cho thấy đóng góp của mỗi mức căn chỉnh phụ thuộc vào bộ dữ liệu, và việc ước lượng lại tham chiếu Riemann cho từng phiên tăng độ chính xác nhiều nhất trên OpenBMI, từ 79,75\% lên 83,62\%, nơi hiệp phương sai không gian của tín hiệu trôi giữa các ngày ghi. Mã nguồn có tại \href{https://github.com/CuongDM1806/ssm-dan}{GitHub}.
+\end{abstract}
+
+\begin{keyword}
+tưởng tượng vận động \sep điện não đồ \sep giao diện não--máy tính \sep mô hình không gian trạng thái chọn lọc \sep Mamba \sep thích ứng miền \sep thích ứng tại thời điểm kiểm thử
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Giới thiệu}
+\label{sec:introduction}
+
+Giao diện não--máy tính dựa trên tưởng tượng vận động (MI-BCI) giải mã ý định vận động từ điện não đồ (EEG) không xâm lấn, phục vụ phục hồi chức năng, giao tiếp và điều khiển. Các mẫu mất đồng bộ và đồng bộ liên quan đến sự kiện mà MI-BCI dựa vào thường yếu, không dừng, và khác nhau giữa các chủ thể cũng như giữa các phiên ghi của cùng một chủ thể \cite{pfurtscheller1999erd}. Vì vậy, một bộ giải mã huấn luyện trên những người dùng có sẵn thường suy giảm hiệu năng trên người dùng mới và thường phải được hiệu chuẩn lại bằng các lần thử có nhãn của chính người dùng đó trước khi sử dụng. Giảm hoặc loại bỏ bước hiệu chuẩn có nhãn này do đó là một yêu cầu cốt lõi để MI-BCI có thể dùng trong thực tế.
+
+Các bộ giải mã MI ban đầu đi theo quy trình học máy cổ điển. Lọc mẫu không gian chung (CSP) \cite{ramoser2000optimal} và phiên bản dải lọc FBCSP \cite{ang2012filterbank}, phương pháp thắng cuộc thi BCI Competition~IV, trích xuất đặc trưng công suất dải tần qua các bước thiết kế thủ công, riêng cho từng chủ thể, rồi đưa vào một bộ phân loại tuyến tính. Về sau, học sâu thay thế các bước này bằng học đặc trưng đầu--cuối: ShallowConvNet và DeepConvNet \cite{schirrmeister2017deep} cùng mạng gọn nhẹ EEGNet \cite{lawhern2018eegnet} học trực tiếp các bộ lọc phổ và không gian từ EEG thô. Các mô hình sau đó mở rộng ngữ cảnh thời gian: EEG Conformer thêm cơ chế tự chú ý vào khối tích chập \cite{song2023eegconformer}, ATCNet kết hợp chú ý với mạng tích chập thời gian (TCN) giãn \cite{altaheri2023atcnet}, và TCFormer ghép tích chập đa thang, Transformer và TCN \cite{altaheri2025tcformer}. Tuy nhiên, tự chú ý có chi phí bậc hai theo độ dài chuỗi \cite{vaswani2017attention} và cần nhiều dữ liệu hơn mức các bộ EEG thường có. \hl{Các mô hình không gian trạng thái (SSM), từ S4 có cấu trúc \mbox{\cite{gu2022s4}} đến Mamba chọn lọc \mbox{\cite{gu2024mamba}}, có chi phí tăng tuyến tính theo độ dài chuỗi;} trong mô hình hóa ngôn ngữ, Mamba đạt hoặc vượt Transformer có kích thước tương đương, đồng thời cho thông lượng sinh cao hơn nhiều lần \cite{gu2024mamba}. Sau đó, MI-Mamba và một mạng Mamba không gian--thời gian đã kết hợp SSM với tích chập để giải mã MI \cite{guo2025mimamba,yang2025stmamba}. \hl{Các phương pháp này đều được huấn luyện trên dữ liệu nguồn và áp dụng nguyên trạng cho người dùng mới,} nên hiệu năng phụ thuộc vào mức độ tập huấn luyện đại diện cho từng người dùng.
+
+Một hướng nghiên cứu bổ sung nhằm giảm sự phụ thuộc này vào tập huấn luyện và vào việc hiệu chuẩn có nhãn cho từng người dùng. Các mô hình nền tảng (foundation model) cho EEG như LaBraM \cite{jiang2024labram}, được tiền huấn luyện trên kho dữ liệu EEG lớn và đa dạng, cung cấp biểu diễn có khả năng chuyển giao, nhưng việc xây dựng chúng đòi hỏi thu thập và chuẩn hóa nhiều bộ dữ liệu không đồng nhất, và mỗi tác vụ đích được giải quyết bằng cách tinh chỉnh trên dữ liệu có nhãn của tác vụ đó. Chuyển giao giữa các chủ thể trong cùng một tác vụ là một lựa chọn nhẹ hơn. Tổng quát hóa miền huấn luyện bộ giải mã trên nhiều chủ thể nguồn nhằm học các biểu diễn bất biến giữa các chủ thể, cho phép áp dụng trực tiếp cho người dùng chưa thấy mà không cần hiệu chuẩn \cite{zhong2025eegdg}; tuy nhiên, vì chủ thể đích không được quan sát trong quá trình huấn luyện, độ dịch chuyển đặc thù của chủ thể đó không được bù trừ. \hl{Thích ứng miền khắc phục hạn chế này bằng cách sử dụng thêm EEG không nhãn của chủ thể mới, giúp điều chỉnh bộ giải mã theo từng người dùng mà không cần phiên hiệu chuẩn có nhãn.} Để căn chỉnh đặc trưng nguồn và đích, độ sai khác trung bình cực đại (MMD), được DAN đưa vào mạng sâu dưới dạng đa nhân \cite{long2015dan}, là một trong những tiêu chí được sử dụng rộng rãi nhất nhờ tính phi tham số và tối ưu ổn định, và cũng được dùng trong các mô hình EEG như RMETNet \cite{zhao2026rmetnet}. Huấn luyện đối kháng với bộ phân biệt miền \cite{ganin2016dann,tang2020cdan} cung cấp một mục tiêu bổ trợ. \hl{Việc căn chỉnh cũng có thể thực hiện bên trong mạng qua các lớp chuẩn hóa: trong thích ứng miền thị giác, AutoDIAL \mbox{\cite{carlucci2017autodial}} đề xuất các lớp căn chỉnh miền học mức độ trộn giữa thống kê nguồn và đích khi chuẩn hóa, làm cơ sở cho bước chuẩn hóa mức đặc trưng của chúng tôi.}
+
+Bên cạnh mức đặc trưng, sự khác biệt giữa các chủ thể còn thể hiện ngay trên tín hiệu thô: ma trận hiệp phương sai giữa các kênh EEG, phản ánh cả giải phẫu đầu lẫn cách đặt điện cực, khác nhau rõ rệt giữa các người. Điều này gợi ý căn chỉnh chính tín hiệu trước khi đưa vào mạng. Coi ma trận hiệp phương sai của mỗi lần thử là một điểm trên đa tạp các ma trận đối xứng xác định dương, Zanini và cộng sự đề xuất phương pháp nay thường được gọi là căn chỉnh Riemann (RA), đưa tâm hiệp phương sai của mỗi phiên về ma trận đơn vị bằng trung bình Riemann của các lần thử ở trạng thái nghỉ trong phiên đó \cite{zanini2018riemannian}. Tuy nhiên, mức cải thiện độ chính xác do RA mang lại thay đổi giữa các bộ dữ liệu. Ngoài ra, nếu tham chiếu chỉ được tính từ một phiên ghi, nó có thể không còn phù hợp khi tín hiệu của cùng chủ thể thay đổi ở các phiên ghi sau.
+
+Thích ứng tại thời điểm kiểm thử, tức cập nhật mô hình đã huấn luyện trên dữ liệu kiểm thử không nhãn trước khi suy luận, gần đây được áp dụng cho BCI \cite{li2024ttime,li2026bft} vì thống kê của tín hiệu EEG thay đổi giữa các phiên: ngay cả bộ giải mã đã thích ứng với các bản ghi trước của người dùng vẫn gặp phân bố bị dịch chuyển ở mỗi phiên mới. Các phương pháp hiện có khác nhau chủ yếu ở phạm vi tham số được cập nhật. SHOT \cite{liang2020shot} thích ứng toàn bộ bộ trích xuất đặc trưng bằng hàm mục tiêu cực đại hóa thông tin, vốn ưu tiên dự đoán có độ tin cậy cao nhưng cân bằng giữa các lớp, còn Tent \cite{wang2021tent} chỉ cập nhật các tham số afin của lớp chuẩn hóa. Trong giải mã EEG, T-TIME \cite{li2024ttime} áp dụng cực đại hóa thông tin cho BCI cắm-và-chạy, trong khi BFT \cite{li2026bft} loại bỏ lan truyền ngược để giảm chi phí thích ứng cho các bộ giải mã gọn nhẹ. \hl{Cách tiếp cận của chúng tôi giữ hàm mục tiêu cực đại hóa thông tin nhưng chỉ cập nhật bằng gradient các tham số chuẩn hóa, để mô hình sau thích ứng không lệch xa mô hình đã huấn luyện.}
+
+\hl{Chúng tôi đề xuất SSM-DAN, một khung giải mã MI liên chủ thể kết hợp bộ mã hóa không gian trạng thái chọn lọc với thích ứng phân cấp không dùng nhãn của người dùng đích. Bộ giải mã của SSM-DAN nắm bắt cả mẫu phổ--không gian cục bộ lẫn phụ thuộc thời gian tầm xa của MI-EEG với chi phí tuyến tính theo độ dài lần thử.} Phần thích ứng giảm độ dịch chuyển giữa các chủ thể ở mức tín hiệu, đặc trưng và quyết định, chỉ dùng EEG không nhãn của người dùng mới. Khung phương pháp được đánh giá bằng kiểm định bỏ-một-chủ-thể theo thứ tự thời gian trên bốn bộ dữ liệu công khai, trong đó nhãn đích được loại khỏi huấn luyện, thích ứng và chọn mô hình, và mọi phương pháp so sánh được huấn luyện lại trong cùng điều kiện trên BCI IV-2a, BCI IV-2b và Zhou2016.
+
+\section{Phương pháp}
+\label{sec:method}
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{figures/method_overview_vi_ab.pdf}
+    \caption{Kiến trúc SSM-DAN: (a) backbone SSM-DAN và (b) đầu thích ứng. Kích thước ghi theo kênh $\times$ thời gian; $\|$: phép ghép; $\oplus$: phép cộng; $\times N$: các khối SSM xếp chồng với chiều quét xen kẽ.}
+    \label{fig:architecture_overview}
+\end{figure*}
+
+Các kiến trúc kết hợp tích chập với bộ mã hóa chuỗi, như TCFormer \cite{altaheri2025tcformer}, đã đạt kết quả tốt trong giải mã MI-EEG: tích chập đa thang trích xuất các mẫu phổ--không gian ở nhiều thang thời gian, phù hợp với việc dải tần của các nhịp vận động khác nhau giữa các chủ thể, còn bộ mã hóa phía sau tổng hợp các đặc trưng này trên toàn bộ lần thử. Các khối không gian trạng thái chọn lọc \cite{gu2024mamba} tóm tắt chuỗi bằng một phép hồi quy có tham số phụ thuộc đầu vào, quyết định tại mỗi bước thời gian mức độ đầu vào hiện tại được đưa vào trạng thái, cho phép bộ mã hóa theo dõi hiện tượng giải đồng bộ và đồng bộ liên quan đến sự kiện diễn ra trong một lần thử MI \cite{pfurtscheller1999erd} với chi phí tuyến tính theo độ dài lần thử. Các khối này cũng cần ít tham số hơn bộ mã hóa Transformer (Bảng~\ref{tab:results_2a}), một ưu điểm khi chỉ có số lượng hạn chế chủ thể nguồn để huấn luyện. \hl{Vì vậy, SSM-DAN xuất phát từ TCFormer \mbox{\cite{altaheri2025tcformer}}, giữ bộ mã hóa tích chập và thay Transformer bằng các khối không gian trạng thái chọn lọc (Hình~\mbox{\ref{fig:architecture_overview}}a; Mục~\mbox{\ref{subsec:conv_frontend}}--\mbox{\ref{subsec:tcn}}).}
+
+Do bộ giải mã chỉ học từ các chủ thể nguồn, một chủ thể mới có thể khác họ ở tín hiệu, đặc trưng và dự đoán; vì vậy SSM-DAN giảm độ dịch chuyển này từng bước, từ tín hiệu đến đặc trưng rồi đến quyết định (Hình~\ref{fig:architecture_overview}b; Mục~\ref{subsec:ra}--\ref{subsec:imtta}). Quá trình thích ứng gồm hai giai đoạn theo đúng thứ tự dữ liệu của chủ thể đích xuất hiện (Hình~\ref{fig:two_stage}). Giai đoạn~1 huấn luyện mô hình trên các lần thử nguồn có nhãn cùng các phiên trước không nhãn của chủ thể đích, để mô hình học được đặc trưng chung của hai miền trước khi sử dụng. Giai đoạn~2 điều chỉnh mô hình theo chính phiên không nhãn cần giải mã, nhằm hiệu chỉnh phần dịch chuyển còn lại giữa các phiên.
+
+\subsection[Bộ mã hóa tích chập đa thang]{\tovang{Bộ mã hóa tích chập đa thang}}
+\label{subsec:conv_frontend}
+
+\hl{Khối đầu vào giữ thiết kế của TCFormer \mbox{\cite{altaheri2025tcformer}}.} Các nhịp cảm giác--vận động mang thông tin MI nằm ở các dải tần khác nhau giữa các chủ thể \cite{pfurtscheller1999erd}, và các nhân thời gian có nhiều độ dài khác nhau nắm bắt chúng ở nhiều thang thời gian mà không cần chọn dải tần riêng cho từng chủ thể. Mỗi lần thử $X\in\mathbb{R}^{C\times T}$ ($C$ điện cực, $T$ mẫu) được lọc bởi các nhân thời gian dài 20, 32 và 64 mẫu, mỗi nhánh tiếp theo là lọc không gian theo chiều sâu, gộp và tinh chỉnh theo nhóm xuống 16 kênh. Một cơ chế chú ý nhóm kênh có kết nối tắt đánh lại trọng số cho ba thang, và bước gộp thứ hai tạo ra chuỗi cục bộ $H_c\in\mathbb{R}^{48\times L}$.
+
+\subsection{Bộ mã hóa không gian trạng thái chọn lọc hai chiều}
+\label{subsec:ssm}
+
+Mỗi khối không gian trạng thái chọn lọc \cite{gu2022s4,gu2024mamba} thay cho một khối Transformer gồm chuẩn hóa lớp, một phép chiếu tuyến tính, một tích chập theo chiều sâu với nhân bằng ba, phép quét chọn lọc, một cổng SiLU và một phép chiếu đầu ra, bao bởi một kết nối tắt (Hình~\ref{fig:architecture_overview}a). Phép quét chọn lọc điều khiển một phép hồi quy đường chéo trên đầu vào đã chiếu $u_t$:
+\begin{align}
+    h_t &= \exp(\Delta_t A)\odot h_{t-1} + \Delta_t B_t\odot u_t, \\
+    z_t &= C_t^\top h_t + d\odot u_t ,
+\end{align}
+trong đó $A=-\exp(A_{\log})$ là hệ số suy giảm ổn định được học, còn $\Delta_t$, $B_t$ và $C_t$ được tính từ đầu vào, để tại mỗi bước mô hình quyết định mức độ $u_t$ được đưa vào trạng thái. Các khối liên tiếp xen kẽ quét xuôi và quét ngược, cho ngữ cảnh hai chiều mà không cần thêm khối.
+
+\subsection{Hợp nhất cục bộ--toàn cục và phân loại}
+\label{subsec:tcn}
+
+Đầu ra không gian trạng thái được giảm xuống 16 kênh và ghép với $H_c$, để thông tin cục bộ của từng thang được giữ bên cạnh ngữ cảnh toàn cục. Bốn nhóm 16 kênh thu được, gồm ba thang tích chập và nhánh không gian trạng thái, được tinh chỉnh bởi một mạng tích chập thời gian (TCN), \hl{tương tự các bộ giải mã MI trước đây} \cite{ingolfsson2020eegtcnet,altaheri2023atcnet,altaheri2025tcformer}\hl{, do các tích chập nhân quả giãn} mở rộng nhanh trường tiếp nhận với ít tham số và huấn luyện ổn định \cite{bai2018tcn}. SSM-DAN dùng hai khối TCN có kết nối tắt với độ dài nhân bốn và hệ số giãn một và hai, chia theo nhóm để mỗi nhóm đặc trưng được xử lý riêng. Biểu diễn lần thử $q\in\mathbb{R}^{64}$ là trung bình của bước thời gian cuối của đầu ra TCN và giá trị trung bình theo thời gian của nó, và một bộ phân loại theo nhóm có ràng buộc chuẩn kết hợp điểm lớp của bốn nhóm bằng các trọng số softmax được học.
+
+\subsection{Căn chỉnh tín hiệu Riemann}
+\label{subsec:ra}
+
+Bộ mã hóa chỉ được huấn luyện trên các chủ thể nguồn, trong khi hiệp phương sai giữa các kênh EEG, vốn phụ thuộc vào giải phẫu đầu và cách đặt điện cực, khác nhau giữa các chủ thể (Mục~\ref{sec:introduction}). Vì vậy, bước thích ứng đầu tiên căn chỉnh tín hiệu trước khi đưa vào mạng \hl{bằng căn chỉnh Riemann (RA) không có tham số huấn luyện, lấy tham chiếu từ chính các lần thử không nhãn của chủ thể.} Theo Zanini và cộng sự \cite{zanini2018riemannian}, mỗi lần thử được làm trắng bằng một hiệp phương sai tham chiếu $\bar{R}$:
+\begin{equation}
+    \widetilde{X}=\bar{R}^{-1/2}X,
+\end{equation}
+trong đó $\bar{R}$ là trung bình Riemann bất biến afin của các hiệp phương sai lần thử, mỗi hiệp phương sai được ước lượng bằng phép co rút OAS (oracle approximating shrinkage) \cite{chen2010oas} để bảo đảm điều kiện số tốt. Tham chiếu được tính từ các lần thử nhiệm vụ không nhãn nên không cần bản ghi trạng thái nghỉ, và, như trong căn chỉnh Euclid \cite{he2020euclidean}, phép làm trắng được áp dụng lên các lần thử thô để mạng có thể nhận chúng làm đầu vào. Khác với phương pháp gốc, vốn đưa tâm từng phiên, kể cả phiên kiểm thử, bằng tham chiếu riêng ước lượng trực tuyến, ở đây $\bar{R}$ chỉ được ước lượng từ dữ liệu có trước khi đánh giá rồi giữ cố định: từ các phiên huấn luyện đối với chủ thể nguồn và từ các phiên trước đối với chủ thể đích. Biến thể theo từng phiên, gần với phương pháp gốc hơn, được khảo sát ở Mục~\ref{subsec:ra_reference}.
+
+\subsection{Lớp căn chỉnh miền tự động}
+\label{subsec:autodial}
+
+Căn chỉnh Riemann đưa các chủ thể lại gần nhau ở đầu vào, nhưng các đặc trưng mà mạng học từ những tín hiệu này vẫn có thể khác nhau giữa các miền. SSM-DAN xử lý mức này bằng lớp căn chỉnh miền của AutoDIAL \cite{carlucci2017autodial}, cho phép phép chuẩn hóa theo lô tự học mức độ chuẩn hóa đặc trưng đích bằng thống kê của chính nó. Chuẩn hóa theo lô thông thường cố định mức này từ trước, hoặc giữ nguyên khác biệt về trung bình và phương sai giữa nguồn và đích, hoặc loại bỏ hoàn toàn khác biệt đó; ở đây mức căn chỉnh được học cho từng nhóm đặc trưng từ các lần thử đích không nhãn, chỉ với một tham số cho mỗi nhóm. Đặc trưng nguồn của biểu diễn lần thử $q$ được chuẩn hóa bằng mô-men nguồn $(\mu_s,\sigma_s^2)$, còn đặc trưng đích bằng mô-men của hỗn hợp giữa phân phối nguồn và phân phối đích $(\mu_t,\sigma_t^2)$,
+\begin{align}
+    \mu_\alpha &= \alpha\mu_t+(1-\alpha)\mu_s, \\
+    \sigma_\alpha^2 &= \alpha\sigma_t^2+(1-\alpha)\sigma_s^2+\alpha(1-\alpha)(\mu_t-\mu_s)^2,
+\end{align}
+sao cho
+\begin{equation}
+    \hat{q}^s = \gamma\odot\frac{q^s-\mu_s}{\sqrt{\sigma_s^2+\epsilon}}+\beta, \qquad
+    \hat{q}^t = \gamma\odot\frac{q^t-\mu_\alpha}{\sqrt{\sigma_\alpha^2+\epsilon}}+\beta ,
+\end{equation}
+trong đó $\gamma$ và $\beta$ được dùng chung. Trọng số $\alpha\in(0,1)$, khởi tạo bằng 0,5 và được học riêng cho từng nhóm trong bốn nhóm đặc trưng, cho phép mỗi nhóm tự tìm điểm cân bằng giữa hai thái cực nêu trên. Các mô-men được tích lũy thành trung bình trượt trong huấn luyện để dùng khi suy luận, và mô-men đích được ước lượng lại trên phiên đánh giá sau bước thích ứng tại thời điểm kiểm thử (Mục~\ref{subsec:imtta}), với $\alpha$ được giữ nguyên.
+
+\subsection{Hàm mục tiêu huấn luyện}
+\label{subsec:uda}
+
+Giai đoạn~1 huấn luyện mạng trên các lần thử nguồn có nhãn và các lần thử đích không nhãn bằng cách cực tiểu hóa
+\begin{equation}
+    \mathcal{L}=\mathcal{L}_{\mathrm{cls}}+0.1\mathcal{L}_{\mathrm{IM}}^{t}+\mathcal{L}_{\mathrm{adv}}
+    +0.5\mathcal{L}_{\mathrm{mmd}}+0.1\mathcal{L}_{\mathrm{tmmd}},
+\label{eq:total_loss}
+\end{equation}
+với các hàm mất mát được tính tại những vị trí đánh dấu trong Hình~\ref{fig:architecture_overview}b. Bộ trọng số dùng chung cho mọi bộ dữ liệu và mọi lượt, và không trọng số nào được tinh chỉnh theo nhãn đích. Hàm entropy chéo nguồn $\mathcal{L}_{\mathrm{cls}}$ là hàm có giám sát duy nhất; nó xác định các lớp và giữ trọng số đơn vị làm mốc cho các hàm còn lại.
+
+Các hàm căn chỉnh giảm phần chênh lệch nguồn--đích còn lại sau bước chuẩn hóa. Trên biểu diễn lần thử ở sau lớp căn chỉnh miền, một bộ phân biệt miền được huấn luyện qua lớp đảo gradient tạo ra hàm mất mát đối kháng $\mathcal{L}_{\mathrm{adv}}$ \cite{ganin2016dann}, còn độ chênh lệch trung bình cực đại đa nhân (MK-MMD) tạo ra $\mathcal{L}_{\mathrm{mmd}}$ \cite{long2015dan}. MK-MMD so sánh hai miền qua các phép nhúng trung bình với nhân cố định, còn bộ phân biệt tự học những khác biệt tách hai miền, nên mỗi tiêu chí có thể nắm bắt những khác biệt mà tiêu chí kia bỏ sót. $\mathcal{L}_{\mathrm{adv}}$ giữ trọng số đơn vị vì tác động của nó lên bộ mã hóa đã được điều tiết bởi hệ số đảo gradient, tăng dần từ 0 đến 1 trong quá trình huấn luyện \cite{ganin2016dann}; $\mathcal{L}_{\mathrm{mmd}}$ nhận một nửa trọng số này, để hai tiêu chí cộng lại không lấn át việc phân loại. Một hàm MK-MMD phụ, $\mathcal{L}_{\mathrm{tmmd}}$, với trọng số 0,1, căn chỉnh đầu ra TCN lấy trung bình theo thời gian trước bước gộp, tức là trước khi các đặc trưng thời gian được nén thành biểu diễn lần thử.
+
+Về phía miền đích, $\mathcal{L}_{\mathrm{IM}}^{t}$ cho phép các lần thử đích không nhãn đóng góp vào việc phân loại thông qua hàm cực đại hóa thông tin \cite{liang2020shot}
+\begin{equation}
+    \mathcal{L}_{\mathrm{IM}}
+    =\frac{1}{N}\sum_{j=1}^{N} H(p_j)-H\!\left(\frac{1}{N}\sum_{j=1}^{N}p_j\right),
+\label{eq:im}
+\end{equation}
+trong đó $p_j$ là phân phối lớp dự đoán của lần thử thứ $j$ trong $N$ lần thử không nhãn và $H(\cdot)$ là entropy; hàm này làm mỗi dự đoán chắc chắn hơn trong khi giữ dự đoán trung bình phân bố trên các lớp. Hàm này được tính trên các phiên trước của chủ thể đích.
+
+\subsection{Thích ứng tại thời điểm kiểm thử}
+\label{subsec:imtta}
+
+Sau Giai đoạn~1, mô hình đã được điều chỉnh cho chủ thể đích, nhưng chỉ theo các phiên ghi trước khi đánh giá. Trong thực tế, người dùng BCI thường sử dụng hệ thống qua nhiều phiên ở những thời điểm khác nhau, và tín hiệu EEG không dừng giữa các phiên \cite{pfurtscheller1999erd}, nên phiên cần giải mã khác với các phiên mô hình đã thấy. Giai đoạn~2 (Hình~\ref{fig:two_stage}) thu hẹp khoảng cách này bằng cách điều chỉnh mô hình theo các lần thử không nhãn của chính phiên đánh giá.
+
+\hl{IM-TTA kết hợp hàm mất mát cực đại hóa thông tin của SHOT \mbox{\cite{liang2020shot}}, giúp dự đoán chắc chắn nhưng vẫn cân bằng giữa các lớp, với cách của Tent \mbox{\cite{wang2021tent}} chỉ thích ứng các lớp chuẩn hóa. Bắt đầu từ mô hình đã chọn, phương pháp chuẩn hóa các lớp BatchNorm của backbone theo thống kê đích và cực tiểu hóa Pt.~\mbox{\eqref{eq:im}} bằng cách chỉ cập nhật hệ số tỉ lệ và độ dời; cách này giữ mô hình sau thích ứng gần với mô hình ban đầu, còn thành phần đa dạng ngăn dự đoán dồn vào một lớp. Phương pháp chạy theo hai chế độ. Ở chế độ ngoại tuyến, toàn bộ phiên đánh giá được dùng như một lô trong năm bước Adam (Bảng~\mbox{\ref{tab:hyperparams}}). Ở chế độ trực tuyến, theo cách của T-TIME \mbox{\cite{li2024ttime}} và BFT \mbox{\cite{li2026bft}}, lần thử thứ \mbox{$i$} chỉ được dự đoán từ các lần thử \mbox{$j\le i$}: BatchNorm dùng thống kê của \mbox{$w$} lần thử gần nhất, và sau mỗi dự đoán, một bước Adam trên cùng cửa sổ cập nhật tham số BatchNorm cho các lần thử sau, nên không quyết định nào dùng tín hiệu tương lai hay nhãn. Cửa sổ gồm cả lần thử hiện tại và lớn dần qua các lần thử đầu (lần thử đầu tiên dùng thống kê Giai đoạn~1); tương tự hai phương pháp trên, bước cập nhật InfoMax cùng việc ước lượng lại thống kê đích của AutoDIAL chỉ bắt đầu khi đã có đủ \mbox{$w$} lần thử.}
+
+\begin{figure*}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/method_overview_vi_c.pdf}
+    \caption{Thích ứng hai giai đoạn. Giai đoạn~1 huấn luyện backbone và đầu thích ứng (Hình~\ref{fig:architecture_overview}), kể cả $\alpha$, trên các lần thử nguồn có nhãn và đích không nhãn. Giai đoạn~2 (IM-TTA) bắt đầu từ các trọng số này, chỉ cập nhật tham số BatchNorm $\gamma,\beta$ của backbone bằng $\mathcal{L}_\mathrm{IM}$ trong năm bước, rồi ước lượng lại thống kê đích của AutoDIAL trước khi dự đoán.}
+    \label{fig:two_stage}
+\end{figure*}
+
+\section{Thiết lập thực nghiệm}
+\label{sec:experiments}
+
+\subsection{Bộ dữ liệu}
+\label{sec:datasets}
+
+Ba bộ dữ liệu MI-EEG công khai, truy cập qua MOABB/Braindecode \cite{jayaram2018moabb}, được dùng cho so sánh chính, và OpenBMI cho nghiên cứu loại bỏ thành phần (Bảng~\ref{tab:datasets}).
+
+\begin{table*}[!htbp]
+\centering
+\caption{Tóm tắt các bộ dữ liệu MI-EEG (không tính kênh EOG).}
+\label{tab:datasets}
+\normalsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Bộ dữ liệu & Số chủ thể & Số kênh & Số phiên & Các lớp \\
+\midrule
+BCI IV-2a & 9 & 22 & 2 & tay trái, tay phải, chân, lưỡi \\
+BCI IV-2b & 9 & 3  & 5 & tay trái, tay phải \\
+Zhou2016  & 4 & 14 & 3 & tay trái, tay phải, chân \\
+OpenBMI   & 54 & 62 & 2 & tay trái, tay phải \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{BCI Competition IV-2a}
+\label{subsec:bcic2a}
+
+Chín người tham gia được ghi trong hai phiên vào các ngày khác nhau, mỗi phiên gồm 288 lần thử tưởng tượng tay trái, tay phải, hai chân và lưỡi, từ 22 điện cực EEG ở tần số 250~Hz (lọc thông dải 0,5--100~Hz, lọc chặn 50~Hz; ba kênh EOG không được sử dụng) \cite{tangermann2012review}.
+
+\subsubsection{BCI Competition IV-2b}
+\label{subsec:bcic2b}
+
+Chín người tham gia thuận tay phải, lấy từ một nghiên cứu gồm mười người ($24,7\pm3,3$ tuổi) \cite{leeb2007virtual}, thực hiện tưởng tượng tay trái so với tay phải, được ghi từ ba đạo trình lưỡng cực quanh C3, Cz và C4 ở 250~Hz (ba kênh EOG không được sử dụng). Các phiên 1--3 là phần hiệu chuẩn và các phiên 4--5 là phần đánh giá \cite{tangermann2012review}; \hl{chúng tôi giữ cách chia theo thời gian này để kiểm tra hiệu quả của phương pháp khi chỉ có ba điện cực.}
+
+\subsubsection{Zhou2016}
+\label{subsec:zhou2016}
+
+Bốn người tham gia khỏe mạnh (22--28 tuổi), mỗi người được ghi trong ba phiên cách nhau từ vài ngày đến vài tháng \cite{zhou2016trialselection}. Mỗi phiên có hai lượt ghi gồm 75 lần thử (25 lần mỗi lớp: tay trái, tay phải, chân) từ 14 điện cực ở 250~Hz; mỗi lần thử gồm 5~s gợi ý tưởng tượng, sau đó 4~s nghỉ.
+
+\subsubsection{OpenBMI}
+\label{subsec:openbmi}
+
+Năm mươi tư người tham gia được ghi trong hai phiên vào các ngày khác nhau, mỗi phiên gồm 100 lần thử tưởng tượng tay trái so với tay phải từ 62 điện cực \cite{lee2019openbmi}. Bộ dữ liệu chỉ được dùng trong nghiên cứu loại bỏ thành phần (Mục~\ref{sec:ablation}).
+
+\subsection{Giao thức LOSO theo thời gian có thích ứng tại thời điểm kiểm thử}
+\label{subsec:clean_protocol}
+
+Mỗi lượt bỏ-một-chủ-thể (LOSO) giữ lại một chủ thể đích và dùng các chủ thể còn lại làm nguồn có nhãn, với cách chia phiên trong Bảng~\ref{tab:protocol}. Các phiên trước của chủ thể đích được dùng không kèm nhãn ở Giai đoạn~1; các phiên đánh giá bị loại khỏi huấn luyện và chọn mô hình, và EEG không nhãn của chúng chỉ được IM-TTA dùng trước khi chấm điểm.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Phân bổ phiên theo thời gian trong mỗi lượt LOSO. Nhãn của phiên đánh giá chỉ được dùng để chấm điểm.}
+\label{tab:protocol}
+\normalsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\multirow{2}{*}{Bộ dữ liệu} & \multicolumn{2}{c}{\colhead{Chủ thể nguồn\\(có nhãn)}} & \multicolumn{2}{c}{Chủ thể đích} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Huấn luyện & Kiểm định & \colhead{UDA Giai đoạn~1\\(không nhãn)} & \colhead{IM-TTA +\\đánh giá\\(ẩn nhãn)} \\
+\midrule
+BCI IV-2a & phiên 1      & phiên 2      & phiên 1      & phiên 2 \\
+BCI IV-2b & phiên 1--3  & phiên 4--5  & phiên 1--3  & phiên 4--5 \\
+Zhou2016  & phiên 1--2  & phiên 3      & phiên 1--2  & phiên 3 \\
+OpenBMI   & phiên 1      & phiên 2      & phiên 1      & phiên 2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Như vậy có chín lượt cho BCI IV-2a và IV-2b, bốn lượt cho Zhou2016 và 54 lượt cho OpenBMI, với siêu tham số giống nhau ở mọi lượt; checkpoint có độ chính xác kiểm định nguồn cao nhất được sử dụng. Với Zhou2016, điểm đích trên tất cả các phiên được báo cáo như một chỉ số chẩn đoán phụ.
+
+
+\subsection{Tiền xử lý và tăng cường dữ liệu}
+\label{subsec:preprocessing}
+
+Các kênh EEG được lấy mẫu lại về 250~Hz và đổi sang microvolt. BCI IV-2a dùng toàn bộ cửa sổ sự kiện của MOABB và BCI IV-2b bỏ 0,5~s cuối, cả hai không lọc; Zhou2016 được lọc thông dải 8--30~Hz và cắt đoạn 0,5--5,0~s sau khi xuất hiện gợi ý. Riêng OpenBMI được lọc thông dải 4--38~Hz, tham chiếu trung bình chung, hạ tần số lấy mẫu xuống 100~Hz và cắt đoạn 0--4~s sau gợi ý.
+
+Với BCI IV-2a và IV-2b, các mini-batch nguồn có nhãn được nhân đôi bằng phép tăng cường phân đoạn và tái tổ hợp (S\&R) \cite{lotte2015signal} mà TCFormer sử dụng \cite{altaheri2025tcformer}, ghép lại các mảnh tám đoạn từ các lần thử cùng lớp; Zhou2016 và OpenBMI không dùng tăng cường.
+
+\subsection{Chi tiết cài đặt}
+\label{subsec:training}
+
+Thí nghiệm chạy trên một GPU NVIDIA Tesla T4 (16~GB); Bảng~\ref{tab:hyperparams} liệt kê toàn bộ thiết lập. Khối tích chập đầu vào, TCN và bộ tối ưu theo TCFormer \cite{altaheri2025tcformer}, còn bộ mã hóa không gian trạng thái lấy độ sâu và dropout của bộ mã hóa Transformer trong TCFormer, nên hai backbone chủ yếu chỉ khác nhau ở bộ mã hóa thời gian. Zhou2016 dùng batch, tốc độ học và suy giảm trọng số nhỏ hơn cho cả hai, còn OpenBMI dùng thiết lập của BCI IV-2a. Mọi phương pháp và biến thể dùng chung cách chia dữ liệu và, với cùng một hạt giống, cùng khởi tạo; mỗi phương pháp được chạy với các hạt giống 0, 1 và 2; trên OpenBMI, giá trị trung bình của các biến thể loại bỏ thành phần được lấy trên ba hạt giống, và mỗi hiệu ứng được báo cáo kèm số hạt giống mà hiệu ứng đó giữ cùng chiều.
+
+\begin{table}[!htbp]
+\centering
+\caption{Thiết lập của SSM-DAN. Giá trị trong ngoặc áp dụng cho Zhou2016; $p\in[0,1]$ là tiến độ huấn luyện.}
+\label{tab:hyperparams}
+\small
+\begin{tabular}{@{}p{0.2\linewidth}p{0.76\linewidth}@{}}
+\toprule
+Thành phần & Thiết lập \\
+\midrule
+Bộ mã hóa tích chập & 32 bộ lọc cho mỗi kernel thời gian (20, 32, 64 mẫu); hệ số nhân độ sâu 2; average pooling 8 và 7; dropout 0,4 \\
+Bộ mã hóa không gian trạng thái & 5 khối, quét xuôi/ngược xen kẽ; số chiều trạng thái 8; kernel depthwise 3; dropout 0,4; stochastic depth tăng tới 0,25 \\
+TCN và bộ phân loại & 2 khối dư, kernel 4, dilation 1 và 2, 4 nhóm; dropout 0,3; max-norm 0,25 cho trọng số bộ phân loại \\
+Đầu thích ứng & $\alpha$ của AutoDIAL khởi tạo 0,5, momentum 0,1; bộ căn chỉnh $64\!\rightarrow\!128\!\rightarrow\!64$; bộ phân biệt miền 128 nơ-ron ẩn; dropout 0,3; hệ số đảo gradient $2/(1+e^{-10p})-1$ \cite{ganin2016dann} \\
+Hàm mất mát Giai đoạn~1 & trọng số 0,1 ($\mathcal{L}_\mathrm{IM}^{t}$), 1 ($\mathcal{L}_\mathrm{adv}$), 0,5 ($\mathcal{L}_\mathrm{mmd}$), 0,1 ($\mathcal{L}_\mathrm{tmmd}$); MK-MMD với năm kernel Gauss, độ rộng bằng $2^{-2},\dots,2^{2}$ lần trung bình bình phương khoảng cách từng cặp \\
+Tối ưu hóa & Adam, tốc độ học $9\times10^{-4}$ ($10^{-3}$), $\beta_1=0{,}5$, suy giảm trọng số $10^{-3}$ ($10^{-4}$); khởi động tuyến tính 3 epoch rồi suy giảm cosin; 125 (100) epoch; mỗi bước 48 (32) lần thử nguồn và 48 (32) lần thử đích \\
+IM-TTA (ngoại tuyến) & 5 bước Adam trên toàn bộ phiên đánh giá, tốc độ học $10^{-4}$, trọng số đa dạng 1; chỉ cập nhật $\gamma,\beta$ của BatchNorm trong backbone \\
+IM-TTA (trực tuyến) & cửa sổ $w=8$ lần thử; 1 bước Adam cho mỗi lần thử sau khi dự đoán, tốc độ học $10^{-4}$, trọng số đa dạng 1; chỉ cập nhật $\gamma,\beta$ của BatchNorm trong backbone, chuẩn hóa theo thống kê của cửa sổ; thống kê đích của AutoDIAL được ước lượng lại từ các lần thử đã thấy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Các phương pháp so sánh}
+\label{subsec:baselines}
+
+Các phương pháp cơ sở được nhóm theo mức truy cập dữ liệu đích và so sánh với biến thể SSM-DAN có cùng mức truy cập: chỉ dùng nguồn (EEG Conformer \cite{song2023eegconformer}, ATCNet \cite{altaheri2023atcnet}, TCFormer \cite{altaheri2025tcformer}, EEGEncoder \cite{liao2025eegencoder}, SATrans-Net \cite{miao2025satransnet}), UDA (RMETNet \cite{zhao2026rmetnet}) và thích ứng tại thời điểm kiểm thử (T-TIME \cite{li2024ttime}, BFT \cite{li2026bft}). T-TIME và BFT xuất phát từ một mô hình huấn luyện trên dữ liệu nguồn và thích ứng trực tuyến theo từng lần thử. Đối trọng tương ứng của chúng vì thế là SSM-DAN (nguồn + IM-TTA), biến thể cũng được huấn luyện không dùng dữ liệu đích và chạy IM-TTA ở cùng chế độ trực tuyến (Mục~\ref{subsec:imtta}), còn SSM-DAN đầy đủ được báo cáo cả trực tuyến, để đo cái giá của việc triển khai nhân quả, lẫn ngoại tuyến. Tất cả được huấn luyện lại từ mã nguồn công bố với thiết lập tối ưu do tác giả khuyến nghị, trên cùng các lượt LOSO, tiền xử lý, hạt giống ngẫu nhiên và cách chọn checkpoint theo tập kiểm định nguồn. Trên Zhou2016, hiệp phương sai của RMETNet được cộng một hệ số ridge bằng $10^{-3}$ lần trị riêng trung bình để luôn khả nghịch. Kết quả công bố theo các giao thức khác được liệt kê ở Bảng~\ref{tab:published}.
+
+\subsection{Thước đo đánh giá và cách báo cáo}
+\label{subsec:metrics}
+
+Độ chính xác và $\kappa$ của Cohen được báo cáo dưới dạng trung bình $\pm$ độ lệch chuẩn trên các chủ thể đích, cùng với độ nhạy theo lớp, macro-F1 và tốc độ truyền thông tin (ITR) \cite{wolpaw2002bci}
+\begin{equation}
+\mathrm{ITR}=\frac{60}{T}\left[\log_2 N+P\log_2 P+(1-P)\log_2\frac{1-P}{N-1}\right]\ \text{bit/phút},
+\label{eq:itr}
+\end{equation}
+trong đó $P$ là độ chính xác, $N$ là số lớp và $T$ là cửa sổ giải mã (4~s cho BCI IV-2a/2b, 4,5~s cho Zhou2016); ITR bằng hoặc thấp hơn mức ngẫu nhiên được đặt bằng không. Hiệu theo cặp được kiểm định bằng phép Wilcoxon hai phía chính xác, hiệu chỉnh Holm trong mỗi nhóm truy cập dữ liệu đích ($p_\mathrm{Holm}<0,05$). \hl{Với \mbox{$n$} chủ thể đích, giá trị \mbox{$p$} hai phía chính xác nhỏ nhất có thể đạt là \mbox{$2/2^{n}$}, tức 0,0039 với chín chủ thể đích của BCI IV và 0,125 với bốn chủ thể đích của Zhou2016, nên không chênh lệch nào trên Zhou2016 có thể đạt ý nghĩa thống kê.} Hiệu năng tính toán được đo bằng số tham số, thời gian huấn luyện Giai đoạn~1 và độ trễ CPU cho một lần thử.
+
+\section{Kết quả}
+\label{sec:results}
+
+Các phương pháp được so sánh trong từng nhóm có cùng mức truy cập dữ liệu đích (Mục~\ref{subsec:baselines}), và mọi thống kê được tính trên giá trị của từng chủ thể đích đã lấy trung bình qua ba hạt giống. Trên BCI IV-2a (Bảng~\ref{tab:results_2a}), SSM-DAN đạt $75{,}66\%$ ($\kappa=0{,}675$) và vượt có ý nghĩa mọi mô hình chỉ huấn luyện trên dữ liệu nguồn trên cả chín chủ thể đích. Biến thể chỉ dùng nguồn của chính SSM-DAN cho thấy mức chênh này đến từ đâu: khi chưa thích ứng, bộ mã hóa không gian trạng thái đạt độ chính xác tương đương bộ mã hóa Transformer của TCFormer, mô hình dùng chung khối tích chập đầu vào, trong khi dùng ít hơn khoảng một phần tư số tham số, và thích ứng sau đó tăng thêm khoảng 13 điểm. Khi chỉ dùng các phiên trước không nhãn, SSM-DAN (UDA Giai đoạn~1) cao hơn RMETNet trên mọi chủ thể đích, trung bình 13 điểm. Theo cùng giao thức trực tuyến với hai phương pháp cơ sở thích ứng khi kiểm thử, SSM-DAN (nguồn + IM-TTA) chính xác nhất trong ba phương pháp: cao hơn BFT trên bảy trong chín chủ thể đích, với mức chênh chỉ vừa chưa đạt ý nghĩa sau khi hiệu chỉnh cho nhiều phép so sánh, và cao hơn T-TIME về trung bình. Khi triển khai trực tuyến, mô hình đầy đủ đạt 73,23\%, thấp hơn kết quả ngoại tuyến khoảng 2,4 điểm nhưng vẫn cao hơn phương pháp cơ sở mạnh nhất khoảng bảy điểm, nên phần lớn ưu thế của SSM-DAN vẫn được giữ khi mỗi lần thử phải được giải mã ngay khi đến.
+
+\begin{sidewaystable}
+\centering
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2a (bốn lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định Wilcoxon hạng có dấu chính xác hai phía so với cột tham chiếu cùng ký hiệu ($\dagger$: SSM-DAN ngoại tuyến; $\ddagger$: SSM-DAN (UDA Giai đoạn~1); $\S$: SSM-DAN (nguồn + IM-TTA); th.c.: tham chiếu); $p_\mathrm{Holm}$: hiệu chỉnh Holm trong từng nhóm. Trực tuyến: thích ứng lần lượt từng lần thử theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ huấn luyện trên dữ liệu nguồn, như T-TIME và BFT; RA được dùng ở mọi biến thể SSM-DAN trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 mỗi lượt (phút) và thời gian CPU cho một lần thử (ms).}
+\label{tab:results_2a}
+\scriptsize
+\setlength{\tabcolsep}{0.7pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
+\toprule
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}}$^{\dagger}$ \\
+\midrule
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 57.29 & 71.18 & 68.52 & 63.19 & 67.25 & 68.06 & 65.97 & 80.79 & 66.90 & 66.09 & 76.04 & 79.63 & \textbf{80.90} \\
+S2 & 40.97 & 43.87 & 48.03 & 47.57 & 48.26 & 50.00 & 40.39 & 48.38 & 52.08 & 48.84 & 46.41 & 52.20 & \textbf{53.59} \\
+S3 & 79.40 & 78.70 & 81.83 & 79.51 & 72.69 & 82.06 & 72.92 & 92.82 & 75.69 & 75.81 & 87.62 & 90.28 & \textbf{93.87} \\
+S4 & 44.10 & 54.40 & 53.12 & 47.57 & 53.36 & 58.22 & 57.99 & 71.18 & 64.12 & 61.34 & 63.89 & 69.91 & \textbf{72.57} \\
+S5 & 50.81 & 45.95 & 59.14 & 48.15 & 57.52 & 57.52 & 39.93 & 47.34 & \textbf{69.33} & 65.51 & 62.38 & 65.86 & 67.82 \\
+S6 & 41.55 & 43.06 & 38.19 & 42.36 & 44.91 & 39.00 & 47.92 & 60.76 & 50.58 & 52.89 & 59.61 & 62.27 & \textbf{64.12} \\
+S7 & 71.76 & 67.01 & 72.45 & 69.91 & 72.69 & 74.54 & 62.73 & 84.38 & 82.06 & 73.84 & 77.08 & 86.00 & \textbf{88.66} \\
+S8 & 66.90 & 70.60 & 69.91 & 65.51 & 70.14 & 74.54 & 67.36 & 80.90 & 68.40 & 62.15 & 75.12 & 78.36 & \textbf{82.99} \\
+S9 & 47.11 & 56.83 & 59.14 & 49.54 & 60.76 & 60.30 & 66.55 & 74.42 & 64.81 & 58.10 & 69.44 & 74.54 & \textbf{76.39} \\
+\midrule
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 55.54 & 59.07 & 61.15 & 57.03 & 60.84 & 62.69 & 57.97 & 71.22 & 66.00 & 62.73 & 68.62 & 73.23 & \textbf{75.66} \\
+ & $\pm$13.32 & $\pm$12.54 & $\pm$12.73 & $\pm$12.07 & $\pm$9.93 & $\pm$12.73 & $\pm$11.58 & $\pm$15.04 & $\pm$9.46 & $\pm$8.35 & $\pm$11.38 & $\pm$11.31 & \textbf{$\pm$11.89} \\
+$\kappa$ & 0.407 & 0.454 & 0.482 & 0.427 & 0.478 & 0.503 & 0.440 & 0.616 & 0.547 & 0.503 & 0.582 & 0.643 & \textbf{0.675} \\
+ & $\pm$0.178 & $\pm$0.167 & $\pm$0.170 & $\pm$0.161 & $\pm$0.132 & $\pm$0.170 & $\pm$0.154 & $\pm$0.201 & $\pm$0.126 & $\pm$0.111 & $\pm$0.152 & $\pm$0.151 & \textbf{$\pm$0.159} \\
+ITR (bit/phút) & 5.40 & 6.39 & 7.11 & 5.72 & 6.70 & 7.63 & 5.97 & 11.47 & 8.49 & 7.23 & 9.76 & 11.80 & \textbf{13.08} \\
+ & $\pm$4.31 & $\pm$4.14 & $\pm$4.28 & $\pm$4.03 & $\pm$3.22 & $\pm$4.42 & $\pm$3.25 & $\pm$6.29 & $\pm$3.63 & $\pm$2.95 & $\pm$4.63 & $\pm$5.15 & \textbf{$\pm$5.82} \\
+\midrule
+$p$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0039$^{\ddagger}$ & 0.0039$^{\dagger}$ & 0.3594$^{\S}$ & 0.0273$^{\S}$ & th.c. & 0.0039$^{\dagger}$ & th.c. \\
+$p_\mathrm{Holm}$ & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0273 & 0.0039 & 0.0273 & 0.3594 & 0.0547 & -- & 0.0039 & -- \\
+\midrule
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 789.6 & 113.7 & 127.2 & 197.2 & 155.6 & 98.4 & 193.8 & 132.0 & 9.5 & 40.6 & 131.9 & 132.0 & 132.0 \\
+Huấn luyện (ph) & 11.08 & 50.78 & 37.90 & 13.87 & 9.09 & 39.35 & 47.00 & 57.74 & 5.82 & 1.47 & 39.52 & 58.20 & 58.20 \\
+CPU (ms) & 11.35 & 14.35 & 15.32 & 29.45 & 12.83 & 15.90 & 11.05 & 20.00 & 7.61 & 3.12 & 17.09 & 17.91 & 21.25 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+
+\begin{sidewaystable}
+\centering
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên BCI IV-2b (hai lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định Wilcoxon hạng có dấu chính xác hai phía so với cột tham chiếu cùng ký hiệu ($\dagger$: SSM-DAN ngoại tuyến; $\ddagger$: SSM-DAN (UDA Giai đoạn~1); $\S$: SSM-DAN (nguồn + IM-TTA); th.c.: tham chiếu); $p_\mathrm{Holm}$: hiệu chỉnh Holm trong từng nhóm. Trực tuyến: thích ứng lần lượt từng lần thử theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ huấn luyện trên dữ liệu nguồn, như T-TIME và BFT; RA được dùng ở mọi biến thể SSM-DAN trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 mỗi lượt (phút) và thời gian CPU cho một lần thử (ms).}
+\label{tab:results_2b}
+\scriptsize
+\setlength{\tabcolsep}{0.7pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
+\toprule
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}}$^{\dagger}$ \\
+\midrule
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 74.48 & 77.08 & 77.60 & 75.00 & 76.77 & \textbf{78.54} & 74.79 & 77.71 & 60.83 & 74.69 & 76.77 & 76.88 & 77.71 \\
+S2 & 63.57 & 65.71 & \textbf{72.14} & 67.02 & 69.29 & 67.74 & 60.12 & 69.52 & 65.60 & 65.48 & 67.98 & 69.52 & 69.17 \\
+S3 & 55.21 & 61.04 & 60.63 & 58.65 & 64.17 & 62.29 & 54.79 & 64.38 & \textbf{84.69} & 62.40 & 62.71 & 64.79 & 65.94 \\
+S4 & 91.35 & 90.31 & 90.21 & 90.21 & 87.40 & 90.00 & 92.08 & 90.31 & 93.12 & 93.75 & \textbf{93.85} & 90.21 & 91.04 \\
+S5 & 94.48 & 96.15 & 96.25 & 96.56 & 96.25 & 96.67 & 94.79 & \textbf{97.92} & 97.19 & 95.31 & 95.83 & 97.19 & 96.98 \\
+S6 & 77.19 & 77.60 & 78.23 & 79.58 & 78.65 & 76.35 & 85.62 & 84.69 & 85.42 & 78.65 & 81.56 & 84.58 & \textbf{86.67} \\
+S7 & 81.87 & 85.52 & 85.62 & 88.96 & 86.15 & 85.83 & 85.21 & 89.79 & 73.23 & 86.56 & 88.75 & 90.73 & \textbf{91.46} \\
+S8 & 83.33 & 84.37 & 84.79 & 85.42 & 84.06 & 84.90 & 87.50 & 94.38 & 91.15 & 94.06 & 94.38 & 94.79 & \textbf{95.42} \\
+S9 & 81.56 & 82.81 & 85.00 & 82.08 & 80.83 & 83.44 & 82.60 & \textbf{85.31} & 57.60 & 79.79 & 81.88 & 84.48 & 84.79 \\
+\midrule
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 78.12 & 80.07 & 81.16 & 80.39 & 80.40 & 80.64 & 79.72 & 83.78 & 78.76 & 81.19 & 82.63 & 83.69 & \textbf{84.35} \\
+ & $\pm$11.77 & $\pm$10.55 & $\pm$9.90 & $\pm$11.26 & $\pm$9.13 & $\pm$10.13 & $\pm$13.10 & $\pm$10.60 & $\pm$13.95 & $\pm$11.56 & $\pm$11.17 & $\pm$10.56 & \textbf{$\pm$10.52} \\
+$\kappa$ & 0.562 & 0.601 & 0.623 & 0.608 & 0.608 & 0.613 & 0.594 & 0.676 & 0.575 & 0.624 & 0.653 & 0.674 & \textbf{0.687} \\
+ & $\pm$0.235 & $\pm$0.211 & $\pm$0.198 & $\pm$0.225 & $\pm$0.183 & $\pm$0.203 & $\pm$0.262 & $\pm$0.212 & $\pm$0.279 & $\pm$0.231 & $\pm$0.223 & $\pm$0.211 & \textbf{$\pm$0.210} \\
+ITR (bit/phút) & 4.53 & 4.99 & 5.26 & 5.22 & 4.93 & 5.12 & 5.21 & 6.33 & 5.15 & 5.54 & 5.99 & 6.28 & \textbf{6.53} \\
+ & $\pm$3.15 & $\pm$3.22 & $\pm$3.10 & $\pm$3.39 & $\pm$3.00 & $\pm$3.24 & $\pm$3.36 & $\pm$3.69 & $\pm$4.11 & $\pm$3.75 & $\pm$3.70 & $\pm$3.65 & \textbf{$\pm$3.68} \\
+\midrule
+$p$ & 0.0078$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0742$^{\dagger}$ & 0.0039$^{\dagger}$ & 0.0078$^{\dagger}$ & 0.0117$^{\dagger}$ & 0.0195$^{\ddagger}$ & 0.1484$^{\dagger}$ & 0.4258$^{\S}$ & 0.0039$^{\S}$ & th.c. & 0.0273$^{\dagger}$ & th.c. \\
+$p_\mathrm{Holm}$ & 0.0391 & 0.0273 & 0.1484 & 0.0273 & 0.0391 & 0.0391 & 0.0195 & 0.1484 & 0.4258 & 0.0078 & -- & 0.0273 & -- \\
+\midrule
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 759.1 & 112.8 & 123.4 & 196.2 & 153.7 & 94.6 & 159.1 & 128.2 & 6.3 & 39.9 & 128.1 & 128.2 & 128.2 \\
+Huấn luyện (ph) & 4.65 & 61.51 & 31.68 & 14.62 & 5.12 & 33.94 & 22.18 & 47.46 & 3.08 & 0.98 & 33.61 & 49.50 & 49.50 \\
+CPU (ms) & 9.50 & 11.68 & 11.58 & 25.43 & 11.34 & 12.40 & 6.13 & 14.04 & 4.96 & 2.70 & 13.13 & 14.64 & 15.39 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+BCI IV-2b, với ba kênh lưỡng cực, hai lớp và dịch chuyển giữa các phiên nhỏ hơn, dồn mọi phương pháp vào một khoảng hẹp (Bảng~\ref{tab:results_2b}). Ngay cả ở đây, \hl{SSM-DAN vẫn đạt độ chính xác (84,35\%), \mbox{$\kappa$} và ITR cao nhất} và vượt có ý nghĩa phần lớn các bộ giải mã chỉ dùng nguồn; SSM-DAN cũng vẫn dẫn trước TCFormer và kết quả Giai đoạn~1 của chính nó, dù với chín chủ thể đích, các mức chênh hẹp hơn này chưa đạt ý nghĩa thống kê. Ở chế độ trực tuyến, SSM-DAN (nguồn + IM-TTA) vượt có ý nghĩa BFT trên cả chín chủ thể đích và cao hơn T-TIME về trung bình, còn mô hình đầy đủ chỉ thấp hơn thích ứng ngoại tuyến chưa đến một điểm. Trên Zhou2016 (Bảng~\ref{tab:results_zhou}), nơi không chênh lệch nào có thể đạt ý nghĩa thống kê (Mục~\ref{subsec:metrics}), SSM-DAN đạt 83,94\% với độ lệch chuẩn giữa các chủ thể đích thấp nhất và vượt mọi mô hình chỉ dùng nguồn trên từng chủ thể. Giữa các phương pháp thích ứng trực tuyến, T-TIME chính xác nhất, tiếp theo là BFT và SSM-DAN (nguồn + IM-TTA), \hl{còn SSM-DAN đầy đủ chỉ kém phương pháp này khoảng 1 đến 2,2 điểm ở cả chế độ trực tuyến lẫn ngoại tuyến;} ở Giai đoạn~1, SSM-DAN và RMETNet tương đương nhau, và thích ứng tại thời điểm kiểm thử đã đưa mô hình đầy đủ vượt lên trên cả hai.
+
+\begin{sidewaystable}
+\centering
+\caption{Độ chính xác LOSO theo từng chủ thể (\%), kèm $\kappa$ của Cohen trung bình và tốc độ truyền thông tin trung bình (ITR, Pt.~\eqref{eq:itr}), trên phiên~3 của Zhou2016 (ba lớp), lấy trung bình trên ba hạt giống. In đậm: tốt nhất mỗi hàng. $p$: kiểm định Wilcoxon hạng có dấu chính xác hai phía so với cột tham chiếu cùng ký hiệu ($\dagger$: SSM-DAN ngoại tuyến; $\ddagger$: SSM-DAN (UDA Giai đoạn~1); $\S$: SSM-DAN (nguồn + IM-TTA); th.c.: tham chiếu); $p_\mathrm{Holm}$: hiệu chỉnh Holm trong từng nhóm. Trực tuyến: thích ứng lần lượt từng lần thử theo thứ tự ghi, như T-TIME và BFT; ngoại tuyến: trên toàn bộ phiên đánh giá. SSM-DAN (nguồn + IM-TTA) chỉ huấn luyện trên dữ liệu nguồn, như T-TIME và BFT; RA được dùng ở mọi biến thể SSM-DAN trừ SSM-DAN (chỉ nguồn). Chi phí: số tham số huấn luyện được (K), thời gian huấn luyện Giai đoạn~1 mỗi lượt (phút) và thời gian CPU cho một lần thử (ms).}
+\label{tab:results_zhou}
+\scriptsize
+\setlength{\tabcolsep}{0.7pt}
+\begin{tabular}{l@{\hspace{3pt}}cccccc@{\hspace{3pt}}cc@{\hspace{3pt}}ccc@{\hspace{3pt}}cc}
+\toprule
+ & \multicolumn{6}{c}{\textit{\colhead{Huấn luyện\\chỉ dùng nguồn}}} & \multicolumn{2}{c}{\textit{\colhead{Thích ứng miền\\không giám sát}}} & \multicolumn{3}{c}{\textit{\colhead{Thích ứng trực tuyến\\khi kiểm thử}}} & \multicolumn{2}{c}{\textit{\colhead{SSM-DAN\\đầy đủ}}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+ & \colhead{Conformer\\\cite{song2023eegconformer}} & \colhead{ATCNet\\\cite{altaheri2023atcnet}} & \colhead{TCFormer\\\cite{altaheri2025tcformer}} & \colhead{EEG-\\Encoder\\\cite{liao2025eegencoder}} & \colhead{SATrans-\\Net\\\cite{miao2025satransnet}} & \colhead{SSM-DAN\\(chỉ\\nguồn)} & \colhead{RMETNet\\\cite{zhao2026rmetnet}} & \colhead{SSM-DAN$^{\ddagger}$\\(UDA\\Giai đoạn~1)} & \colhead{T-TIME\\\cite{li2024ttime}} & \colhead{BFT\\\cite{li2026bft}} & \colhead{SSM-DAN$^{\S}$\\(nguồn\\+ IM-TTA)} & \colhead{Trực\\tuyến} & \textbf{\colhead{Ngoại\\tuyến}}$^{\dagger}$ \\
+\midrule
+\multicolumn{14}{l}{\textit{Độ chính xác theo chủ thể đích (\%)}} \\
+S1 & 72.67 & 72.44 & 71.11 & 65.11 & 80.00 & 67.56 & 68.89 & 74.67 & \textbf{88.00} & 83.78 & 71.33 & 80.44 & 85.11 \\
+S2 & 82.89 & 81.11 & 79.78 & 77.33 & 82.00 & 79.56 & 83.78 & 81.56 & 85.33 & \textbf{86.00} & 83.11 & 83.11 & 83.56 \\
+S3 & 72.22 & 71.33 & 69.33 & 73.11 & 66.89 & 68.22 & 80.22 & 78.67 & 81.78 & 73.11 & 82.44 & \textbf{83.11} & 81.56 \\
+S4 & 82.44 & 74.22 & 78.00 & 73.78 & 71.11 & 79.33 & 82.67 & 79.33 & 84.89 & 84.67 & 82.22 & 84.44 & \textbf{85.56} \\
+\midrule
+\multicolumn{14}{l}{\textit{Trung bình $\pm$ ĐLC}} \\
+Đ.c.x. (\%) & 77.56 & 74.78 & 74.56 & 72.33 & 75.00 & 73.67 & 78.89 & 78.56 & \textbf{85.00} & 81.89 & 79.78 & 82.78 & 83.94 \\
+ & $\pm$5.12 & $\pm$3.80 & $\pm$4.42 & $\pm$4.47 & $\pm$6.22 & $\pm$5.78 & $\pm$5.92 & $\pm$2.49 & \textbf{$\pm$2.21} & $\pm$5.13 & $\pm$4.89 & $\pm$1.45 & $\pm$1.57 \\
+$\kappa$ & 0.663 & 0.622 & 0.618 & 0.585 & 0.625 & 0.605 & 0.683 & 0.678 & \textbf{0.775} & 0.728 & 0.697 & 0.742 & 0.759 \\
+ & $\pm$0.077 & $\pm$0.057 & $\pm$0.066 & $\pm$0.067 & $\pm$0.093 & $\pm$0.087 & $\pm$0.089 & $\pm$0.037 & \textbf{$\pm$0.033} & $\pm$0.077 & $\pm$0.073 & $\pm$0.022 & $\pm$0.023 \\
+ITR (bit/phút) & 8.07 & 7.02 & 6.97 & 6.28 & 7.20 & 6.72 & 8.68 & 8.44 & \textbf{11.04} & 9.79 & 8.91 & 10.05 & 10.58 \\
+ & $\pm$1.91 & $\pm$1.37 & $\pm$1.51 & $\pm$1.39 & $\pm$2.15 & $\pm$1.91 & $\pm$2.11 & $\pm$0.94 & \textbf{$\pm$1.03} & $\pm$2.00 & $\pm$1.77 & $\pm$0.63 & $\pm$0.65 \\
+\midrule
+$p$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.1250$^{\dagger}$ & 0.8750$^{\ddagger}$ & 0.1250$^{\dagger}$ & 0.2500$^{\S}$ & 0.6250$^{\S}$ & th.c. & 0.6250$^{\dagger}$ & th.c. \\
+$p_\mathrm{Holm}$ & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.8750 & 0.5000 & 0.6250 & -- & 0.6250 & -- \\
+\midrule
+\multicolumn{14}{l}{\textit{Chi phí}} \\
+Tham số (K) & 858.7 & 113.3 & 125.6 & 196.8 & 155.0 & 96.8 & 306.6 & 130.4 & 8.4 & 51.0 & 130.3 & 130.4 & 130.4 \\
+Huấn luyện (ph) & 1.60 & 8.26 & 5.71 & 3.68 & 1.28 & 6.39 & 24.61 & 11.42 & 1.31 & 0.36 & 6.39 & 11.70 & 11.70 \\
+CPU (ms) & 11.80 & 12.40 & 14.93 & 26.94 & 11.49 & 14.74 & 7.54 & 14.65 & 6.91 & 3.02 & 14.96 & 13.89 & 19.14 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/classwise_confusion.pdf}
+\caption{Ma trận nhầm lẫn trung bình của SSM-DAN (hạt giống 0) trên các phiên đánh giá của BCI IV-2a, BCI IV-2b và Zhou2016 (từ trái sang phải), chuẩn hóa theo hàng cho từng chủ thể rồi lấy trung bình trên các chủ thể đích, nên đường chéo là độ nhạy trung bình của mỗi lớp; macro-F1 ghi dưới tên mỗi bộ dữ liệu.}
+\label{fig:classwise}
+\end{figure*}
+
+Các ma trận nhầm lẫn trung bình ở Hình~\ref{fig:classwise} cho thấy dự đoán cân bằng giữa các lớp, một tính chất cần kiểm chứng vì hàm mục tiêu entropy của thích ứng tại thời điểm kiểm thử có thể dồn dự đoán vào một vài lớp: macro-F1 bám sát độ chính xác trên mọi bộ dữ liệu và không lớp nào bị bỏ sót. Các lỗi còn lại hợp lý về mặt sinh lý: trên BCI IV-2a, tưởng tượng chân và lưỡi, cùng được biểu diễn gần đường giữa vỏ não cảm giác--vận động, bị nhầm với nhau nhiều nhất, còn các lớp tay có tính lệch bên được nhận dạng tốt nhất.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Độ chính xác liên chủ thể (\%) đã công bố của các phương pháp cơ sở so với kết quả chạy lại theo giao thức của nghiên cứu này (Bảng~\ref{tab:protocol}, ba hạt giống). --: không báo cáo; thiết lập (a)--(e) ở dưới bảng.}
+\label{tab:published}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccc@{\hspace{14pt}}ccc}
+\toprule
+ & & \multicolumn{3}{c}{Đã công bố} & \multicolumn{3}{c}{Nghiên cứu này (LOSO theo thời gian)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Phương pháp & Thiết lập & BCI IV-2a & BCI IV-2b & Zhou2016 & BCI IV-2a & BCI IV-2b & Zhou2016 \\
+\midrule
+EEG Conformer~\cite{song2023eegconformer} & (a)~\cite{altaheri2025tcformer} & 45.59 & 75.25 & -- & 55.54 & 78.12 & 77.56 \\
+ATCNet~\cite{altaheri2023atcnet} & (a)~\cite{altaheri2025tcformer} & 59.66 & 80.94 & -- & 59.07 & 80.07 & 74.78 \\
+TCFormer~\cite{altaheri2025tcformer} & (a) & 63.00 & 81.34 & -- & 61.15 & 81.16 & 74.56 \\
+EEGEncoder~\cite{liao2025eegencoder} & (b) & -- & -- & -- & 57.03 & 80.39 & 72.33 \\
+SATrans-Net~\cite{miao2025satransnet} & (c) & 68.13 & 79.64 & -- & 60.84 & 80.40 & 75.00 \\
+RMETNet~\cite{zhao2026rmetnet} & (d) & 71.39 & 80.93 & -- & 57.97 & 79.72 & 78.89 \\
+T-TIME~\cite{li2024ttime} & (e) & 79.30$^{\dagger}$ & -- & -- & 66.00 & 78.76 & 85.00 \\
+BFT~\cite{li2026bft} & (e) & 77.47$^{\dagger}$ & -- & 84.38$^{\dagger}$ & 62.73 & 81.19 & 81.89 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\begin{minipage}{\textwidth}\scriptsize
+(a) Cùng cách chia phiên; mô hình epoch cuối, trung bình năm hạt giống; tiền xử lý riêng cho từng mô hình. (b) Không có kết quả LOSO; 74,48\% trên BCI IV-2a trong \cite{liao2025eegencoder} gộp dữ liệu huấn luyện và kiểm thử của mọi chủ thể. (c), (d) Đánh giá liên chủ thể theo giao thức khác; ở (d), chủ thể bị giữ lại tham gia thích ứng. (e) Thích ứng trực tuyến khi kiểm thử, chỉ trên phiên~1; BFT dùng biến thể BFT-D. $^{\dagger}$Tác vụ hai lớp (tay trái và tay phải).
+\end{minipage}
+\end{table*}
+
+Độ chính xác công bố trong các bài báo gốc, đặt cạnh kết quả chạy lại ở Bảng~\ref{tab:published}, phần lớn thu được theo những giao thức ít khắt khe hơn nên không thể so sánh trực tiếp. T-TIME và BFT chỉ được đánh giá trên hai lớp, trong khi BCI IV-2a và Zhou2016 ở đây có bốn và ba lớp; nhiều nghiên cứu huấn luyện và kiểm thử trên cùng một phiên, và EEGEncoder gộp mọi chủ thể, kể cả chủ thể kiểm thử, trong khi ở đây chủ thể đích không xuất hiện khi huấn luyện và được đánh giá vào một ngày khác. Các khác biệt này lý giải vì sao kết quả chạy lại thấp hơn trên BCI IV-2a. \hl{Khi giao thức tương tự, chênh lệch đều nhỏ. So với benchmark của TCFormer \mbox{\cite{altaheri2025tcformer}}, vốn dùng cùng cách chia phiên và lấy trung bình trên năm hạt giống, kết quả chạy lại của TCFormer và ATCNet chênh không quá ba điểm trên cả hai bộ BCI, còn của EEG Conformer cao hơn. Trên BCI IV-2b, nơi dịch chuyển giữa các phiên nhỏ hơn, nhiều kết quả chạy lại bằng hoặc vượt giá trị công bố, chẳng hạn SATrans-Net (80,40 so với 79,64\%).}
+
+
+\section{Nghiên cứu loại bỏ thành phần}
+\label{sec:ablation}
+
+Bảng~\ref{tab:ablation} lần lượt bỏ từng thành phần trên ba bộ dữ liệu chuẩn và trên OpenBMI (Mục~\ref{subsec:openbmi}), một tập chủ thể lớn hơn; các cột đi theo thứ tự của quy trình, từ mạng xương sống chỉ huấn luyện trên dữ liệu nguồn đến mô hình đầy đủ với từng loại tham chiếu RA. Biến thể không có thích ứng miền bỏ AutoDIAL và các hàm mất mát căn chỉnh của Giai đoạn~1 nhưng giữ RA và IM-TTA. Trên BCI IV-2a, mọi thành phần đều đóng góp, và bỏ bất kỳ thành phần nào cũng làm giảm độ chính xác có ý nghĩa. Trên cả ba bộ dữ liệu chuẩn, SSM-DAN đầy đủ vượt rõ mạng xương sống chỉ huấn luyện trên dữ liệu nguồn, và SSM-DAN dùng tham chiếu RA theo từng phiên đạt độ chính xác cao nhất trên ba trong bốn bộ dữ liệu. Có hai kết quả nằm ngoài xu hướng này. Trên Zhou2016, biến thể không có RA cao hơn về trung bình, nhưng với chỉ bốn chủ thể đích, chiều chênh lệch thay đổi giữa các hạt giống; ngay cả khi không có RA, thích ứng miền vẫn giữ giá trị, vì bỏ thêm thành phần này làm giảm độ chính xác Giai đoạn~1 trên mọi bộ dữ liệu, và trên OpenBMI ở mọi hạt giống (chú thích~b). Trên OpenBMI, giới hạn đến từ sự lệch hiệp phương sai không gian giữa các phiên (Hình~\ref{fig:energy}) chứ không phải từ một thành phần được học: mọi biến thể bỏ RA hoặc ước lượng lại tham chiếu cho từng phiên, kể cả huấn luyện chỉ trên nguồn, đều tốt hơn, trong khi bỏ thích ứng miền gần như không thay đổi kết quả.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Kết quả loại bỏ thành phần: trung bình $\pm$ độ lệch chuẩn của độ chính xác (\%) và $\kappa$ trên ba hạt giống; in đậm: tốt nhất mỗi bộ dữ liệu. Mọi biến thể trừ cột cuối dùng tham chiếu RA cố định, ước lượng trên các phiên ghi trước phiên đánh giá. $^{b}$Kết quả Giai đoạn~1 (không dùng IM-TTA), từ một đợt chạy sau, trong đó biến thể không có RA đạt 67,23, 83,27, 82,89 và 82,02\% ở Giai đoạn~1 (BCI IV-2a, IV-2b, Zhou2016, OpenBMI). $^{c}$Độ lệch chuẩn giữa các chủ thể đích, lấy trung bình trên các hạt giống.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccccccc}
+\toprule
+Bộ dữ liệu & Thước đo & \colhead{Chỉ huấn\\luyện trên\\nguồn} & \colhead{Không có\\căn chỉnh\\Riemann} & \colhead{Không có\\thích ứng\\miền} & \colhead{Không có RA\\và thích ứng\\miền$^{b}$} & \colhead{Không có\\thích ứng tại\\thời điểm kiểm thử} & \colhead{SSM-DAN\\(tham chiếu RA\\cố định)} & \colhead{SSM-DAN\\(tham chiếu RA\\theo từng phiên)} \\
+\midrule
+\multirow{2}{*}{BCI IV-2a}
+ & Đ.c.x. & $62.69\pm12.73$ & $70.23\pm10.58$ & $71.17\pm11.53$ & $61.50\pm13.73$ & $71.22\pm15.04$ & $75.66\pm11.89$ & $\mathbf{77.24\pm11.01}$ \\
+ & $\kappa$ & $0.503\pm0.170$ & $0.603\pm0.141$ & $0.616\pm0.154$ & $0.487\pm0.183$ & $0.616\pm0.201$ & $0.675\pm0.159$ & $\mathbf{0.697\pm0.147}$ \\
+\midrule
+\multirow{2}{*}{BCI IV-2b}
+ & Đ.c.x. & $80.64\pm10.13$ & $83.87\pm10.02^{c}$ & $83.15\pm10.93$ & $80.27\pm10.40^{c}$ & $83.78\pm10.60$ & $84.35\pm10.52$ & $\mathbf{84.49\pm10.08}^{c}$ \\
+ & $\kappa$ & $0.613\pm0.203$ & $0.678\pm0.200^{c}$ & $0.663\pm0.219$ & $0.605\pm0.208^{c}$ & $0.676\pm0.212$ & $0.687\pm0.210$ & $\mathbf{0.690\pm0.202}^{c}$ \\
+\midrule
+\multirow{2}{*}{Zhou2016}
+ & Đ.c.x. & $73.67\pm5.78$ & $\mathbf{85.89\pm2.90}$ & $82.00\pm3.61$ & $75.39\pm3.93$ & $78.56\pm2.49$ & $83.94\pm1.57$ & $84.44\pm3.97^{c}$ \\
+ & $\kappa$ & $0.605\pm0.087$ & $\mathbf{0.788\pm0.043}$ & $0.730\pm0.054$ & $0.631\pm0.059$ & $0.678\pm0.037$ & $0.759\pm0.023$ & $0.767\pm0.060^{c}$ \\
+\midrule
+% OpenBMI, 54 LOSO folds, averaged over seeds 0-2 (seed 0 from per-variant means; SD averaged over seeds, footnote c).
+\multirow{2}{*}{OpenBMI}
+ & Đ.c.x. & $80.71\pm10.96^{c}$ & $83.46\pm9.70^{c}$ & $80.32\pm10.17^{c}$ & $80.18\pm10.89$ & $76.05\pm12.82^{c}$ & $79.75\pm10.92^{c}$ & $\mathbf{83.62\pm9.36}^{c}$ \\
+ & $\kappa$ & $0.614\pm0.219^{c}$ & $0.669\pm0.194^{c}$ & $0.606\pm0.203^{c}$ & $0.604\pm0.218$ & $0.521\pm0.256^{c}$ & $0.595\pm0.218^{c}$ & $\mathbf{0.672\pm0.187}^{c}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+IM-TTA là bước có tác động nhất quán nhất. Hình~\ref{fig:tta_gain} tách cột \emph{Không có thích ứng tại thời điểm kiểm thử} của Bảng~\ref{tab:ablation} theo từng chủ thể đích: IM-TTA nâng độ chính xác trên mọi chủ thể đích của BCI IV-2a và Zhou2016 và trên phần lớn chủ thể đích của OpenBMI, và mức tăng lớn nhất thuộc về những chủ thể đích mà Giai đoạn~1 còn yếu nhất. Trên BCI IV-2b, nơi Giai đoạn~1 đã đạt độ chính xác cao, mức thay đổi nhỏ theo cả hai chiều.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/tta_gain.pdf}
+\caption{Mức thay đổi độ chính xác của SSM-DAN nhờ IM-TTA trên từng chủ thể đích của (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016 và (d) OpenBMI: độ chính xác trước IM-TTA (Giai đoạn~1, trục hoành) so với mức thay đổi do IM-TTA (trục tung); xanh lam: tăng, cam: giảm. Mỗi điểm lấy trung bình trên các hạt giống 0--2 (OpenBMI: 1 và 2); $p$: kiểm định hạng có dấu Wilcoxon hai phía, không tính cho bốn chủ thể đích của Zhou2016.}
+\label{fig:tta_gain}
+\end{figure*}
+
+Một phân tích bổ sung, thực hiện sau các thí nghiệm chính và không hiệu chỉnh Holm, lý giải vì sao tham chiếu cố định thất bại trên OpenBMI. Sau khi làm trắng bằng tham chiếu cố định, năng lượng lần thử của phiên đánh giá trên OpenBMI trôi nhiều hơn hẳn các bộ dữ liệu khác, với trung vị bằng 1,64 lần phiên tham chiếu so với xấp xỉ một ở các bộ còn lại (Hình~\ref{fig:energy}), trong khi năng lượng thô của lần thử gần như không đổi; độ trôi này vì vậy phản ánh sự thay đổi hiệp phương sai không gian mà tham chiếu cố định không còn làm trắng được. Ước lượng lại tham chiếu từ chính các lần thử không nhãn của từng phiên giúp lấy lại gần bốn điểm trên OpenBMI ở mọi hạt giống và cũng có lợi trên BCI IV-2a, và trên các chủ thể đích của OpenBMI, mức tăng lớn dần theo độ trôi (Hình~\ref{fig:energy}d).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/energy_gain.pdf}
+\caption{Độ trôi năng lượng và mức tăng của tham chiếu RA theo từng phiên trên mỗi chủ thể đích: (a) BCI IV-2a, (b) BCI IV-2b, (c) Zhou2016, (d) OpenBMI; $\rho$ là hệ số tương quan Spearman, không tính cho bốn chủ thể đích của Zhou2016. Trục hoành: trung vị năng lượng lần thử của (các) phiên đánh giá chia cho của (các) phiên tham chiếu, cả hai được làm trắng bằng tham chiếu ước lượng trên (các) phiên tham chiếu (thang logarit). Trục tung: độ chính xác với tham chiếu theo từng phiên trừ độ chính xác với tham chiếu cố định, lấy trung bình trên các hạt giống có cho cả hai (BCI IV-2a: ba; BCI IV-2b, Zhou2016 và OpenBMI: hạt giống 1 và 2).}
+\label{fig:energy}
+\end{figure*}
+
+\section{Thảo luận}
+\label{sec:discussion}
+
+Kết quả cho thấy rằng, trong một giao thức mà người dùng mới không cung cấp nhãn nào, trở ngại chính của giải mã MI liên chủ thể là dịch chuyển phân phối chứ không phải năng lực của mô hình. Riêng kiến trúc không gian trạng thái đã cạnh tranh được với các bộ giải mã dựa trên attention trong khi dùng ít tham số nhất trong các mô hình chỉ dùng nguồn, nhưng các mức tăng quyết định lại đến từ thích ứng (Bảng~\ref{tab:results_2a}--\ref{tab:results_zhou}). SSM-DAN đạt độ chính xác trung bình cao nhất trên BCI IV-2a và BCI IV-2b, và chỉ kém T-TIME khoảng một điểm trên Zhou2016. \hl{Kết quả cho thấy việc thích ứng một bộ giải mã gọn nhẹ với độ dịch chuyển chủ thể quan trọng hơn là tăng kích thước bộ mã hóa.}
+
+\hl{Các thí nghiệm loại bỏ thành phần cho thấy dịch chuyển giữa các chủ thể đến từ nhiều nguồn:} một phần nằm ở hiệp phương sai không gian của tín hiệu và có thể loại bỏ trước mạng, một phần còn lại trong các đặc trưng đã học, và một phần chỉ xuất hiện vào ngày đánh giá. Trên BCI IV-2a (Bảng~\ref{tab:ablation}), căn chỉnh mức tín hiệu và căn chỉnh mức đặc trưng xử lý những phần khác nhau của dịch chuyển, nên mức này không thay thế được mức kia và bỏ mức nào cũng làm giảm độ chính xác. Trên BCI IV-2b, hai mức phần lớn trùng vai trò với nhau: bỏ riêng một mức hầu như không làm thay đổi độ chính xác, và độ chính xác chỉ giảm rõ khi bỏ cả hai. Trên Zhou2016, căn chỉnh mức đặc trưng đảm nhận phần chính của việc thích ứng: khi bỏ mức này, độ chính xác giảm mạnh, trong khi bỏ RA không làm độ chính xác giảm. \hl{Không mức căn chỉnh đơn lẻ nào đủ hiệu quả trên cả bốn bộ dữ liệu.}
+
+\hl{Kết quả trên OpenBMI cho thấy việc căn chỉnh cũng cần theo dõi biến đổi theo thời gian}\label{subsec:ra_reference}\hl{.} Tham chiếu cố định theo phiên đầu làm giảm độ chính xác vì hiệp phương sai không gian của nhiều chủ thể OpenBMI thay đổi giữa các phiên, nên phép làm trắng ước lượng ở một ngày không còn phù hợp với ngày tiếp theo; ước lượng lại tham chiếu cho từng phiên loại bỏ được tổn thất này và cho mức tăng lớn nhất trong các bộ dữ liệu (Mục~\ref{sec:ablation}). Với cùng một người dùng, dịch chuyển giữa các ngày vì thế có thể gây hại không kém dịch chuyển giữa các người, và căn chỉnh nên được xem là một đại lượng cần theo dõi theo thời gian hơn là một lần hiệu chuẩn duy nhất, phù hợp với việc đưa tâm theo từng phiên của RA gốc \cite{zanini2018riemannian}.
+
+
+Các phát hiện này cũng làm rõ giới hạn của phép so sánh với các phương pháp khác. Do IM-TTA dùng tín hiệu không nhãn của phiên đánh giá, cũng như tham chiếu theo từng phiên, SSM-DAN mang tính chuyển nạp. Khi chạy trực tuyến, xử lý từng lần thử như T-TIME và BFT, mô hình đầy đủ chỉ thấp hơn thích ứng ngoại tuyến từ 0,7 đến 2,4 điểm, nên ưu thế của nó trên hai bộ BCI không phụ thuộc vào việc thấy toàn bộ phiên đánh giá, còn trên Zhou2016, T-TIME vẫn chính xác nhất. Zhou2016 là bộ dữ liệu mà SSM-DAN ít khác biệt nhất so với các phương pháp khác, và cấu trúc của bộ dữ liệu này giới hạn những gì nó có thể phân định. Với bốn người tham gia và 14 điện cực, bộ dữ liệu cung cấp ít chủ thể nguồn để học đặc trưng bất biến giữa các chủ thể và ít kênh cho căn chỉnh không gian. Trong điều kiện đó, các phương pháp thích ứng với phiên đánh giá cho kết quả hội tụ, trong khi trên BCI IV-2a, với nhiều lớp hơn và tập chủ thể lớn hơn, cùng khung phương pháp này vượt mọi phương pháp cơ sở với cách biệt lớn. BCI IV-2b có ít kênh, và chưa có phương pháp cơ sở nào được chạy trên OpenBMI, nên các chênh lệch nhỏ trên những bộ dữ liệu này cũng không nên được diễn giải quá mức.
+
+\hl{Những đặc điểm này cũng liên quan trực tiếp đến việc ứng dụng MI-BCI trong lâm sàng,} nơi người dùng thường là bệnh nhân chứ không phải người tình nguyện khỏe mạnh. Trong phục hồi chức năng vận động và giao tiếp hỗ trợ, một phiên hiệu chuẩn có nhãn kéo dài làm mệt những người dùng vốn đã hạn chế về sự tập trung và khả năng tưởng tượng vận động, và quá trình điều trị đưa cùng một người dùng quay lại qua nhiều ngày. SSM-DAN bắt đầu từ một mô hình huấn luyện trên những người khác và thích ứng với người dùng mới bằng chính các lần thử không nhãn của người đó, nên việc giải mã có thể bắt đầu mà không cần dữ liệu hiệu chuẩn có nhãn, và tham chiếu theo từng phiên theo kịp độ trôi giữa các ngày mà những phiên lặp lại như vậy tạo ra (Mục~\ref{sec:ablation}). Bộ giải mã cũng gọn nhẹ, với khoảng 130~K tham số và khoảng 15--21~ms cho mỗi lần thử trên CPU (Bảng~\ref{tab:results_2a}--\ref{tab:results_zhou}), phù hợp với các hệ thống đặt tại giường bệnh và các hệ thống di động không cần phần cứng chuyên dụng. \hl{Bước tiếp theo là đánh giá khung phương pháp trên các nhóm bệnh nhân và trong các phiên vòng kín.}
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+Chúng tôi đã trình bày SSM-DAN, một khung MI-EEG liên chủ thể kết hợp tích chập đa thang và mô hình không gian trạng thái chọn lọc hai chiều với UDA phân cấp và IM-TTA có ràng buộc, được đánh giá theo giao thức LOSO theo thời gian, giữ nhãn đích nằm ngoài huấn luyện, thích ứng và chọn mô hình. Phương pháp đạt độ chính xác trung bình 75,66\% trên BCI IV-2a, 84,35\% trên BCI IV-2b và 83,94\% trên Zhou2016 qua ba hạt giống, cao nhất trong mọi phương pháp được so sánh trên hai bộ dữ liệu đầu. Ước lượng lại tham chiếu Riemann cho từng phiên còn tăng độ chính xác thêm, lên 77,24\% trên BCI IV-2a và 83,62\% trên bộ dữ liệu OpenBMI gồm 54 chủ thể, nơi tín hiệu trôi nhiều nhất giữa các phiên. Vẫn cần chạy các phương pháp cơ sở trên OpenBMI trước khi rút ra kết luận rộng hơn.
+
+\section*{Đóng góp của tác giả theo CRediT}
+\textbf{[Tên tác giả]:} Lên ý tưởng, Phương pháp luận, Phần mềm, Kiểm chứng, Phân tích hình thức, Điều tra, Quản lý dữ liệu, Trực quan hóa, Viết -- bản thảo đầu, Viết -- rà soát và chỉnh sửa.
+
+\section*{Tuyên bố xung đột lợi ích}
+Các tác giả tuyên bố không có xung đột lợi ích tài chính hay quan hệ cá nhân nào có thể ảnh hưởng đến công trình được báo cáo trong bài báo này.
+
+\section*{Tài trợ}
+Nghiên cứu này không nhận tài trợ cụ thể nào từ các cơ quan tài trợ thuộc khu vực công, thương mại hay phi lợi nhuận.
+
+\section*{Tính sẵn có của dữ liệu}
+Toàn bộ dữ liệu EEG được phân tích trong nghiên cứu này đều công khai. Các bộ dữ liệu BCI Competition IV 2a và 2b \cite{tangermann2012review}, bộ dữ liệu Zhou2016 \cite{zhou2016trialselection} và bộ dữ liệu OpenBMI \cite{lee2019openbmi} được truy cập qua thư viện MOABB \cite{jayaram2018moabb}; không thu thập dữ liệu mới.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
+
+\endinput
