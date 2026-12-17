@@ -55,6 +55,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 
 | model | seeds | test_acc (%) | κ | no_tta_acc (%) | train (phút) | CPU (ms) | params (K) |
 |---|---|---|---|---|---|---|---|
+| bft | 2 | 67.41 | 0.348 | — | 3.37 | 3.53 | 40.6 |
 | ssm_dan-online_tta | 0,1,2 | 78.78 ± 0.49 | 0.576 ± 0.010 | 78.71 ± 0.47 | — | 15.38 ± 0.94 | 139.6 |
 | satransnet | 2 | 78.80 | 0.576 | — | 14.09 | 13.71 | 155.6 |
 | ssm_dan-no_da-online_tta | 0,1,2 | 79.38 ± 0.50 | 0.588 ± 0.010 | 79.33 ± 0.46 | — | 14.95 ± 0.14 | 139.4 |
@@ -64,7 +65,6 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | ssm_dan-no_ra-no_da | 0,1,2 | 83.16 ± 0.25 | 0.663 ± 0.005 | 80.18 ± 0.46 | 68.16 ± 0.36 | 23.28 ± 0.77 | 139.4 |
 | ssm_dan-no_ra | 0,1,2 | 83.46 ± 0.19 | 0.669 ± 0.004 | 82.02 ± 0.42 | 108.78 ± 0.79 | 23.46 ± 0.73 (n=2) | 139.6 |
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 23.09 ± 0.57 (n=2) | 139.6 |
-| bft | — | chưa đủ subject (s2: 49/54) |  |  |  |  | 40.6 |
 | tcformer | — | chưa đủ subject (s0: 18/54, s1: 18/54, s2: 18/54) |  |  |  |  | 127.2 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
@@ -834,7 +834,7 @@ test_acc (%) theo subject:
 
 | seed | n | test_acc | test_kappa | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | cpu_latency_ms |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 49 | 67.04 ± 9.39 | 0.341 ± 0.188 | 67.03 ± 6.98 | 0.341 ± 0.140 | 69.56 ± 1.05 | 3.37 ± 0.07 | 3.56 ± 0.35 |
+| 2 | 54 | 67.41 ± 9.13 | 0.348 ± 0.183 | 67.17 ± 6.93 | 0.343 ± 0.139 | 69.48 ± 1.04 | 3.37 ± 0.07 | 3.53 ± 0.35 |
 
 test_acc (%) theo subject:
 
@@ -889,6 +889,11 @@ test_acc (%) theo subject:
 | 47 | 66.00 |
 | 48 | 68.00 |
 | 49 | 69.00 |
+| 50 | 67.00 |
+| 51 | 71.00 |
+| 52 | 74.00 |
+| 53 | 78.00 |
+| 54 | 65.00 |
 
 ## satransnet — openbmi
 
