@@ -104,7 +104,8 @@ def python_for_training(platform: Platform, extra_packages=()):
     if extra_packages:
         sh([python, "-m", "pip", "install", "-q", *extra_packages] if python == Path(sys.executable)
            else [shutil.which("uv") or "uv", "pip", "install", "--python", python, *extra_packages])
-    subprocess.run(["nvidia-smi", "-L"], check=False)
+    if shutil.which("nvidia-smi"):          # absent on CPU-only machines
+        subprocess.run(["nvidia-smi", "-L"], check=False)
     return python
 
 
