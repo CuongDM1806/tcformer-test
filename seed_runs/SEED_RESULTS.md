@@ -11,8 +11,8 @@ Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test ac
 bcic2a    ████████████████████ 100.0%  (48/48 model×seed đủ)
 bcic2b    ████████████████████ 100.0%  (48/48 model×seed đủ)
 zhou2016  ████████████████████ 100.0%  (48/48 model×seed đủ)
-openbmi   ██████████████░░░░░░  70.1%  (33/48 model×seed đủ)
-  atcnet                    s0 ███████░░░ 36/54 thiếu S37-54    s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+openbmi   ██████████████░░░░░░  70.8%  (34/48 model×seed đủ)
+  atcnet                    s0 ██████████ 54/54 đủ              s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
   eegconformer              s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
   eegencoder                s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
   rmetnet                   s0 ██████████ 54/54 đủ              s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
@@ -74,6 +74,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 |---|---|---|---|---|---|---|---|
 | bft | 0,1,2 | 67.67 ± 0.24 | 0.353 ± 0.005 | — | 3.36 ± 0.02 | 3.40 ± 0.16 | 7.0 |
 | rmetnet | 0 | 76.13 | 0.523 | — | 38.02 | 13.95 | 3069.3 |
+| atcnet | 0 | 78.54 | 0.571 | — | 79.18 | 12.48 | 114.7 |
 | ssm_dan-online_tta | 0,1,2 | 78.78 ± 0.49 | 0.576 ± 0.010 | 78.71 ± 0.47 | — | 15.38 ± 0.94 | 139.6 |
 | satransnet | 1,2 | 78.99 ± 0.27 | 0.580 ± 0.005 | — | 14.54 ± 0.63 | 14.55 ± 1.19 | 155.3 |
 | ssm_dan-no_da-online_tta | 0,1,2 | 79.38 ± 0.50 | 0.588 ± 0.010 | 79.33 ± 0.46 | — | 14.95 ± 0.14 | 139.4 |
@@ -84,7 +85,6 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | ssm_dan-no_ra-no_da | 0,1,2 | 83.16 ± 0.25 | 0.663 ± 0.005 | 80.18 ± 0.46 | 68.16 ± 0.36 | 23.28 ± 0.77 | 139.4 |
 | ssm_dan-no_ra | 0,1,2 | 83.46 ± 0.19 | 0.669 ± 0.004 | 82.02 ± 0.42 | 108.78 ± 0.79 | 23.46 ± 0.73 (n=2) | 139.6 |
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 23.09 ± 0.57 (n=2) | 139.6 |
-| atcnet | — | chưa đủ subject (s0: 36/54) |  |  |  |  | 114.7 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
 Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
@@ -853,7 +853,7 @@ test_acc (%) theo subject:
 
 | seed | n | test_acc | test_kappa | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | cpu_latency_ms |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 36 | 79.81 ± 11.60 | 0.596 ± 0.232 | 79.31 ± 10.32 | 0.586 ± 0.206 | 81.41 ± 0.40 | 78.59 ± 2.58 | 12.53 ± 0.90 |
+| 0 | 54 | 78.54 ± 11.44 | 0.571 ± 0.229 | 78.40 ± 10.66 | 0.568 ± 0.213 | 81.34 ± 0.44 | 79.18 ± 2.59 | 12.48 ± 0.79 |
 
 test_acc (%) theo subject:
 
@@ -895,6 +895,24 @@ test_acc (%) theo subject:
 | 34 | 53.00 |
 | 35 | 80.00 |
 | 36 | 100.00 |
+| 37 | 94.00 |
+| 38 | 65.00 |
+| 39 | 86.00 |
+| 40 | 85.00 |
+| 41 | 65.00 |
+| 42 | 73.00 |
+| 43 | 82.00 |
+| 44 | 87.00 |
+| 45 | 85.00 |
+| 46 | 76.00 |
+| 47 | 92.00 |
+| 48 | 61.00 |
+| 49 | 71.00 |
+| 50 | 56.00 |
+| 51 | 71.00 |
+| 52 | 77.00 |
+| 53 | 77.00 |
+| 54 | 65.00 |
 
 ## bft — openbmi
 
