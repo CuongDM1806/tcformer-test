@@ -56,6 +56,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | model | seeds | test_acc (%) | κ | no_tta_acc (%) | train (phút) | CPU (ms) | params (K) |
 |---|---|---|---|---|---|---|---|
 | bft | 0,1,2 | 67.67 ± 0.24 | 0.353 ± 0.005 | — | 3.36 ± 0.02 | 3.40 ± 0.16 | 7.0 |
+| rmetnet | 0 | 76.13 | 0.523 | — | 38.02 | 13.95 | 3069.3 |
 | ssm_dan-online_tta | 0,1,2 | 78.78 ± 0.49 | 0.576 ± 0.010 | 78.71 ± 0.47 | — | 15.38 ± 0.94 | 139.6 |
 | satransnet | 2 | 78.80 | 0.576 | — | 14.09 | 13.71 | 155.6 |
 | ssm_dan-no_da-online_tta | 0,1,2 | 79.38 ± 0.50 | 0.588 ± 0.010 | 79.33 ± 0.46 | — | 14.95 ± 0.14 | 139.4 |
@@ -67,7 +68,6 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | ssm_dan-no_ra | 0,1,2 | 83.46 ± 0.19 | 0.669 ± 0.004 | 82.02 ± 0.42 | 108.78 ± 0.79 | 23.46 ± 0.73 (n=2) | 139.6 |
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 23.09 ± 0.57 (n=2) | 139.6 |
 | atcnet | — | chưa đủ subject (s0: 36/54) |  |  |  |  | 113.7 |
-| rmetnet | — | chưa đủ subject (s0: 36/54) |  |  |  |  | 3069.3 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
 Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
@@ -951,7 +951,7 @@ test_acc (%) theo subject:
 
 | seed | n | test_acc | test_kappa | best_val_acc | train_time_min | cpu_latency_ms |
 |---|---|---|---|---|---|---|
-| 0 | 36 | 77.14 ± 10.48 | 0.543 ± 0.210 | 78.77 ± 0.50 | 37.80 ± 0.59 | 13.49 ± 5.83 |
+| 0 | 54 | 76.13 ± 10.73 | 0.523 ± 0.215 | 78.84 ± 0.55 | 38.02 ± 0.76 | 13.95 ± 6.73 |
 
 test_acc (%) theo subject:
 
@@ -993,6 +993,24 @@ test_acc (%) theo subject:
 | 34 | 63.00 |
 | 35 | 74.00 |
 | 36 | 77.00 |
+| 37 | 94.00 |
+| 38 | 61.00 |
+| 39 | 83.00 |
+| 40 | 76.00 |
+| 41 | 55.00 |
+| 42 | 78.00 |
+| 43 | 75.00 |
+| 44 | 89.00 |
+| 45 | 84.00 |
+| 46 | 73.00 |
+| 47 | 87.00 |
+| 48 | 57.00 |
+| 49 | 77.00 |
+| 50 | 62.00 |
+| 51 | 66.00 |
+| 52 | 75.00 |
+| 53 | 78.00 |
+| 54 | 64.00 |
 
 ## satransnet — openbmi
 
