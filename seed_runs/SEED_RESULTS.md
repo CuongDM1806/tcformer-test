@@ -3,6 +3,24 @@
 Acc theo %, kappa thô. Mean ± std qua subject (ddof=0, khớp log run); dòng across seeds = mean ± std (ddof=1) của các seed mean. Nguồn: `per_subject.csv`.
 Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test acc/kappa theo subject; acc làm tròn về số trial: bcic2a 288, bcic2b 320 (S2: 280); kappa = (acc − 1/K)/(1 − 1/K) với K lớp); các cột khác để trống, dòng across seeds ghi n khi thiếu seed. subject_id 0 (paper-mean): chỉ có giá trị trung bình từ bảng ablation của bài báo; no_ra-no_da seed 0 khớp no_tta_acc (cột "Without RA and DA" của bài báo là kết quả trước IM-TTA).
 
+## Tiến độ
+
+(p) = seed 0 khôi phục từ bài báo. Model×seed đã đủ không liệt kê.
+
+```
+bcic2a    ████████████████████ 100.0%  (48/48 model×seed đủ)
+bcic2b    ████████████████████ 100.0%  (48/48 model×seed đủ)
+zhou2016  ████████████████████ 100.0%  (48/48 model×seed đủ)
+openbmi   █████████████░░░░░░░  65.3%  (30/48 model×seed đủ)
+  atcnet                    s0 ███████░░░ 36/54 thiếu S37-54    s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+  eegconformer              s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+  eegencoder                s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+  rmetnet                   s0 ██████████ 54/54 đủ              s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+  satransnet                s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ██████████ 54/54 đủ
+  tcformer                  s0 ██████████ 54/54 đủ              s1 ███░░░░░░░ 18/54 thiếu S1-36     s2 ███░░░░░░░ 18/54 thiếu S1-36
+  ttime                     s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+```
+
 ## Tổng hợp — bcic2a (mean ± std qua các seed, ddof=1)
 
 | model | seeds | test_acc (%) | κ | no_tta_acc (%) | train (phút) | CPU (ms) | params (K) |

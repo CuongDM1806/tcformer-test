@@ -36,6 +36,8 @@ out = ["# Seed results (chưa đưa vào bài báo)", "",
 N_SUBJECTS = {"openbmi": 54}  # seeds with fewer targets are left out of the summary
 SUM = [("test_acc", "test_acc (%)"), ("test_kappa", "κ"), ("no_tta_acc", "no_tta_acc (%)"),
        ("train_time_min", "train (phút)"), ("cpu_latency_ms", "CPU (ms)")]
+from progress import progress_lines
+out += ["## Tiến độ", "", "(p) = seed 0 khôi phục từ bài báo. Model×seed đã đủ không liệt kê.", "", "```", *progress_lines(), "```", ""]
 for ds in sorted({d for d, _ in runs}):
     items = []
     for (d, model), rs in runs.items():
