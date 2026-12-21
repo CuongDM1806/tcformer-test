@@ -67,6 +67,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | ssm_dan-no_ra | 0,1,2 | 83.46 ± 0.19 | 0.669 ± 0.004 | 82.02 ± 0.42 | 108.78 ± 0.79 | 23.46 ± 0.73 (n=2) | 139.6 |
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 23.09 ± 0.57 (n=2) | 139.6 |
 | atcnet | — | chưa đủ subject (s0: 36/54) |  |  |  |  | 113.7 |
+| rmetnet | — | chưa đủ subject (s0: 18/54) |  |  |  |  | 3069.3 |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
 Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
@@ -944,6 +945,35 @@ test_acc (%) theo subject:
 | 52 | 67.00 | 74.00 | 70.50 | 4.95 |
 | 53 | 77.00 | 78.00 | 77.50 | 0.71 |
 | 54 | 64.00 | 65.00 | 64.50 | 0.71 |
+
+## rmetnet — openbmi
+
+| seed | n | test_acc | test_kappa | best_val_acc | train_time_min | cpu_latency_ms |
+|---|---|---|---|---|---|---|
+| 0 | 18 | 79.67 ± 11.08 | 0.593 ± 0.222 | 78.79 ± 0.55 | 38.38 ± 0.13 | 14.09 ± 5.97 |
+
+test_acc (%) theo subject:
+
+| subject | s0 |
+|---|---|
+| 19 | 77.00 |
+| 20 | 82.00 |
+| 21 | 97.00 |
+| 22 | 75.00 |
+| 23 | 76.00 |
+| 24 | 55.00 |
+| 25 | 91.00 |
+| 26 | 87.00 |
+| 27 | 69.00 |
+| 28 | 91.00 |
+| 29 | 74.00 |
+| 30 | 74.00 |
+| 31 | 86.00 |
+| 32 | 88.00 |
+| 33 | 98.00 |
+| 34 | 63.00 |
+| 35 | 74.00 |
+| 36 | 77.00 |
 
 ## satransnet — openbmi
 
