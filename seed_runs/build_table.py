@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 rows = list(csv.DictReader(open(HERE / "per_subject.csv")))
-META = {"model", "dataset", "seed", "subject_id", "source"}
+META = {"model", "dataset", "seed", "subject_id", "source", "latency_source"}
 ALL_M = [c for c in rows[0].keys() if c not in META]
 PCT = {c for c in ALL_M if c.endswith("_acc")}
 
