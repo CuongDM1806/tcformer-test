@@ -35,8 +35,9 @@ for r in rows:
     for c in cols:
         r.setdefault(c, "")
 rows.sort(key=lambda r: (r["dataset"], r["model"], int(r["seed"]), int(r["subject_id"])))
-w = csv.DictWriter(open(path, "w", newline=""), fieldnames=cols, lineterminator="\n")
-w.writeheader(); w.writerows(rows)
+with open(path, "w", newline="") as f:  # closed before progress.py re-reads the file
+    w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
+    w.writeheader(); w.writerows(rows)
 print(f"{model} {ds} seed {seed}: {len(vals)//k} subjects, columns {hdr[1:]}")
 
 from progress import progress_lines  # what is still missing, after this import
