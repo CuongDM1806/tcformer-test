@@ -165,31 +165,17 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
         reference.load_state_dict(model.state_dict())
         reference.to(next(model.parameters()).device)
         reference.trainer = trainer          # adapt_to_target prints through the trainer
-        reference.im_tta_steps = 0
-        reference.adapt_to_target(test_loader)   # AutoDIAL target statistics are still re-estimated
+        # Stage 1 as trained (access group G1): no IM-TTA, and the AutoDIAL target statistics stay
+        # the running moments of the earlier target sessions stored in the checkpoint; nothing is
+        # estimated on the evaluation session before predicting.
+        reference._inference_domain = "target"
+        reference.eval()
         no_tta = _scores(trainer.test(reference, dataloaders=test_loader, verbose=False)[0])
         record.update({f"no_tta_{k}": v for k, v in no_tta.items()})
-        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA | acc={no_tta['acc'] * 100:.2f}% | "
-              f"kappa={no_tta['kappa']:.4f}", flush=True)
+        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA (Stage 1, earlier-session statistics) | "
+              f"acc={no_tta['acc'] * 100:.2f}% | kappa={no_tta['kappa']:.4f}", flush=True)
         del reference
         gc.collect()
-
-        # Stage 1 strictly (access group G1): the AutoDIAL target statistics stay the running
-        # moments of the earlier target sessions learned in Stage 1; nothing is estimated on the
-        # evaluation session before predicting. no_tta_* above re-estimates them on it.
-        if getattr(model, "domain_norm", None) is not None:
-            strict = model_cls(**kwargs)
-            strict.load_state_dict(model.state_dict())
-            strict.to(next(model.parameters()).device)
-            strict.trainer = trainer
-            strict._inference_domain = "target"
-            strict.eval()
-            g1 = _scores(trainer.test(strict, dataloaders=test_loader, verbose=False)[0])
-            record.update({f"no_tta_g1_{k}": v for k, v in g1.items()})
-            print(f"TARGET SUBJECT {subject_id} STAGE 1, EARLIER-SESSION STATISTICS (G1) | "
-                  f"acc={g1['acc'] * 100:.2f}% | kappa={g1['kappa']:.4f}", flush=True)
-            del strict
-            gc.collect()
 
     # ---------------- Stage 2 and evaluation ----------------
     if hasattr(model, "adapt_to_target"):
