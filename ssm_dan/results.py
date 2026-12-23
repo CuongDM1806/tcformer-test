@@ -23,7 +23,8 @@ import yaml
 from .config import ROOT
 
 DEFAULT_RESULTS = ROOT / "results"
-METRICS = ("test_acc", "test_kappa", "no_tta_acc", "no_tta_kappa", "all_sessions_acc",
+METRICS = ("test_acc", "test_kappa", "no_tta_acc", "no_tta_kappa", "no_tta_g1_acc", "no_tta_g1_kappa",
+           "all_sessions_acc",
            "all_sessions_kappa", "best_val_acc", "train_time_min", "cpu_latency_ms")
 
 
