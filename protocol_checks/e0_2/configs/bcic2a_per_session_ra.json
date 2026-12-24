@@ -1,0 +1,82 @@
+{
+ "method": "ssm_dan",
+ "dataset": "bcic2a",
+ "variants": [
+  "per_session_ra"
+ ],
+ "seed": 0,
+ "runner": "lightning",
+ "domain_adaptation": true,
+ "evaluate_without_im_tta": true,
+ "preprocessing": {
+  "sfreq": 250,
+  "low_cut": null,
+  "high_cut": null,
+  "start": 0.0,
+  "stop": 0.0,
+  "z_scale": true,
+  "interaug": true,
+  "num_workers": 2,
+  "test_num_workers": 0,
+  "batch_size": 48,
+  "riemannian_alignment": true,
+  "ra_reference": "per_session",
+  "domain_adaptation": true,
+  "seed": 0
+ },
+ "max_epochs": 125,
+ "model_kwargs": {
+  "F1": 32,
+  "temp_kernel_lengths": [
+   20,
+   32,
+   64
+  ],
+  "d_group": 16,
+  "D": 2,
+  "pool_length_1": 8,
+  "pool_length_2": 7,
+  "dropout_conv": 0.4,
+  "use_group_attn": true,
+  "ssm_directions": [
+   "forward",
+   "backward",
+   "forward",
+   "backward",
+   "forward"
+  ],
+  "ssm_dropout": 0.4,
+  "ssm_d_state": 8,
+  "ssm_d_conv": 3,
+  "ssm_scan": "hoisted",
+  "tcn_depth": 2,
+  "kernel_length_tcn": 4,
+  "dropout_tcn": 0.3,
+  "lr": 0.0009,
+  "beta_1": 0.5,
+  "weight_decay": 0.001,
+  "optimizer": "adam",
+  "scheduler": true,
+  "warmup_epochs": 3,
+  "max_epochs": 125
+ },
+ "adaptation_kwargs": {
+  "feature_alignment": "autodial",
+  "autodial_alpha_init": 0.5,
+  "domain_norm_momentum": 0.1,
+  "target_im_weight": 0.1,
+  "recalibrate_target_statistics": true,
+  "aligner_hidden_dim": 128,
+  "domain_hidden_dim": 128,
+  "adaptation_dropout": 0.3,
+  "adversarial_weight": 1.0,
+  "mmd_weight": 0.5,
+  "temporal_mmd_weight": 0.1,
+  "im_tta_steps": 5,
+  "im_tta_lr": 0.0001,
+  "im_tta_diversity_weight": 1.0
+ },
+ "model": "SSMDAN",
+ "subjects": null,
+ "name": "ssm_dan-per_session_ra"
+}
