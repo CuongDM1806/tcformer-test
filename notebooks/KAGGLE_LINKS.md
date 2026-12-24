@@ -101,3 +101,4 @@ Hai mục dưới cần GPU và không cần gắn input.
 # Kiểm tra protocol (E0)
 
 - [E0_1_target_labels](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/e0/E0_1_target_labels.ipynb): E0.1, xáo nhãn target (y_eval, y_adapt) rồi so checkpoint Stage 1 và logits của 4 cách đánh giá. Bật Internet; accelerator None là đủ (chạy CPU).
+- [E0_4_prefix_invariance](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/e0/E0_4_prefix_invariance.ipynb): E0.4, đổi/xáo/bỏ các trial sau trial i rồi so logits của trial 1..i (i = 1, 7, 8, 16 và ranh giới S4→S5 của 2b). Có thể Add Input output `ssm_dan` seed 0 để dùng checkpoint thật; không gắn thì tự train Stage 1 ngắn. Bật Internet; accelerator None là đủ.
