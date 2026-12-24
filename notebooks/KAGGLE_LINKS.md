@@ -97,3 +97,7 @@ Hai mục dưới cần GPU và không cần gắn input.
 - [ssm_dan-no_autodial_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed0.ipynb)
 - [ssm_dan-no_autodial_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed1.ipynb)
 - [ssm_dan-no_autodial_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-no_autodial_seed2.ipynb)
+
+# Kiểm tra protocol (E0)
+
+- [E0_1_target_labels](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/e0/E0_1_target_labels.ipynb): E0.1, xáo nhãn target (y_eval, y_adapt) rồi so checkpoint Stage 1 và logits của 4 cách đánh giá. Bật Internet; accelerator None là đủ (chạy CPU).
