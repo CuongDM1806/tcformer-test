@@ -1,0 +1,21 @@
+dataset,subject,check,max_abs_diff,identical,acc_true,acc_permuted,detail
+bcic2a,1,stage1 checkpoint: true vs true (control),0.000e+00,True,,,best_val_acc 27.39 / 27.39
+bcic2a,1,stage1 checkpoint: true vs permuted,0.000e+00,True,,,best_val_acc 27.39 / 27.39
+bcic2a,1,pipeline score: no_tta_acc,0.000e+00,True,24.65,27.43,scoring only; should differ
+bcic2a,1,pipeline score: test_acc (offline IM-TTA),0.000e+00,True,26.74,25.35,scoring only; should differ
+bcic2a,1,evaluation EEG: true vs permuted,0.000e+00,True,,,inputs must be identical
+bcic2a,1,evaluation labels changed,0.000e+00,True,,,74.7% of trials
+bcic2a,1,logits: frozen (no_tta),0.000e+00,True,24.65,27.43,predictions identical=True
+bcic2a,1,logits: offline IM-TTA,0.000e+00,True,26.74,25.35,predictions identical=True
+bcic2a,1,"logits: online, statistics only",0.000e+00,True,25.35,23.61,predictions identical=True
+bcic2a,1,logits: online IM-TTA,0.000e+00,True,25.69,23.26,predictions identical=True
+zhou2016,1,stage1 checkpoint: true vs true (control),0.000e+00,True,,,best_val_acc 42.00 / 42.00
+zhou2016,1,stage1 checkpoint: true vs permuted,0.000e+00,True,,,best_val_acc 42.00 / 42.00
+zhou2016,1,pipeline score: no_tta_acc,0.000e+00,True,44.00,32.00,scoring only; should differ
+zhou2016,1,pipeline score: test_acc (offline IM-TTA),0.000e+00,True,58.67,38.67,scoring only; should differ
+zhou2016,1,evaluation EEG: true vs permuted,0.000e+00,True,,,inputs must be identical
+zhou2016,1,evaluation labels changed,0.000e+00,True,,,63.3% of trials
+zhou2016,1,logits: frozen (no_tta),0.000e+00,True,44.00,32.00,predictions identical=True
+zhou2016,1,logits: offline IM-TTA,0.000e+00,True,58.67,38.67,predictions identical=True
+zhou2016,1,"logits: online, statistics only",0.000e+00,True,54.67,40.67,predictions identical=True
+zhou2016,1,logits: online IM-TTA,0.000e+00,True,55.33,41.33,predictions identical=True
