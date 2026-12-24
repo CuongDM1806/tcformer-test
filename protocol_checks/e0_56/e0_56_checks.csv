@@ -1,0 +1,47 @@
+dataset,subject,mode,check,result,detail
+bcic2a,1,online IM-TTA,trial i reads only trials <= i (predict and IM passes),PASS,
+bcic2a,1,online IM-TTA,"windows are trials max(1, i-7)..i",PASS,
+bcic2a,1,online IM-TTA,prediction of trial i emitted before the IM step(s) of trial i,PASS,
+bcic2a,1,online IM-TTA,returned logits_i = logits emitted before any update at trial i,PASS,
+bcic2a,1,online IM-TTA,"IM steps: 1 per trial from trial 8, none before",PASS,total steps 281
+bcic2a,1,online IM-TTA,"AutoDIAL: Stage-1 statistics for trials 1..7, cumulative 1..i from trial 8",PASS,max relative |recomputed - used| 2.73e-08
+bcic2a,1,online IM-TTA,BatchNorm running statistics unchanged (momentum 0),PASS,max change 0.00e+00
+bcic2a,1,online IM-TTA,only BN affine (IM) and AutoDIAL target statistics change,PASS,"changed tensors 26: domain_norm.target_mean, domain_norm.target_var + 24 BN affine"
+bcic2a,1,online IM-TTA,no dropout / stochastic-depth module in training mode,PASS,
+bcic2a,1,online IM-TTA,labels never accessed,PASS,accesses 0
+bcic2a,1,online IM-TTA,"one optimizer for the whole stream, step counter continuous (never reset)",PASS,optimizers 1 | steps 281
+bcic2a,1,online statistics only,trial i reads only trials <= i (predict and IM passes),PASS,
+bcic2a,1,online statistics only,"windows are trials max(1, i-7)..i",PASS,
+bcic2a,1,online statistics only,prediction of trial i emitted before the IM step(s) of trial i,PASS,
+bcic2a,1,online statistics only,returned logits_i = logits emitted before any update at trial i,PASS,
+bcic2a,1,online statistics only,"IM steps: 0 per trial from trial 8, none before",PASS,total steps 0
+bcic2a,1,online statistics only,"AutoDIAL: Stage-1 statistics for trials 1..7, cumulative 1..i from trial 8",PASS,max relative |recomputed - used| 2.96e-08
+bcic2a,1,online statistics only,BatchNorm running statistics unchanged (momentum 0),PASS,max change 0.00e+00
+bcic2a,1,online statistics only,only BN affine (IM) and AutoDIAL target statistics change,PASS,"changed tensors 2: domain_norm.target_mean, domain_norm.target_var"
+bcic2a,1,online statistics only,no dropout / stochastic-depth module in training mode,PASS,
+bcic2a,1,online statistics only,labels never accessed,PASS,accesses 0
+bcic2a,1,online statistics only,no optimizer created without adaptation,PASS,
+bcic2b,1,online IM-TTA,trial i reads only trials <= i (predict and IM passes),PASS,
+bcic2b,1,online IM-TTA,"windows are trials max(1, i-7)..i",PASS,
+bcic2b,1,online IM-TTA,prediction of trial i emitted before the IM step(s) of trial i,PASS,
+bcic2b,1,online IM-TTA,returned logits_i = logits emitted before any update at trial i,PASS,
+bcic2b,1,online IM-TTA,"IM steps: 1 per trial from trial 8, none before",PASS,total steps 313
+bcic2b,1,online IM-TTA,"AutoDIAL: Stage-1 statistics for trials 1..7, cumulative 1..i from trial 8",PASS,max relative |recomputed - used| 2.94e-08
+bcic2b,1,online IM-TTA,BatchNorm running statistics unchanged (momentum 0),PASS,max change 0.00e+00
+bcic2b,1,online IM-TTA,only BN affine (IM) and AutoDIAL target statistics change,PASS,"changed tensors 26: domain_norm.target_mean, domain_norm.target_var + 24 BN affine"
+bcic2b,1,online IM-TTA,no dropout / stochastic-depth module in training mode,PASS,
+bcic2b,1,online IM-TTA,labels never accessed,PASS,accesses 0
+bcic2b,1,online IM-TTA,"one optimizer for the whole stream, step counter continuous (never reset)",PASS,optimizers 1 | steps 313
+bcic2b,1,online IM-TTA,"S4 -> S5 (trial 160 -> 161): continue, no reset",PASS,trial 161 reads 154-161 | AutoDIAL cumulative moments of trials 1..161 | adam step [153] -> [154]
+bcic2b,1,online statistics only,trial i reads only trials <= i (predict and IM passes),PASS,
+bcic2b,1,online statistics only,"windows are trials max(1, i-7)..i",PASS,
+bcic2b,1,online statistics only,prediction of trial i emitted before the IM step(s) of trial i,PASS,
+bcic2b,1,online statistics only,returned logits_i = logits emitted before any update at trial i,PASS,
+bcic2b,1,online statistics only,"IM steps: 0 per trial from trial 8, none before",PASS,total steps 0
+bcic2b,1,online statistics only,"AutoDIAL: Stage-1 statistics for trials 1..7, cumulative 1..i from trial 8",PASS,max relative |recomputed - used| 2.96e-08
+bcic2b,1,online statistics only,BatchNorm running statistics unchanged (momentum 0),PASS,max change 0.00e+00
+bcic2b,1,online statistics only,only BN affine (IM) and AutoDIAL target statistics change,PASS,"changed tensors 2: domain_norm.target_mean, domain_norm.target_var"
+bcic2b,1,online statistics only,no dropout / stochastic-depth module in training mode,PASS,
+bcic2b,1,online statistics only,labels never accessed,PASS,accesses 0
+bcic2b,1,online statistics only,no optimizer created without adaptation,PASS,
+bcic2b,1,online statistics only,"S4 -> S5 (trial 160 -> 161): continue, no reset",PASS,trial 161 reads 154-161 | AutoDIAL cumulative moments of trials 1..161 | adam step  -> 
