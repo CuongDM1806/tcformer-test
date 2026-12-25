@@ -120,12 +120,23 @@ def code_commit():
 
 
 def _gpu_peak_mb(gpu):
-    return torch.cuda.max_memory_allocated(gpu) / 2 ** 20 if torch.cuda.is_available() else None
+    """Peak memory allocated by tensors on this GPU since the last reset (MB), or None."""
+    if not (torch.cuda.is_available() and torch.cuda.is_initialized()):
+        return None
+    try:
+        return torch.cuda.max_memory_allocated(gpu) / 2 ** 20
+    except RuntimeError:
+        return None
 
 
 def _reset_gpu_peak(gpu):
-    if torch.cuda.is_available():
-        torch.cuda.reset_peak_memory_stats(gpu)
+    # Before the first CUDA allocation of the process there is nothing to reset (and
+    # reset_peak_memory_stats raises "Invalid device argument").
+    if torch.cuda.is_available() and torch.cuda.is_initialized():
+        try:
+            torch.cuda.reset_peak_memory_stats(gpu)
+        except RuntimeError:
+            pass
 
 
 def _cpu_name():
