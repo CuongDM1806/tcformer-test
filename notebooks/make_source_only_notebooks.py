@@ -90,12 +90,26 @@ MODE = 'paper'          # 'paper': folds launched as in the reported runs; 'per_
 OVERRIDES = []          # e.g. ['max_epochs=2'] for a quick check
 {workers}TIME_BUDGET_H = None    # None: 11.5 h on Kaggle/Colab, no limit elsewhere
 BRANCH = 'main'
+REUSE_FROM = 'auto'     # 'auto': checkpoints of an earlier ssm_dan-source_only run of this seed attached under
+                        # /kaggle/input (Add Input -> that notebook's output) are evaluated, not retrained;
+                        # '' or none found: train here. A folder path also works.
+
+if REUSE_FROM == 'auto':
+    import glob
+    pattern = f'results/{{DATASET}}/ssm_dan-source_only/seed{{SEED}}/checkpoints'
+    found = [p for depth in range(0, 6) for p in sorted(glob.glob('/kaggle/input/' + '*/' * depth + pattern))]
+    REUSE_FROM = found[0] if found else ''
+print('Earlier source-only checkpoints:', REUSE_FROM or 'none (training here)')
 """
 
 
 TRAIN_MD = """## 5. Training + offline evaluation, then online evaluation
 
-First `TRAIN` trains every pending fold (BCI IV and Zhou2016: all folds in one process on the first GPU;
+If `REUSE_FROM` holds checkpoints of an earlier `ssm_dan-source_only` run (same network, same keys), they are
+copied into this run's `checkpoints/` and only evaluated: the no-TTA score then equals the earlier
+source-only result, and no training time is recorded (it is in the earlier records). A checkpoint from
+another network (e.g. the full SSM-DAN `source_only_head`) is refused. Folds without such a checkpoint are trained:
+`TRAIN` trains every pending fold (BCI IV and Zhou2016: all folds in one process on the first GPU;
 OpenBMI: one process per fold, one fold per GPU at a time) and scores it without and with offline IM-TTA.
 Then `ONLINE` loads each fold's checkpoint from `results/<dataset>/ssm_dan-source_only_tta/seed<k>/checkpoints`
 and runs the online stream (no training). Folds without a checkpoint yet are left for the next session.
@@ -127,13 +141,41 @@ def launch_run(experiment, subjects, overrides):
 TRAIN_NAME = cfg.run_name(TRAIN[0], TRAIN[1].split(','))
 ONLINE_NAME = cfg.run_name(ONLINE[0], ONLINE[1].split(','))
 
-# 1. Source-only training + no-TTA and offline IM-TTA scores
-launch_run(TRAIN, SUBJECTS, OVERRIDES)
+CHECKPOINTS = RESULTS / DATASET / TRAIN_NAME / f'seed{SEED}' / 'checkpoints'
+CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+
+def own_checkpoints():
+    return sorted(int(m.group(1)) for p in CHECKPOINTS.glob('S*.ckpt') if (m := re.fullmatch(r'S(\\d+)\\.ckpt', p.name)))
+
+# 0. Earlier source-only checkpoints: check that they are SSMSourceOnly weights, copy them in as S<id>.ckpt
+reused = []
+if REUSE_FROM:
+    import shutil, torch
+    source = Path(REUSE_FROM)
+    for subject in TARGETS:
+        if (CHECKPOINTS / f'S{subject:02d}.ckpt').exists():
+            continue
+        candidates = [source / f'S{subject:02d}.ckpt'] + sorted(source.glob(f'subject_{subject}_best-*.ckpt'))
+        candidates = [c for c in candidates if c.exists()]
+        if len(candidates) != 1:
+            continue
+        keys = torch.load(candidates[0], map_location='cpu', weights_only=False)['state_dict'].keys()
+        if any(k.startswith(('aligner.', 'domain_discriminator.', 'domain_norm.')) for k in keys):
+            print(f'S{subject}: {candidates[0].name} is not a source-only backbone checkpoint; trained here')
+            continue
+        shutil.copy2(candidates[0], CHECKPOINTS / f'S{subject:02d}.ckpt')
+        reused.append(subject)
+    print('Evaluated from the earlier checkpoints (no training):', reused or 'none')
+
+# 1. No-TTA and offline IM-TTA scores: earlier checkpoints evaluated, the other folds trained
+if reused:
+    launch_run(TRAIN, ','.join(map(str, reused)), OVERRIDES + [f'stage1_checkpoints={CHECKPOINTS}'])
+to_train = [s for s in TARGETS if s not in reused]
+if to_train:
+    launch_run(TRAIN, ','.join(map(str, to_train)), OVERRIDES)
 
 # 2. Online IM-TTA on the same checkpoints, for every fold that has one
-CHECKPOINTS = RESULTS / DATASET / TRAIN_NAME / f'seed{SEED}' / 'checkpoints'
-ready = sorted(int(m.group(1)) for p in CHECKPOINTS.glob('S*.ckpt') if (m := re.fullmatch(r'S(\\d+)\\.ckpt', p.name)))
-ready = [s for s in TARGETS if s in ready]
+ready = [s for s in TARGETS if s in own_checkpoints()]
 missing = [s for s in TARGETS if s not in ready]
 if missing:
     print("No checkpoint yet (online run left for the next session):", missing)

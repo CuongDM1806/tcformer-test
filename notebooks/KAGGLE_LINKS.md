@@ -2,6 +2,8 @@
 
 Mỗi notebook train model source-only của bài (`SSMSourceOnly`: backbone + lớp phân loại, không RA, không head thích nghi; `ssm_dan --variant source_only_tta`) chỉ trên source, rồi chấm cùng trọng số: không TTA (G0), IM-TTA offline trên cả phiên eval (G4), IM-TTA online từng trial (G2, nạp lại checkpoint vừa train). IM-TTA chỉ cập nhật γ/β của BatchNorm, cùng thiết lập với SSM-DAN. Ghi accuracy, kappa, macro-F1, logits từng trial, params, MACs, thời gian train, latency dự đoán CPU/GPU (median, p95), thời gian IM-TTA offline, thời gian dự đoán và cập nhật online (median, p95), bộ nhớ đỉnh, commit. Cần GPU (T4 x2) và bật Internet. Đổi `SEED` trong ô Settings để chạy seed khác.
 
+Tận dụng run cũ: *Add Input* output của notebook `ssm_dan-source_only` cùng bộ dữ liệu và cùng seed. Notebook tự tìm `results/<bộ>/ssm_dan-source_only/seed<k>/checkpoints`, kiểm đó là checkpoint backbone source-only rồi chỉ chấm (không train); cột G0 khi đó trùng số source-only cũ. Fold nào không có checkpoint thì train như thường.
+
 Notebook đầy đủ của từng bộ dữ liệu:
 
 - [bcic2a/ssm_dan-source_only_tta](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a/ssm_dan-source_only_tta.ipynb)
