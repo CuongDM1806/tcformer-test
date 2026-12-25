@@ -4,6 +4,7 @@
         config.yaml                  resolved configuration
         subjects/S01.json            one record per target subject (fold)
         checkpoints/S01.ckpt         best source-validation checkpoint (Lightning methods)
+        predictions/S01.npz          logits and predictions of every evaluation trial, in recording order
         figures/S01_confusion.png    per-fold confusion matrix and learning curves
         summary.csv                  one row per subject + mean and std rows
         summary.txt                  readable summary
@@ -23,8 +24,12 @@ import yaml
 from .config import ROOT
 
 DEFAULT_RESULTS = ROOT / "results"
-METRICS = ("test_acc", "test_kappa", "no_tta_acc", "no_tta_kappa", "all_sessions_acc",
-           "all_sessions_kappa", "best_val_acc", "train_time_min", "cpu_latency_ms")
+METRICS = ("test_acc", "test_kappa", "test_macro_f1", "no_tta_acc", "no_tta_kappa", "no_tta_macro_f1",
+           "all_sessions_acc", "all_sessions_kappa", "best_val_acc", "train_time_min", "param_count", "macs_m",
+           "cpu_latency_ms", "cpu_latency_median_ms", "cpu_latency_p95_ms", "gpu_latency_median_ms",
+           "gpu_latency_p95_ms", "adapt_time_s", "test_time_s", "online_predict_ms_median", "online_predict_ms_p95",
+           "online_update_ms_median", "online_update_ms_p95", "stage1_peak_gpu_mb", "stage2_peak_gpu_mb",
+           "peak_rss_mb")
 
 
 def run_dir(config, results_root=None) -> Path:
@@ -71,7 +76,7 @@ def summarize(directory: Path):
     records = load_subjects(directory)
     if not records:
         return None
-    columns = ["subject_id"] + [m for m in METRICS if any(m in r for r in records)]
+    columns = ["subject_id"] + [m for m in METRICS if any(r.get(m) not in (None, "") for r in records)]
     rows = [{c: r.get(c, "") for c in columns} for r in records]
     stats = {}
     for column in columns[1:]:

@@ -1,3 +1,20 @@
+# Source-only (không RA, không DA ở Stage 1) + IM-TTA offline và online, seed 0
+
+Mỗi notebook train Stage 1 chỉ trên source (`ssm_dan --variant no_ra,no_da`), chấm cùng trọng số theo ba cách: không TTA (G0), IM-TTA offline trên cả phiên eval (G4), IM-TTA online từng trial (G2, nạp lại checkpoint vừa train). Ghi accuracy, kappa, macro-F1, logits từng trial, params, MACs, thời gian train, latency dự đoán CPU/GPU (median, p95), thời gian IM-TTA offline, thời gian dự đoán và cập nhật online (median, p95), bộ nhớ đỉnh, commit. Cần GPU (T4 x2) và bật Internet. Đổi `SEED` trong ô Settings để chạy seed khác.
+
+Notebook đầy đủ của từng bộ dữ liệu:
+
+- [bcic2a/ssm_dan-source_only_tta](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a/ssm_dan-source_only_tta.ipynb)
+- [bcic2b/ssm_dan-source_only_tta](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b/ssm_dan-source_only_tta.ipynb)
+- [zhou2016/ssm_dan-source_only_tta](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016/ssm_dan-source_only_tta.ipynb)
+- [openbmi/ssm_dan-source_only_tta](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi/ssm_dan-source_only_tta.ipynb)
+
+OpenBMI chia 3 khoảng subject (cùng thư mục kết quả, gộp được):
+
+- [ssm_dan-source_only_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S01-18.ipynb)
+- [ssm_dan-source_only_tta_seed0_S19-37](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S19-37.ipynb)
+- [ssm_dan-source_only_tta_seed0_S38-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S38-54.ipynb)
+
 # Link Kaggle: online IM-TTA (so sánh với T-TIME, BFT)
 
 Bấm link để Kaggle tạo notebook từ file trên GitHub (nhánh `main`). Mỗi notebook: bật **Internet**, rồi Run All.

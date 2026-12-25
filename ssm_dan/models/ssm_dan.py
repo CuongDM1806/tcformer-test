@@ -14,6 +14,7 @@ only; with ``feature_alignment: none`` and zero loss weights this gives the
 "without domain adaptation" variant.
 """
 import math
+import time
 
 import torch
 from torch import Tensor, nn
@@ -546,8 +547,16 @@ class SSMDAN(ClassificationModule):
         feature_sum = square_sum = None
         seen = 0
         logits = []
+        # Wall-clock time (ms) of each prediction and of each update (all its online_steps).
+        self.online_timing = {"predict_ms": [], "update_ms": []}
+
+        def clock():
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            return time.perf_counter()
         try:
             for index in range(trials.size(0)):
+                started = clock()
                 window = trials[max(0, index - window_size + 1):index + 1].to(device)
                 batch_statistics(window.size(0) > 1)
                 with torch.no_grad():
@@ -563,8 +572,10 @@ class SSMDAN(ClassificationModule):
                             self.domain_norm.set_target_statistics(mean.float(), var.float())
                         features = self.domain_norm(features, "target")
                     logits.append(self.model.classify_features(self.aligner(features))[-1].cpu())
+                self.online_timing["predict_ms"].append((clock() - started) * 1e3)
 
                 if optimizer is not None and window.size(0) >= window_size:
+                    started = clock()
                     batch_statistics(True)
                     with torch.enable_grad():
                         for _ in range(self.online_steps):
@@ -576,6 +587,7 @@ class SSMDAN(ClassificationModule):
                             optimizer.zero_grad(set_to_none=True)
                             loss.backward()
                             optimizer.step()
+                    self.online_timing["update_ms"].append((clock() - started) * 1e3)
         finally:
             for module, momentum in zip(batch_norms, saved_momentum):
                 module.momentum = momentum

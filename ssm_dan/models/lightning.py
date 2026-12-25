@@ -30,6 +30,8 @@ class ClassificationModule(pl.LightningModule):
         self.test_kappa = MulticlassCohenKappa(num_classes=n_classes)
         self.test_cm = MulticlassConfusionMatrix(num_classes=n_classes)
         self.test_confmat = None   # row-normalized confusion matrix (%) after test
+        self.test_logits = None    # logits of the test trials, in loader order, after test
+        self._test_logits = []
 
     def forward(self, x):
         return self.model(x)
@@ -76,13 +78,19 @@ class ClassificationModule(pl.LightningModule):
         self.log(f"{mode}_acc", acc, prog_bar=True, on_step=False, on_epoch=True,
                  add_dataloader_idx=False)
         if mode == "test":
+            self._test_logits.append(y_hat.detach().float().cpu())
             preds = torch.argmax(y_hat, dim=-1)
             self.test_kappa.update(preds, y)
             self.test_cm.update(preds, y)
             self.log("test_kappa", self.test_kappa, prog_bar=False, on_step=False, on_epoch=True)
         return loss, acc
 
+    def on_test_epoch_start(self):
+        self._test_logits = []
+
     def on_test_epoch_end(self):
+        self.test_logits = torch.cat(self._test_logits) if self._test_logits else None
+        self._test_logits = []
         counts = self.test_cm.compute()
         self.test_cm.reset()
         with torch.no_grad():
