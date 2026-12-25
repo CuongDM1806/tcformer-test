@@ -111,6 +111,9 @@ def model_kwargs(config):
     kwargs = copy.deepcopy(config.get("model_kwargs", {}))
     if config.get("model") == "SSMDAN":
         kwargs.update(copy.deepcopy(config.get("adaptation_kwargs", {})))
+    elif config.get("model") == "SSMSourceOnlyTTA":   # only the IM-TTA settings, same values as SSM-DAN
+        from .models.source_tta import TTA_KEYS
+        kwargs.update({k: v for k, v in copy.deepcopy(config.get("adaptation_kwargs", {})).items() if k in TTA_KEYS})
     return kwargs
 
 

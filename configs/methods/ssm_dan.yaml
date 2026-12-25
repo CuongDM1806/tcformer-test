@@ -89,6 +89,16 @@ variants:
     domain_adaptation: false
     evaluate_without_im_tta: false
     preprocessing: {riemannian_alignment: false}
+  source_only_tta:
+    description: >-
+      the source-only backbone (SSMSourceOnly: no RA, no adaptation head, trained on labeled
+      source data only) with IM-TTA at test time on the backbone BatchNorm affine parameters,
+      SSM-DAN's IM-TTA settings; no_tta_* = the source-only model (access group G0), test_* =
+      offline IM-TTA on the evaluation session; with online_tta: online IM-TTA (zero-prior, G2)
+    model: SSMSourceOnlyTTA
+    domain_adaptation: false
+    evaluate_without_im_tta: true
+    preprocessing: {riemannian_alignment: false}
   source_only_head:
     description: >-
       source-only training of the full SSM-DAN network (adaptation head kept but inactive);

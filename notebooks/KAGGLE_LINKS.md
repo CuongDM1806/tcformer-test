@@ -1,6 +1,6 @@
-# Source-only (không RA, không DA ở Stage 1) + IM-TTA offline và online, seed 0
+# Source-only backbone + IM-TTA offline và online, seed 0
 
-Mỗi notebook train Stage 1 chỉ trên source (`ssm_dan --variant no_ra,no_da`), chấm cùng trọng số theo ba cách: không TTA (G0), IM-TTA offline trên cả phiên eval (G4), IM-TTA online từng trial (G2, nạp lại checkpoint vừa train). Ghi accuracy, kappa, macro-F1, logits từng trial, params, MACs, thời gian train, latency dự đoán CPU/GPU (median, p95), thời gian IM-TTA offline, thời gian dự đoán và cập nhật online (median, p95), bộ nhớ đỉnh, commit. Cần GPU (T4 x2) và bật Internet. Đổi `SEED` trong ô Settings để chạy seed khác.
+Mỗi notebook train model source-only của bài (`SSMSourceOnly`: backbone + lớp phân loại, không RA, không head thích nghi; `ssm_dan --variant source_only_tta`) chỉ trên source, rồi chấm cùng trọng số: không TTA (G0), IM-TTA offline trên cả phiên eval (G4), IM-TTA online từng trial (G2, nạp lại checkpoint vừa train). IM-TTA chỉ cập nhật γ/β của BatchNorm, cùng thiết lập với SSM-DAN. Ghi accuracy, kappa, macro-F1, logits từng trial, params, MACs, thời gian train, latency dự đoán CPU/GPU (median, p95), thời gian IM-TTA offline, thời gian dự đoán và cập nhật online (median, p95), bộ nhớ đỉnh, commit. Cần GPU (T4 x2) và bật Internet. Đổi `SEED` trong ô Settings để chạy seed khác.
 
 Notebook đầy đủ của từng bộ dữ liệu:
 

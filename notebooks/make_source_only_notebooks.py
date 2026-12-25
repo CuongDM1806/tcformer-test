@@ -1,17 +1,18 @@
-"""Source-only SSM-DAN notebooks: one Stage-1 training, three evaluations of the same weights.
+"""Source-only SSM-DAN backbone notebooks: one training on the sources, evaluated without and with IM-TTA.
 
     python notebooks/make_source_only_notebooks.py
 
 Writes notebooks/<dataset>/ssm_dan-source_only_tta.ipynb (all subjects) for bcic2a, bcic2b,
 zhou2016 and openbmi, and notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S01-18 /
-S19-37 / S38-54.ipynb. Template: notebooks/<dataset>/ssm_dan-no_ra-no_da.ipynb.
+S19-37 / S38-54.ipynb. Template: notebooks/<dataset>/ssm_dan-no_ra-no_da.ipynb (environment and data cells).
 
 Each notebook
-1. trains `ssm_dan --variant no_ra,no_da`: the full network on the labeled sources only (no RA,
-   no Stage-1 domain adaptation; nothing of the target is seen before the test), and scores it
+1. trains `ssm_dan --variant source_only_tta`: the source-only backbone (SSMSourceOnly, the
+   paper's source-only model: no RA, no adaptation head, labeled sources only), and scores it
    - without IM-TTA (`no_tta_*`, access group G0, source-only), and
    - with IM-TTA offline on the whole evaluation session (`test_*`, G4);
-2. reloads those checkpoints and runs `--variant no_ra,no_da,online_tta`: the evaluation trials
+   IM-TTA updates only the gamma/beta of the backbone BatchNorm layers, with SSM-DAN's settings;
+2. reloads those checkpoints and runs `--variant source_only_tta,online_tta`: the evaluation trials
    one at a time in recording order (`test_*`: online IM-TTA, G2 zero-prior online;
    `no_tta_*`: the same stream with batch statistics only, no gradient step);
 3. prints accuracy, kappa, macro-F1 and the cost (parameters, MACs, training time, prediction and
@@ -35,27 +36,29 @@ def lines(text):
 
 def intro(dataset, subjects):
     part = '' if subjects == 'all' else f', subjects {subjects}'
-    return f"""# {NAMES[dataset]}: SSM-DAN source-only, without and with IM-TTA (seed {SEED}{part})
+    return f"""# {NAMES[dataset]}: SSM-DAN source-only backbone, without and with IM-TTA (seed {SEED}{part})
 
-**One Stage-1 training on the labeled sources only, three evaluations of the same weights.**
+**One training of the source-only backbone on the labeled sources, four evaluations of the same weights.**
 
 | Run | Evaluation | Target data used before the test | Access group |
 |---|---|---|---|
-| `ssm_dan-no_ra-no_da`, `no_tta_*` | frozen source model | none | G0 source-only |
-| `ssm_dan-no_ra-no_da`, `test_*` | IM-TTA offline on the whole evaluation session | none (the evaluation session itself) | G4 offline |
-| `ssm_dan-no_ra-no_da-online_tta`, `no_tta_*` | online, batch statistics of the last 8 trials, no update | none | G2 zero-prior online |
-| `ssm_dan-no_ra-no_da-online_tta`, `test_*` | online IM-TTA: trials one at a time in recording order, 1 step on the last 8 trials after each prediction | none | G2 zero-prior online |
+| `ssm_dan-source_only_tta`, `no_tta_*` | the source-only model as trained | none | G0 source-only |
+| `ssm_dan-source_only_tta`, `test_*` | IM-TTA offline on the whole evaluation session | none (the evaluation session itself) | G4 offline |
+| `ssm_dan-source_only_tta-online_tta`, `no_tta_*` | online, batch statistics of the last 8 trials, no update | none | G2 zero-prior online |
+| `ssm_dan-source_only_tta-online_tta`, `test_*` | online IM-TTA: trials one at a time in recording order, 1 step on the last 8 trials after each prediction | none | G2 zero-prior online |
 
-Stage 1 is `ssm_dan --variant no_ra,no_da`: the full SSM-DAN network trained on the labeled source
-subjects with Riemannian alignment off and Stage-1 domain adaptation off, the checkpoint chosen by
-source-validation accuracy. The online run reloads these checkpoints (`stage1_checkpoints`), so the
-three evaluations share the weights.
+The model is the paper's source-only network (`SSMSourceOnly`: SSM-DAN backbone + classifier; no RA,
+no AutoDIAL, no aligner, no domain head), trained on the labeled source subjects with the checkpoint
+chosen by source-validation accuracy. IM-TTA changes only the affine parameters (gamma, beta) of
+its BatchNorm layers, with SSM-DAN's IM-TTA settings (5 steps, lr 1e-4, diversity weight 1; online:
+window 8, 1 step). The online run reloads the checkpoints (`stage1_checkpoints`), so all
+evaluations share the weights.
 
 Recorded per target subject (`results/{dataset}/<run>/seed{SEED}/subjects/SXX.json`): accuracy, kappa,
 macro-F1 (also without IM-TTA), the logits of every evaluation trial in recording order
-(`predictions/SXX.npz`), parameters, MACs, Stage-1 training time, single-trial latency on CPU and GPU
+(`predictions/SXX.npz`), parameters, MACs, training time, single-trial latency on CPU and GPU
 (median, p95), Stage-2 time (offline: the whole adaptation; online: every prediction and every
-update, median and p95), peak GPU memory of Stage 1 and Stage 2, peak process memory, the code
+update, median and p95), peak GPU memory of training and of the evaluation, peak process memory, the code
 commit, GPU and CPU names. Checkpoints: `checkpoints/SXX.ckpt`.
 
 Runs on Kaggle (GPU T4 x2, **Internet on**). If the session ends before every fold is finished, run
@@ -66,7 +69,7 @@ finished folds are copied over and skipped.
 2. Get the code
 3. Python environment
 4. Data
-5. Stage 1 (source only) + offline evaluation, then online evaluation on the same checkpoints
+5. Source-only training + offline evaluation, then online evaluation on the same checkpoints
 6. Results per subject: accuracy, kappa, macro-F1
 7. Cost: parameters, MACs, time, latency, memory
 8. Tables for `seed_runs/add_run.py`
@@ -77,8 +80,8 @@ def settings(dataset, subjects):
     workers = "WORKERS = 3             # OpenBMI subjects built at the same time, if any must be built from raw data\n" \
         if dataset == 'openbmi' else ''
     return f"""DATASET = '{dataset}'
-TRAIN = ('ssm_dan', 'no_ra,no_da')               # Stage 1 on the sources only; no_tta = G0, test = offline IM-TTA (G4)
-ONLINE = ('ssm_dan', 'no_ra,no_da,online_tta')   # same checkpoints, online IM-TTA (G2)
+TRAIN = ('ssm_dan', 'source_only_tta')                  # source-only backbone; no_tta = G0, test = offline IM-TTA (G4)
+ONLINE = ('ssm_dan', 'source_only_tta,online_tta')      # same checkpoints, online IM-TTA (G2)
 EXPERIMENTS = [TRAIN, ONLINE]
 SUBJECTS = '{subjects}'        # 'all' | '3' | '1-4' | '1,5,9'
 SEED = {SEED}
@@ -90,11 +93,11 @@ BRANCH = 'main'
 """
 
 
-TRAIN_MD = """## 5. Stage 1 + offline evaluation, then online evaluation
+TRAIN_MD = """## 5. Training + offline evaluation, then online evaluation
 
 First `TRAIN` trains every pending fold (BCI IV and Zhou2016: all folds in one process on the first GPU;
 OpenBMI: one process per fold, one fold per GPU at a time) and scores it without and with offline IM-TTA.
-Then `ONLINE` loads each fold's checkpoint from `results/<dataset>/ssm_dan-no_ra-no_da/seed<k>/checkpoints`
+Then `ONLINE` loads each fold's checkpoint from `results/<dataset>/ssm_dan-source_only_tta/seed<k>/checkpoints`
 and runs the online stream (no training). Folds without a checkpoint yet are left for the next session.
 """
 
@@ -124,7 +127,7 @@ def launch_run(experiment, subjects, overrides):
 TRAIN_NAME = cfg.run_name(TRAIN[0], TRAIN[1].split(','))
 ONLINE_NAME = cfg.run_name(ONLINE[0], ONLINE[1].split(','))
 
-# 1. Stage 1 on the sources + no-TTA and offline IM-TTA scores
+# 1. Source-only training + no-TTA and offline IM-TTA scores
 launch_run(TRAIN, SUBJECTS, OVERRIDES)
 
 # 2. Online IM-TTA on the same checkpoints, for every fold that has one
@@ -133,7 +136,7 @@ ready = sorted(int(m.group(1)) for p in CHECKPOINTS.glob('S*.ckpt') if (m := re.
 ready = [s for s in TARGETS if s in ready]
 missing = [s for s in TARGETS if s not in ready]
 if missing:
-    print('No Stage-1 checkpoint yet (online run left for the next session):', missing)
+    print("No checkpoint yet (online run left for the next session):", missing)
 if ready:
     launch_run(ONLINE, ','.join(map(str, ready)), OVERRIDES + [f'stage1_checkpoints={CHECKPOINTS}'])
 
@@ -196,7 +199,7 @@ IM-TTA on the evaluation session. Online: per trial, the prediction (window forw
 COST_CODE = """ROWS = [
     ('parameters', 'param_count', 1, 0),
     ('MACs (M)', 'macs_m', 1, 2),
-    ('Stage 1 train (min/fold)', 'train_time_min', 1, 2),
+    ('train (min/fold)', 'train_time_min', 1, 2),
     ('CPU pred median (ms)', 'cpu_latency_median_ms', 1, 2),
     ('CPU pred p95 (ms)', 'cpu_latency_p95_ms', 1, 2),
     ('GPU pred median (ms)', 'gpu_latency_median_ms', 1, 2),
@@ -206,7 +209,7 @@ COST_CODE = """ROWS = [
     ('online pred p95 (ms)', 'online_predict_ms_p95', 1, 2),
     ('online update median (ms)', 'online_update_ms_median', 1, 2),
     ('online update p95 (ms)', 'online_update_ms_p95', 1, 2),
-    ('Stage 1 peak GPU (MB)', 'stage1_peak_gpu_mb', 1, 0),
+    ('training peak GPU (MB)', 'stage1_peak_gpu_mb', 1, 0),
     ('Stage 2 peak GPU (MB)', 'stage2_peak_gpu_mb', 1, 0),
     ('peak process RSS (MB)', 'peak_rss_mb', 1, 0),
 ]
@@ -244,7 +247,7 @@ for name in RECORDS:
             print(' '.join(cell if cell != '' else 'nan' for cell in row))
 """
 
-END_MD = """Checkpoints are in `results/<dataset>/ssm_dan-no_ra-no_da/seed<k>/checkpoints/`, the logits of every
+END_MD = """Checkpoints are in `results/<dataset>/ssm_dan-source_only_tta/seed<k>/checkpoints/`, the logits of every
 evaluation trial in each run's `predictions/`, the resolved configuration in `config.yaml`. On Kaggle,
 save a version of the notebook to keep `/kaggle/working`; attach that output to the next session to
 continue unfinished runs.

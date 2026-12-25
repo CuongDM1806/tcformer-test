@@ -4,6 +4,7 @@ import importlib
 MODELS = {
     "SSMDAN": ("ssm_dan.models.ssm_dan", "SSMDAN"),
     "SSMSourceOnly": ("ssm_dan.models.backbone", "SSMSourceOnly"),
+    "SSMSourceOnlyTTA": ("ssm_dan.models.source_tta", "SSMSourceOnlyTTA"),
     "EEGConformer": ("ssm_dan.models.baselines.eegconformer", "EEGConformer"),
     "ATCNet": ("ssm_dan.models.baselines.atcnet", "ATCNet"),
     "TCFormer": ("ssm_dan.models.baselines.tcformer", "TCFormer"),
