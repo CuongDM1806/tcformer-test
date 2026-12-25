@@ -1,3 +1,32 @@
+# E1 TR-SO: Transformer swap, source-only (3 seed)
+
+Backbone source-only của bài (`SSMSourceOnly`) với 5 khối SSM thay bằng 5 khối Transformer của TCFormer (GQA 4/2 head, RoPE, MLP GELU, dropout 0.4, drop-path tới 0.25); stem, TCN, gộp 0.5 × (bước cuối + trung bình), trọng số nhóm, config train giữ nguyên, nên TR-SO chỉ khác SSM-SO ở khối giữa (`ssm_dan --variant tr_source_only`, model `TRSourceOnly`). Không RA, không target, không TTA (G0). Cần GPU (T4 x2) và bật Internet. Kết quả ở `results/<bộ>/ssm_dan-tr_source_only/seed<k>/`.
+
+- [bcic2a ssm_dan-tr_source_only_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_seed0.ipynb)
+- [bcic2a ssm_dan-tr_source_only_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_seed1.ipynb)
+- [bcic2a ssm_dan-tr_source_only_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_seed2.ipynb)
+- [bcic2b ssm_dan-tr_source_only_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_seed0.ipynb)
+- [bcic2b ssm_dan-tr_source_only_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_seed1.ipynb)
+- [bcic2b ssm_dan-tr_source_only_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_seed2.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_seed0.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_seed1.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_seed2.ipynb)
+
+OpenBMI, mỗi seed chia 4 khoảng subject:
+
+- [openbmi ssm_dan-tr_source_only_seed0_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed0_S01-12.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed0_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed0_S13-24.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed0_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed0_S25-36.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed0_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed0_S37-54.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed1_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed1_S01-12.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed1_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed1_S13-24.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed1_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed1_S25-36.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed1_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed1_S37-54.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed2_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed2_S01-12.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed2_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed2_S13-24.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed2_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed2_S25-36.ipynb)
+- [openbmi ssm_dan-tr_source_only_seed2_S37-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_seed2_S37-54.ipynb)
+
 # Source-only backbone + IM-TTA offline và online, seed 0
 
 Mỗi notebook train model source-only của bài (`SSMSourceOnly`: backbone + lớp phân loại, không RA, không head thích nghi; `ssm_dan --variant source_only_tta`) chỉ trên source, rồi chấm cùng trọng số: không TTA (G0), IM-TTA offline trên cả phiên eval (G4), IM-TTA online từng trial (G2, nạp lại checkpoint vừa train). IM-TTA chỉ cập nhật γ/β của BatchNorm, cùng thiết lập với SSM-DAN. Ghi accuracy, kappa, macro-F1, logits từng trial, params, MACs, thời gian train, latency dự đoán CPU/GPU (median, p95), thời gian IM-TTA offline, thời gian dự đoán và cập nhật online (median, p95), bộ nhớ đỉnh, commit. Cần GPU (T4 x2) và bật Internet. Đổi `SEED` trong ô Settings để chạy seed khác.

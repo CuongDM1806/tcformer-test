@@ -99,6 +99,16 @@ variants:
     domain_adaptation: false
     evaluate_without_im_tta: true
     preprocessing: {riemannian_alignment: false}
+  tr_source_only:
+    description: >-
+      E1 Transformer swap, source-only: the source-only backbone with its SSM blocks replaced by the
+      TCFormer transformer encoder (settings of tcformer.yaml); stem, TCN head, pooling and classifier
+      unchanged, so it differs from source_only only in the sequence block
+    model: TRSourceOnly
+    domain_adaptation: false
+    evaluate_without_im_tta: false
+    preprocessing: {riemannian_alignment: false}
+    model_kwargs: {q_heads: 4, kv_heads: 2, trans_depth: 5, trans_dropout: 0.4}
   source_only_head:
     description: >-
       source-only training of the full SSM-DAN network (adaptation head kept but inactive);

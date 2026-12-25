@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 SSM_DAN = [
     ('ssm_dan', '', 'SSM-DAN (also scores the same weights without IM-TTA: Stage-1 UDA)'),
     ('ssm_dan', 'source_only', 'SSM-DAN ablation: source-only backbone'),
+    ('ssm_dan', 'tr_source_only', 'E1 Transformer swap: source-only backbone with the TCFormer transformer encoder in place of the SSM blocks'),
     ('ssm_dan', 'no_ra', 'SSM-DAN ablation: without Riemannian alignment'),
     ('ssm_dan', 'no_da', 'SSM-DAN ablation: without Stage-1 domain adaptation (IM-TTA only)'),
     ('ssm_dan', 'no_ra,no_da', 'SSM-DAN ablation: without RA and Stage-1 domain adaptation (IM-TTA kept)'),
