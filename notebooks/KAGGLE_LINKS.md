@@ -45,6 +45,7 @@ OpenBMI chia 3 khoảng subject (cùng thư mục kết quả, gộp được):
 - [ssm_dan-source_only_tta_seed0_S01-18](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S01-18.ipynb)
 - [ssm_dan-source_only_tta_seed0_S19-37](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S19-37.ipynb)
 - [ssm_dan-source_only_tta_seed0_S38-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S38-54.ipynb)
+- [ssm_dan-source_only_tta_seed0_S37](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-source_only_tta_seed0_S37.ipynb) (chạy bù S37: bản S19-37 hết giờ trước S37)
 
 # Link Kaggle: online IM-TTA (so sánh với T-TIME, BFT)
 
