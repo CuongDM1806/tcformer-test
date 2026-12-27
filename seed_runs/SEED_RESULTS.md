@@ -14,9 +14,9 @@ bcic2b    ███████████████████░  94.1%  (
   ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ░░░░░░░░░░  0/9 chưa chạy       s2 ░░░░░░░░░░  0/9 chưa chạy
 zhou2016  ███████████████████░  94.1%  (48/51 model×seed đủ)
   ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
-openbmi   ███████████████████░  92.6%  (47/51 model×seed đủ)
+openbmi   ███████████████████░  93.0%  (47/51 model×seed đủ)
   eegencoder                s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ██████████ 54/54 đủ              s2 ██████████ 54/54 đủ
-  ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ██░░░░░░░░ 12/54 thiếu S1-12,25-54
+  ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ████░░░░░░ 24/54 thiếu S25-54
 ```
 
 ## Tổng hợp — bcic2a (mean ± std qua các seed, ddof=1)
@@ -88,7 +88,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | ssm_dan-no_ra-no_da | 0,1,2 | 83.16 ± 0.25 | 0.663 ± 0.005 | 80.18 ± 0.46 | 68.16 ± 0.36 | 23.28 ± 0.77 | 139.4 |
 | ssm_dan-no_ra | 0,1,2 | 83.46 ± 0.19 | 0.669 ± 0.004 | 82.02 ± 0.42 | 108.78 ± 0.79 | 24.68 ± 2.17 | 139.6 |
 | ssm_dan-per_session_ra | 0,1,2 | 83.62 ± 0.40 | 0.672 ± 0.008 | 83.52 ± 0.45 | 109.93 ± 1.38 | 24.22 ± 2.00 | 139.6 |
-| ssm_dan-tr_source_only | — | chưa đủ subject (s2: 12/54) |  |  |  |  | — |
+| ssm_dan-tr_source_only | — | chưa đủ subject (s2: 24/54) |  |  |  |  | — |
 
 Thời gian/latency phụ thuộc máy chạy từng seed (Kaggle), chỉ nên so sánh thô. (n=k): chỉ k seed có cột đó.
 Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng không có bước InfoMax (BN vẫn dùng thống kê cửa sổ 8 trial target), khác no_tta_acc của run offline (BN dùng thống kê source).
@@ -1830,12 +1830,24 @@ test_acc (%) theo subject:
 
 | seed | n | test_acc | test_kappa | test_macro_f1 | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | param_count | macs_m | cpu_latency_ms | cpu_latency_median_ms | cpu_latency_p95_ms | gpu_latency_median_ms | gpu_latency_p95_ms | test_time_s | stage1_peak_gpu_mb | stage2_peak_gpu_mb | peak_rss_mb |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 12 | 78.83 ± 11.77 | 0.577 ± 0.235 | 0.78 ± 0.13 | 77.58 ± 8.97 | 0.552 ± 0.179 | 82.79 ± 0.52 | 66.98 ± 0.35 | 134760.00 ± 0.00 | 98.31 ± 0.00 | 32.32 ± 2.37 | 32.08 ± 2.33 | 36.89 ± 3.64 | 8.72 ± 0.19 | 10.96 ± 1.38 | 0.31 ± 0.01 | 1359.73 ± 0.00 | 1826.42 ± 0.00 | 4858.84 ± 49.77 |
+| 2 | 24 | 79.83 ± 10.26 | 0.597 ± 0.205 | 0.79 ± 0.11 | 78.27 ± 8.80 | 0.565 ± 0.176 | 82.75 ± 0.52 | 66.44 ± 0.90 | 134760.00 ± 0.00 | 98.31 ± 0.00 | 31.56 ± 3.59 | 31.22 ± 3.61 | 36.17 ± 4.75 | 8.60 ± 0.21 | 10.81 ± 1.10 | 0.31 ± 0.01 | 1359.72 ± 0.00 | 1826.42 ± 0.00 | 4859.79 ± 49.77 |
 
 test_acc (%) theo subject:
 
 | subject | s2 |
 |---|---|
+| 1 | 76.00 |
+| 2 | 77.00 |
+| 3 | 98.00 |
+| 4 | 85.00 |
+| 5 | 85.00 |
+| 6 | 90.00 |
+| 7 | 78.00 |
+| 8 | 86.00 |
+| 9 | 81.00 |
+| 10 | 74.00 |
+| 11 | 64.00 |
+| 12 | 76.00 |
 | 13 | 69.00 |
 | 14 | 70.00 |
 | 15 | 86.00 |
