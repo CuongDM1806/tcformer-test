@@ -1,3 +1,4 @@
 model,dataset,seed,macro_f1
 ssm_dan,bcic2b,2,84.16
 ssm_dan,zhou2016,1,83.35
+ssm_dan,bcic2b,0,84.06

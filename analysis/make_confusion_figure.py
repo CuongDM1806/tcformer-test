@@ -2,19 +2,22 @@
 
 Writes a standalone TikZ file next to the paper's other figures and compiles it
 to PDF. Each matrix is row-normalised per target subject and then averaged over
-subjects, so its diagonal equals the mean class recall reported in the text.
+subjects, then averaged over seeds 0-2.
 
     python3 analysis/make_confusion_figure.py
 """
 from pathlib import Path
 from statistics import mean
+import csv
 import subprocess
 
 from holm_tables import ACC
-from extra_metrics import CLASSES, CONFMAT_PCT, counts_from_percent, recall_f1
+from extra_metrics import CLASSES
 
 FIGURE_DIR = Path(__file__).resolve().parents[1] / "docs/elsevier_bspc_template/original/elsarticle/figures"
 NAME = "classwise_confusion"
+SEED_CSV = Path(__file__).resolve().parent / "confmat_seeds/confmat_pct.csv"
+CSV_NAME = {"BCI IV-2a": "bcic2a", "BCI IV-2b": "bcic2b", "Zhou2016": "zhou2016"}
 
 # Common class order and display names across the three panels.
 ORDER = ["hand(L)", "hand(R)", "feet", "tongue"]
@@ -38,17 +41,37 @@ def colour(value):
     return "".join(f"{v:02X}" for v in RAMP[-1][1])
 
 
+def seed_matrices(dataset):
+    """Row-normalised matrices (%) of seeds 0, 1 and 2 in the dataset's class order,
+    stored as subject_id "all" (subject-averaged) in confmat_seeds/confmat_pct.csv.
+    """
+    classes = CLASSES[dataset]
+    table = {}
+    with open(SEED_CSV, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["model"] == "ssm_dan" and r["dataset"] == CSV_NAME[dataset] and r["subject_id"] == "all":
+                table[(int(r["seed"]), r["true_class"], r["pred_class"])] = float(r["pct"])
+    mats = [[[table[(seed, a, b)] for b in classes] for a in classes] for seed in (0, 1, 2)]
+    return mats
+
+
+def macro_f1(m):
+    """Macro-F1 (%) of a row-normalised matrix, classes being balanced."""
+    k = len(m)
+    f1 = []
+    for c in range(k):
+        rec = m[c][c] / 100
+        prec = m[c][c] / sum(m[r][c] for r in range(k))
+        f1.append(2 * prec * rec / (prec + rec))
+    return 100 * mean(f1)
+
+
 def mean_matrix(dataset):
     classes = CLASSES[dataset]
     perm = [classes.index(c) for c in ORDER if c in classes]
-    rows, f1s = [], []
-    for pct, acc in zip(CONFMAT_PCT[dataset], ACC[dataset]["SSM-DAN"]):
-        cm = counts_from_percent(pct, acc)
-        f1s.append(mean(recall_f1(cm)[1]))
-        rows.append([[100 * cm[i][j] / sum(cm[i]) for j in perm] for i in perm])
-    k = len(perm)
-    avg = [[mean(r[i][j] for r in rows) for j in range(k)] for i in range(k)]
-    return [classes[i] for i in perm], avg, mean(f1s)
+    mats = seed_matrices(dataset)
+    avg = [[mean(m[i][j] for m in mats) for j in perm] for i in perm]
+    return [classes[i] for i in perm], avg, mean(macro_f1(m) for m in mats) / 100
 
 
 def panel(x0, dataset):

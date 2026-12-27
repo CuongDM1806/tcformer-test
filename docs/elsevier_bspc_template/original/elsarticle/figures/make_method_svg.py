@@ -32,14 +32,17 @@ VI_TEXT = {
     'Grouped 1×1 conv (4 × K)': 'Grouped conv 1×1 (4 × K)', 'Weighted group sum': 'Tổng có trọng số',
     'Discriminator': 'Phân biệt miền', 'Riemannian alignment': 'Căn chỉnh Riemann',
     'Backbone (a)': 'Xương sống (a)', 'Adaptation head (b)': 'Đầu thích ứng (b)',
-    'Stage 1 · training': 'Giai đoạn 1 · huấn luyện', 'Stage 2 · IM-TTA': 'Giai đoạn 2 · IM-TTA',
+    'Stage 1 · training': 'Giai đoạn 1 · huấn luyện', 'Stage 2 · IM-TTA (offline or online)': 'Giai đoạn 2 · IM-TTA (ngoại tuyến hoặc trực tuyến)',
     'all weights trained': 'học mọi trọng số', 'all weights and α': 'mọi trọng số và α',
     'only BN γ, β updated': 'chỉ cập nhật BN γ, β', 'AutoDIAL stats re-estimated': 'ước lượng lại AutoDIAL',
     'update': 'cập nhật', '×5 steps': '×5 bước', 'weights': 'trọng số',
     'source': 'nguồn', 'target': 'đích', 'loss': 'mất mát', 'TTA update': 'cập nhật TTA',
     'Two-stage adaptation': 'Thích ứng hai giai đoạn', '(a) SSM-DAN backbone': '(a) Mạng xương sống SSM-DAN',
     '(b) Adaptation head': '(b) Đầu thích ứng', 'Stage-1 objective': 'Hàm mục tiêu Giai đoạn 1',
-    '64-dim feature': 'đặc trưng 64 chiều', '64 = 4 groups': '64 = 4 nhóm', '× 16 channels': '× 16 kênh',
+    '64-dim feature': 'đặc trưng 64 chiều',
+    'Normalize': 'Chuẩn hóa', 'Shared scale γ and shift β': 'Co giãn γ và dịch β dùng chung',
+    'Ordinary layer': 'Lớp thông thường', 'BatchNorm (updated by IM-TTA)': 'BatchNorm (IM-TTA cập nhật)',
+    'AutoDIAL (domain-specific)': 'AutoDIAL (riêng theo miền)', 'Adversarial branch, losses': 'Nhánh đối kháng, hàm mất mát', '64 = 4 groups': '64 = 4 nhóm', '× 16 channels': '× 16 kênh',
 }
 VI_SIDE = {
     ('Multi-scale', 'temporal'): ['Thời gian', 'đa thang đo'], ('Spatial', 'filtering'): ['Lọc', 'không gian'],
@@ -50,21 +53,23 @@ VI_SIDE = {
 _fonts = {}
 
 INK, MUTE = '#1F2933', '#6B7684'
+# Colour encodes the role of a block in adaptation, not its layer type:
+# neutral = ordinary layer, teal = Riemannian alignment, green = BatchNorm adapted
+# by IM-TTA, purple = AutoDIAL (domain-specific statistics), red = adversarial
+# branch and losses; blue/orange mark source/target data.
+NEUTRAL = ('#5B6B82', '#E3EAF3')
 COL = {  # stroke, block fill
     'src': ('#2F6DB5', '#CFE0F5'),
     'tgt': ('#D9822B', '#FADDBA'),
     'ra': ('#1F8A8A', '#C0E6E2'),
-    'bb': ('#4E5967', '#E0E4EA'),
-    'conv': ('#2F62A0', '#C9DAF1'),
-    'norm': ('#5F6B7A', '#DADFE6'),
-    'pool': ('#2E8A80', '#C0E4DD'),
-    'attn': ('#B86E1F', '#F6D6AC'),
-    'ssm': ('#3346AD', '#CBD1F3'),
-    'da': ('#8338A8', '#E4CFF3'),
-    'cls': ('#2F3B4C', '#E6E9EE'),
+    'bb': ('#4E5967', '#E3EAF3'),
+    'conv': NEUTRAL, 'norm': NEUTRAL, 'pool': NEUTRAL, 'attn': NEUTRAL, 'ssm': NEUTRAL, 'cls': NEUTRAL,
+    'bn': ('#2E8B57', '#DDF2E5'),
+    'da': ('#8338A8', '#E9D8F5'),
     'loss': ('#C0392B', '#F8D2CE'),
     'tta': ('#2E8B57', '#E4F5EB'),
 }
+LABEL_INK = '#4E5967'                      # module names and brackets
 
 out = []
 
@@ -305,8 +310,8 @@ SECTION_START = len(out)
 
 # ============================ (a) SSM backbone ============================
 CXA = 414
-SW, SH, SG = 464, 48, 6                    # bar width, height, gap
-MOD_GAP = 42
+SW, SH, SG = 464, 48, 12                   # bar width, height, gap
+MOD_GAP = 54
 BRACKET_X = CXA - SW / 2 - 14
 NAME_X = BRACKET_X - 10
 SHORTCUT_X = CXA + SW / 2 + 22
@@ -327,8 +332,8 @@ def stack(items, w=SW, cx=CXA):
 
 def module(names, kind, items):
     top, bottom = stack(items)
-    bracket(BRACKET_X, top, bottom, COL[kind][0], 'mod_' + items[0][2])
-    side_label(NAME_X, (top + bottom) / 2, names, COL[kind][0])
+    bracket(BRACKET_X, top, bottom, LABEL_INK, 'mod_' + items[0][2])
+    side_label(NAME_X, (top + bottom) / 2, names, LABEL_INK)
 
 
 def link(label=None):
@@ -359,7 +364,7 @@ for bx, k in zip(bxs, (20, 32, 64)):
     group(f'conv_1x{k}')
     rect(bx - BW_ / 2, br_top, BW_, BH_, COL['conv'][0], COL['conv'][1], rx=9, width=2.6)
     text(bx, br_top + 27, f'Conv 1×{k}', fit(f'Conv 1×{k}', BW_ - 12, 24), True, INK)
-    text(bx, br_top + 51, 'BN', 20, True, MUTE)
+    text(bx, br_top + 51, 'BN', 20, True, COL['bn'][0])
     end()
 merge_y = br_top + BH_ + 22
 for bx in bxs:
@@ -368,14 +373,14 @@ line([(bxs[0], merge_y), (bxs[-1], merge_y)], COL['bb'][0])
 cat_y = merge_y + 44
 big_arrow([(CXA, merge_y), (CXA, cat_y - 19)], COL['bb'][0])
 op(CXA, cat_y, 'concat')
-bracket(BRACKET_X, br_top, cat_y + 17, COL['conv'][0], 'mod_multiscale')
-side_label(NAME_X, (br_top + cat_y) / 2, ['Multi-scale', 'temporal'], COL['conv'][0])
+bracket(BRACKET_X, br_top, cat_y + 17, LABEL_INK, 'mod_multiscale')
+side_label(NAME_X, (br_top + cat_y) / 2, ['Multi-scale', 'temporal'], LABEL_INK)
 y = cat_y + 17
 link('96 × C × T')
 
 module(['Spatial', 'filtering'], 'conv', [
     ('conv', 'Depthwise conv  C×1', 'spatial_dwconv'),
-    ('norm', 'BN · ELU', 'spatial_bn'),
+    ('bn', 'BN · ELU', 'spatial_bn'),
     ('pool', 'AvgPool  1×8', 'spatial_pool'),
     ('conv', 'Grouped conv  1×1', 'spatial_reduce'),
 ])
@@ -383,7 +388,7 @@ link('48 × T/8')
 
 module(['Grouped', 'temporal'], 'conv', [
     ('conv', 'Grouped conv  1×16', 'gt_conv'),
-    ('norm', 'BN · ELU', 'gt_bn'),
+    ('bn', 'BN · ELU', 'gt_bn'),
     ('attn', 'Group attention', 'gt_attn'),
     ('pool', 'AvgPool  1×7', 'gt_pool'),
 ])
@@ -409,20 +414,20 @@ ssm_top, ssm_bottom = stack([('norm', 'LayerNorm', 'ssm_ln'), ('ssm', 'Linear', 
 plus_y = ssm_bottom + 56
 big_arrow([(CXA, ssm_bottom + 3), (CXA, plus_y - 18)], COL['bb'][0])
 res_x = CXA - INNER / 2 - 16
-big_arrow([(CXA, node_y), (res_x, node_y), (res_x, plus_y), (CXA - 18, plus_y)], COL['ssm'][0])
-dot(CXA, node_y, COL['ssm'][0])
-op(CXA, plus_y, '+', COL['ssm'][0], r=15)
+big_arrow([(CXA, node_y), (res_x, node_y), (res_x, plus_y), (CXA - 18, plus_y)], LABEL_INK)
+dot(CXA, node_y, LABEL_INK)
+op(CXA, plus_y, '+', LABEL_INK, r=15)
 rep_x = CXA + INNER / 2 + 30
 mid_rep = (node_y + plus_y) / 2
-bracket(rep_x, node_y, mid_rep - 24, COL['ssm'][0], 'rep_top')
-bracket(rep_x, mid_rep + 24, plus_y + 15, COL['ssm'][0], 'rep_bottom')
-text(rep_x, mid_rep + 9, '×N', 26, True, COL['ssm'][0])
+bracket(rep_x, node_y, mid_rep - 24, LABEL_INK, 'rep_top')
+bracket(rep_x, mid_rep + 24, plus_y + 15, LABEL_INK, 'rep_bottom')
+text(rep_x, mid_rep + 9, '×N', 26, True, LABEL_INK)
 y = plus_y + 15 + 32
 big_arrow([(CXA, plus_y + 17), (CXA, y - 3)], COL['bb'][0])
 bar(CXA, y, SW, SH, 'conv', '1×1 conv · SiLU  (reduce)', 'reduce')
 y += SH
-bracket(BRACKET_X, seq_top, y, COL['ssm'][0], 'mod_sequence')
-side_label(NAME_X, (seq_top + y) / 2, ['Selective', 'SSM', 'encoder'], COL['ssm'][0])
+bracket(BRACKET_X, seq_top, y, LABEL_INK, 'mod_sequence')
+side_label(NAME_X, (seq_top + y) / 2, ['Selective', 'SSM', 'encoder'], LABEL_INK)
 
 # concatenation with the CNN shortcut
 cat2 = y + 56
@@ -437,8 +442,8 @@ link('64 × T/56')
 head_top = y
 stack([('conv', 'Residual causal conv  d=1', 'tcn_block1'),
        ('conv', 'Residual causal conv  d=2', 'tcn_block2')])
-bracket(BRACKET_X, head_top, y, COL['conv'][0], 'mod_head')
-side_label(NAME_X, (head_top + y) / 2, ['Temporal', 'head'], COL['conv'][0])
+bracket(BRACKET_X, head_top, y, LABEL_INK, 'mod_head')
+side_label(NAME_X, (head_top + y) / 2, ['Temporal', 'head'], LABEL_INK)
 # TCN output: the temporal-MMD branch leaves here, then the trial feature f
 tap_y = y + 34
 line([(CXA, y + 2), (CXA, tap_y)], COL['bb'][0])
@@ -465,8 +470,6 @@ end()
 shape_label(CXH + 162, y + 24, '64 = 4 groups')
 shape_label(CXH + 162, y + 48, '× 16 channels')
 y += 54
-big_arrow([(CXH, y + 3), (CXH, y + 50)], COL['bb'][0])
-y += 53
 
 
 def hstack(items, w=HW_):
@@ -479,12 +482,36 @@ def hstack(items, w=HW_):
     return top, y
 
 
-d_top_, d_bottom_ = hstack([('norm', 'Batch moments: source, target', 'dial_moments'),
-                            ('da', 'Mix: α · target + (1 − α) · source', 'dial_mix'),
-                            ('norm', 'Standardize per domain', 'dial_std'),
-                            ('norm', 'Shared affine  w, b', 'dial_affine')])
-bracket(H_BRACKET_X, d_top_, d_bottom_, COL['da'][0], 'mod_autodial')
-side_label(H_NAME_X, (d_top_ + d_bottom_) / 2, ['AutoDIAL', 'normalization'], COL['da'][0])
+# AutoDIAL: source and target lanes normalized with their own moments, then a shared affine
+LANE_W, LANE_H = (HW_ - 28) / 2, 74
+lane_x = {'src': CXH - LANE_W / 2 - 14, 'tgt': CXH + LANE_W / 2 + 14}
+fork_y = y + 24
+d_top_ = fork_y + 46
+line([(CXH, y + 2), (CXH, fork_y)], COL['bb'][0])
+for k, label, stats in (('src', 'source', 'μ_{s}, σ_{s}'), ('tgt', 'target', 'μ_{α}, σ_{α}')):
+    lx_ = lane_x[k]
+    big_arrow([(CXH, fork_y), (lx_, fork_y), (lx_, d_top_ - 3)], COL[k][0])
+    text(lx_ + (-12 if k == 'src' else 12), fork_y + 30, label, 20, True, COL[k][0],
+         anchor='end' if k == 'src' else 'start')
+    group(f'dial_norm_{k}')
+    rect(lx_ - LANE_W / 2, d_top_, LANE_W, LANE_H, COL['da'][0], COL['da'][1], rx=9, width=2.6)
+    text(lx_, d_top_ + 31, 'Normalize', 23, True, INK)
+    text(lx_, d_top_ + 60, stats, 23, True, COL['da'][0], italic=True)
+    end()
+y = d_top_ + LANE_H
+text(CXH, y + 34, 'μ_{α} = α μ_{t} + (1 − α) μ_{s}', 21, False, MUTE, italic=True)
+merge_y = y + 54
+aff_top = merge_y + 30
+for k in ('src', 'tgt'):
+    line([(lane_x[k], y + 2), (lane_x[k], merge_y)], COL[k][0])
+line([(lane_x['src'], merge_y), (lane_x['tgt'], merge_y)], COL['bb'][0])
+big_arrow([(CXH, merge_y), (CXH, aff_top - 3)], COL['bb'][0])
+y = aff_top
+bar(CXH, y, HW_, SH, 'da', 'Shared scale γ and shift β', 'dial_affine')
+y += SH
+d_bottom_ = y
+bracket(H_BRACKET_X, d_top_, d_bottom_, LABEL_INK, 'mod_autodial')
+side_label(H_NAME_X, (d_top_ + d_bottom_) / 2, ['AutoDIAL', 'normalization'], LABEL_INK)
 
 al_node = y + 30
 al_top = al_node + 36
@@ -492,17 +519,17 @@ line([(CXH, y + 2), (CXH, al_node)], COL['bb'][0])
 big_arrow([(CXH, al_node), (CXH, al_top - 3)], COL['bb'][0])
 y = al_top
 AL_W = HW_ - 60
-a_top, a_bottom = hstack([('norm', 'LayerNorm', 'al_ln1'), ('da', 'Linear  64 → 128', 'al_fc1'),
-                          ('norm', 'GELU · Dropout', 'al_act'), ('da', 'Linear  128 → 64', 'al_fc2'),
-                          ('norm', 'LayerNorm', 'al_ln2'), ('da', '× s  (learned scale)', 'al_scale')], w=AL_W)
+a_top, a_bottom = hstack([('norm', 'LayerNorm', 'al_ln1'), ('norm', 'Linear  64 → 128', 'al_fc1'),
+                          ('norm', 'GELU · Dropout', 'al_act'), ('norm', 'Linear  128 → 64', 'al_fc2'),
+                          ('norm', 'LayerNorm', 'al_ln2'), ('norm', '× s  (learned scale)', 'al_scale')], w=AL_W)
 al_plus = a_bottom + 56
 big_arrow([(CXH, a_bottom + 3), (CXH, al_plus - 18)], COL['bb'][0])
 res_xh = CXH - AL_W / 2 - 16
-big_arrow([(CXH, al_node), (res_xh, al_node), (res_xh, al_plus), (CXH - 18, al_plus)], COL['da'][0])
-dot(CXH, al_node, COL['da'][0])
-op(CXH, al_plus, '+', COL['da'][0], r=15)
-bracket(H_BRACKET_X, al_node, al_plus + 15, COL['da'][0], 'mod_aligner')
-side_label(H_NAME_X, (al_node + al_plus) / 2, ['Residual', 'aligner'], COL['da'][0])
+big_arrow([(CXH, al_node), (res_xh, al_node), (res_xh, al_plus), (CXH - 18, al_plus)], LABEL_INK)
+dot(CXH, al_node, LABEL_INK)
+op(CXH, al_plus, '+', LABEL_INK, r=15)
+bracket(H_BRACKET_X, al_node, al_plus + 15, LABEL_INK, 'mod_aligner')
+side_label(H_NAME_X, (al_node + al_plus) / 2, ['Residual', 'aligner'], LABEL_INK)
 
 # three parallel branches on the aligned features
 STEP = 160
@@ -516,8 +543,8 @@ text(CXH + 14, bus_y - 12, 'f′_{s}, f′_{t}', 24, True, INK, anchor='start', 
 # classifier
 y = bus_y + 70
 big_arrow([(CXH, bus_y), (CXH, y - 3)], COL['bb'][0])
-text(CXH - CLS_W / 2, y - 12, 'Classifier', 22, True, COL['cls'][0], anchor='start')
-c_top, c_bottom = hstack([('conv', 'Grouped 1×1 conv (4 × K)', 'cls_conv'),
+text(CXH - CLS_W / 2, y - 12, 'Classifier', 22, True, LABEL_INK, anchor='start')
+c_top, c_bottom = hstack([('cls', 'Grouped 1×1 conv (4 × K)', 'cls_conv'),
                           ('cls', 'Weighted group sum', 'cls_sum')], w=CLS_W)
 yhat_y = c_bottom + 64
 big_arrow([(CXH, c_bottom + 3), (CXH, yhat_y - 28)], COL['bb'][0])
@@ -567,8 +594,10 @@ else:
     tmmd_route = [(TMMD_X + 64, tap_y), (gx, tap_y), (gx, obj_mid), (OBJ_X0 - 8, obj_mid)]
 big_arrow(tmmd_route, COL['loss'][0], dashed=True)
 
+AB_BOTTOM = TOP_BOTTOM + 8
+
 # ============================ (c) two stages, horizontal ============================
-C_TOP = TOP_BOTTOM + 24
+C_TOP = AB_BOTTOM + 24
 CX0, CX1 = 16, 1484
 FH_ = 76                                       # flow block height
 
@@ -587,7 +616,7 @@ def fblock(x0, w, top, kind, title, sub=None, name='fblock', sub_color=None):
 
 
 # column positions shared by both stage rows
-GAP_C = 58
+GAP_C = 72
 COLS_C = {}
 xx = 250
 for key, w in (('ra', 250), ('bb', 250), ('head', 290)):
@@ -636,7 +665,7 @@ S1_TOP = C_TOP + 84
 s1_loop_y = S1_TOP + 30
 s1_top, s1_mid = stage_row(S1_TOP + 58, 'loss', 'Stage 1 · training',
                            [('src', 'X_{s}, y_{s}'), ('tgt', 'X_{t}')],
-                           'all weights trained', 'bb', 'all weights and α', 'da', 'ŷ', 'ℒ_{total}', 140, 'stage1')
+                           'all weights trained', 'bb', 'all weights and α', 'bb', 'ŷ', 'ℒ_{total}', 140, 'stage1')
 S1_BOTTOM = s1_top + FH_ + 22
 # update loop above the blocks
 big_arrow([(LOSS_X, s1_mid - 21), (LOSS_X, s1_loop_y), (center_c('bb'), s1_loop_y), (center_c('bb'), s1_top - 3)],
@@ -645,14 +674,14 @@ big_arrow([(center_c('head'), s1_loop_y), (center_c('head'), s1_top - 3)], COL['
 text(LOSS_X - 12, s1_loop_y - 10, 'update', 22, True, COL['loss'][0], anchor='end')
 
 # Stage 2
-S2_TOP = S1_BOTTOM + 70
-s2_top, s2_mid = stage_row(S2_TOP + 22, 'tta', 'Stage 2 · IM-TTA', [('tgt', 'X_{t}')],
+S2_TOP = S1_BOTTOM + 90
+s2_top, s2_mid = stage_row(S2_TOP + 46, 'tta', 'Stage 2 · IM-TTA (offline or online)', [('tgt', 'X_{t}')],
                            'only BN γ, β updated', 'tta', 'AutoDIAL stats re-estimated', 'tta', 'ŷ_{t}', 'ℒ_{IM}', 112,
                            'stage2')
 s2_loop_y = s2_top + FH_ + 30
 big_arrow([(LOSS_X, s2_mid + 21), (LOSS_X, s2_loop_y), (center_c('bb'), s2_loop_y), (center_c('bb'), s2_top + FH_ + 3)],
           COL['tta'][0], dashed=True)
-text(LOSS_X - 12, s2_loop_y + 28, '×5 steps', 22, True, COL['tta'][0], anchor='end')
+text(LOSS_X - 12, s2_loop_y + 28, 'update', 22, True, COL['tta'][0], anchor='end')
 S2_BOTTOM = s2_loop_y + 44
 
 # trained weights from Stage 1 to Stage 2
@@ -666,7 +695,7 @@ del out[frame_c_at:]
 C_BOTTOM = S2_BOTTOM + 24
 frame(CX0, C_TOP, CX1, C_BOTTOM, PANEL_TINT['panel_c'], 'Two-stage adaptation', 'panel_c')
 for top_, bottom_, kind, tag in ((S1_TOP, S1_BOTTOM, 'loss', 'Stage 1 · training'),
-                                 (S2_TOP, S2_BOTTOM, 'tta', 'Stage 2 · IM-TTA')):
+                                 (S2_TOP, S2_BOTTOM, 'tta', 'Stage 2 · IM-TTA (offline or online)')):
     stroke = COL[kind][0]
     if VI:
         tag = VI_TEXT.get(tag, tag)
@@ -717,5 +746,5 @@ def write_svg(file_name, y0, y1):
 # full figure for editing in Figma, plus the two paper figures: (a)+(b) and (c)
 target = Path(sys.argv[1])
 write_svg(target, 0, H)
-write_svg(target.with_name(target.stem + '_ab.svg'), 0, TOP_BOTTOM + 16)
+write_svg(target.with_name(target.stem + '_ab.svg'), 0, AB_BOTTOM + 8)
 write_svg(target.with_name(target.stem + '_c.svg'), C_TOP - 16, H)
