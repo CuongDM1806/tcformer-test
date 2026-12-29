@@ -13,6 +13,12 @@ data, training and result cells). Writes notebooks/<dataset>-seeds/<run>_seed<k>
 
 Training and offline scoring keep the offline preprocessing; online scores on Zhou2016 and OpenBMI read
 the evaluation session preprocessed causally (``causal_online_test``, ssm_dan.data.causal).
+
+Folds already trained are not trained again: the Stage-1 checkpoints of the earlier runs in ``REUSE``
+(``results/<dataset>/<run>/seed<k>/checkpoints`` in any attached input, e.g. the Kaggle Dataset of saved
+checkpoints or an earlier notebook output) are scored offline and online; only folds without one are trained.
+``SKIP``: notebooks not written because their results exist (BCI IV-2a seed 0 source-only, offline and
+online: no filtering on BCI IV, so the earlier online score stands).
 """
 import copy
 import json
@@ -31,6 +37,12 @@ RUNS = {
         parts=('1-14', '15-28', '29-41', '42-54'),
         label='E1 SSM-SO / SSM-ZON: one source-only training, scored without IM-TTA, offline and online'),
 }
+REUSE = {
+    'ssm_dan-offline_online': ['ssm_dan', 'ssm_dan-offline_online'],
+    'ssm_dan-source_only_tta-offline_online': ['ssm_dan-source_only', 'ssm_dan-source_only_tta',
+                                               'ssm_dan-source_only_tta-offline_online'],
+}
+SKIP = {('ssm_dan-source_only_tta-offline_online', 'bcic2a', 0)}
 COLUMNS = {
     'ssm_dan-offline_online': [
         ('no_tta_acc', 'SSM-UDA (G1)'), ('test_acc', 'SSM-OFF (G4)'), ('online_test_acc', 'SSM-ON (G3)'),
@@ -66,6 +78,7 @@ def intro(dataset, run, seed, subjects):
                'built before training from the raw session-2 recording (~0.6 GB per subject, deleted afterwards) '
                'and saved to the output (`data/openbmi_causal/`): attach that output to later sessions.'
                ) if dataset == 'openbmi' else ''
+    reuse = ', '.join(f'`{r}`' for r in REUSE[run])
     return f"""# {NAMES[dataset]}: `{run}` (seed {seed}{part})
 
 **{spec['label']}** (`--method ssm_dan --variant {spec['variant']}`).
@@ -82,6 +95,11 @@ update). `causal_no_tta_*`: the Stage-1 model as stored, without IM-TTA, on the 
 
 {causal}{openbmi}
 
+**No retraining of finished folds**: Stage-1 checkpoints of the earlier runs ({reuse}) found in the
+attached inputs (`results/{dataset}/<run>/seed{seed}/checkpoints`, e.g. the Kaggle Dataset of saved checkpoints)
+are scored offline and online without training; the offline scores then repeat the earlier ones. Only
+folds without such a checkpoint are trained.
+
 Every number is read from the run's own records, `results/{dataset}/{run}/seed{seed}/subjects/SXX.json`.
 Runs on Kaggle (GPU T4 x2, **Internet on**). If the session ends before every fold is finished, run the
 notebook again with the earlier output attached (*Add Input -> Your Work -> Notebook Output*): finished folds
@@ -95,6 +113,80 @@ for name, records in RECORDS.items():
     for metric, label in (('no_tta_acc', 'no TTA'), ('all_sessions_acc', 'all sessions')):
         if any(metric in r for r in records.values()):
             columns.append((f'{name} | {label}', name, metric))
+"""
+
+
+TRAIN_MD = """## 5. Score earlier checkpoints, train the missing folds
+
+`REUSE_FROM = 'auto'` looks in `/kaggle/input` for `results/<dataset>/<run>/seed<k>/checkpoints` of the runs in
+`REUSE_RUNS`. A checkpoint is used only if it is the right network (SSM-DAN with its adaptation head for
+`offline_online`, the source-only backbone for `source_only_tta`); it is copied into this run's `checkpoints/`
+and scored offline and online with `stage1_checkpoints` (no training). The other pending folds are trained
+here, then scored the same way. Logs: `results/<dataset>/<run>/seed<k>/logs/`.
+"""
+
+TRAIN_CODE = """import glob, shutil, time
+import torch
+
+budget = TIME_BUDGET_H if TIME_BUDGET_H is not None else (11.5 if platform.name in ('kaggle', 'colab') else None)
+started = time.monotonic()
+failed = {}
+
+def hours_left():
+    return None if budget is None else budget - (time.monotonic() - started) / 3600
+
+NAME, RUN = next(iter(CONFIGS.items()))
+RUN_DIR = RESULTS / DATASET / NAME / f'seed{SEED}'
+CHECKPOINTS = RUN_DIR / 'checkpoints'
+CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+ADAPTATION_KEYS = ('aligner.', 'domain_discriminator.', 'domain_norm.')
+WANT_ADAPTATION = RUN['config']['model'] == 'SSMDAN'
+
+if REUSE_FROM == 'auto':
+    REUSE_DIRS = []
+    for earlier in REUSE_RUNS:
+        pattern = f'results/{DATASET}/{earlier}/seed{SEED}/checkpoints'
+        REUSE_DIRS += [Path(p) for depth in range(0, 7) for p in sorted(glob.glob('/kaggle/input/' + '*/' * depth + pattern))]
+else:
+    REUSE_DIRS = [Path(REUSE_FROM)] if REUSE_FROM else []
+print('Earlier Stage-1 checkpoints:', [str(d) for d in REUSE_DIRS] or 'none (every fold trained here)')
+
+pending = [s for s in TARGETS if not results.is_done(RUN_DIR, s)]
+reused = []
+for subject in pending:
+    for directory in REUSE_DIRS:
+        options = [directory / f'S{subject:02d}.ckpt'] + sorted(directory.glob(f'subject_{subject}_best-*.ckpt'))
+        options = [p for p in options if p.exists()]
+        if len(options) != 1:
+            continue
+        keys = torch.load(options[0], map_location='cpu', weights_only=False)['state_dict'].keys()
+        if any(k.startswith(ADAPTATION_KEYS) for k in keys) != WANT_ADAPTATION:
+            print(f'S{subject}: {options[0]} is not a {RUN["config"]["model"]} checkpoint; not used')
+            continue
+        shutil.copy2(options[0], CHECKPOINTS / f'S{subject:02d}.ckpt')
+        reused.append(subject)
+        break
+to_train = [s for s in pending if s not in reused]
+print('Scored from earlier checkpoints (no training):', reused or 'none')
+print('Trained here:', to_train or 'none')
+
+def launch_run(subjects, overrides):
+    left = hours_left()
+    if left is not None and left < 0.5:
+        print(f'{NAME} {subjects} not started: {left:.1f} h left', flush=True)
+        return
+    try:
+        launch.run(RUN['method'], DATASET, variant=RUN['variant'], subjects=','.join(map(str, subjects)), seed=SEED,
+                   gpus=GPUS, overrides=overrides, mode=RUN['mode'], time_budget_h=left, platform=platform)
+    except Exception as error:
+        failed[str(subjects)] = repr(error)
+        print(f'{NAME} {subjects} FAILED: {error!r}', flush=True)
+
+if reused:
+    launch_run(reused, OVERRIDES + [f'stage1_checkpoints={CHECKPOINTS}'])
+if to_train:
+    launch_run(to_train, OVERRIDES)
+print(f'Finished in {(time.monotonic() - started) / 3600:.2f} h.', f'Failed: {failed}' if failed else '')
 """
 
 
@@ -123,7 +215,13 @@ def build(dataset, run, seed, subjects):
                                                  f"   # {RUNS[run]['label']}")
     settings = settings.replace(old_subjects, f"SUBJECTS = '{subjects}'        # 'all' | '3' | '1-4' | '1,5,9'")
     settings = settings.replace(old_seed, f'SEED = {seed}')
+    settings = settings.rstrip('\n') + '\n' + (
+        f"REUSE_RUNS = {REUSE[run]!r}   # earlier runs whose Stage-1 checkpoints are scored, not retrained\n"
+        "REUSE_FROM = 'auto'     # 'auto': search /kaggle/input; '' = train every fold; or a checkpoint folder\n")
     set_source(cells[2], settings)
+    train_md = next(i for i, c in enumerate(cells) if c['cell_type'] == 'markdown' and source(c).startswith('## 5.'))
+    set_source(cells[train_md], TRAIN_MD)
+    set_source(cells[train_md + 1], TRAIN_CODE)
     found = False
     for cell in cells:
         if cell['cell_type'] == 'code' and RESULT_COLUMNS in source(cell):
@@ -146,6 +244,8 @@ def main():
     for run, spec in RUNS.items():
         for dataset in spec['datasets']:
             for seed in SEEDS:
+                if (run, dataset, seed) in SKIP:
+                    continue
                 for subjects in (spec['parts'] if dataset == 'openbmi' else ('all',)):
                     written.append(build(dataset, run, seed, subjects))
     for path in written:

@@ -2,6 +2,8 @@
 
 Mỗi fold train một lần; cùng trọng số Stage 1 được chấm offline (giữ nguyên lọc zero-phase và resample như bài) rồi online. Trên Zhou2016 và OpenBMI, lúc chấm online phiên test được lọc lại theo kiểu nhân quả (bộ lọc của bài ở dạng minimum-phase chạy xuôi, OpenBMI giảm 1000→100 Hz bằng lấy 1/10 mẫu); 2a/2b không lọc nên không đổi. OpenBMI tự tải phiên 2 thô (~0,6 GB/subject) lần đầu để dựng `data/openbmi_causal/`, lưu vào output; lần sau Add Input output đó. Cần GPU (T4 x2) và bật Internet.
 
+Không train lại fold đã có: Add Input dataset checkpoint (`results/<bộ>/<run>/seed<k>/checkpoints` của `ssm_dan`, `ssm_dan-source_only`, `ssm_dan-source_only_tta`), notebook tự tìm, chỉ chấm offline + online bằng checkpoint đó; fold nào không có checkpoint mới train. Không có notebook 2a seed0 source-only: kết quả offline và online đã có (2a không lọc nên điểm online cũ vẫn đúng).
+
 ## SSM-DAN (`ssm_dan --variant offline_online`): SSM-UDA = `no_tta_acc`, SSM-OFF = `test_acc`, SSM-ON = `online_test_acc`
 
 - [zhou2016 ssm_dan-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-offline_online_seed0.ipynb)
@@ -25,7 +27,6 @@ Mỗi fold train một lần; cùng trọng số Stage 1 được chấm offline
 
 ## Source-only (`--variant source_only_tta,offline_online`): SSM-SO = `no_tta_acc`, SSM-ZON = `online_test_acc`
 
-- [bcic2a ssm_dan-source_only_tta-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-source_only_tta-offline_online_seed0.ipynb)
 - [bcic2a ssm_dan-source_only_tta-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-source_only_tta-offline_online_seed1.ipynb)
 - [bcic2a ssm_dan-source_only_tta-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-source_only_tta-offline_online_seed2.ipynb)
 - [bcic2b ssm_dan-source_only_tta-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-source_only_tta-offline_online_seed0.ipynb)
