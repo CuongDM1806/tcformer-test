@@ -40,7 +40,7 @@ RUNS = {
         label='E1 SSM-SO / SSM-ZON: one source-only training, scored without IM-TTA, offline and online'),
     'ssm_dan-tr-offline_online': dict(
         variant='tr,offline_online', datasets=('bcic2a', 'bcic2b', 'zhou2016', 'openbmi'),
-        parts=('1-12', '13-24', '25-36', '37-45', '46-54'),
+        parts=('1-12', '13-24', '25-36', '37-54'),
         label='E1 TR-UDA / TR-ON / TR-OFF: one training of SSM-DAN with the transformer-swap backbone, '
               'scored offline and online'),
     'ssm_dan-tr_source_only_tta-offline_online': dict(
