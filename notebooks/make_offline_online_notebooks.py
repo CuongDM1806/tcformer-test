@@ -9,7 +9,9 @@ data, training and result cells). Writes notebooks/<dataset>-seeds/<run>_seed<k>
   SSM-ON (``online_test_*``) and Stage 1 on the online trials (``causal_no_tta_*``);
 * ``ssm_dan-source_only_tta-offline_online`` (all four datasets): SSM-SO (``no_tta_*``),
   offline IM-TTA (``test_*``), SSM-ZON (``online_test_*``) and SSM-SO on the online trials
-  (``causal_no_tta_*``).
+  (``causal_no_tta_*``);
+* ``ssm_dan-tr-offline_online`` and ``ssm_dan-tr_source_only_tta-offline_online`` (all four datasets): the
+  same with the transformer-swap backbone, TR-UDA / TR-OFF / TR-ON and TR-SO / TR-ZON.
 
 Training and offline scoring keep the offline preprocessing; online scores on Zhou2016 and OpenBMI read
 the evaluation session preprocessed causally (``causal_online_test``, ssm_dan.data.causal).
@@ -36,11 +38,24 @@ RUNS = {
         variant='source_only_tta,offline_online', datasets=('bcic2a', 'bcic2b', 'zhou2016', 'openbmi'),
         parts=('1-14', '15-28', '29-41', '42-54'),
         label='E1 SSM-SO / SSM-ZON: one source-only training, scored without IM-TTA, offline and online'),
+    'ssm_dan-tr-offline_online': dict(
+        variant='tr,offline_online', datasets=('bcic2a', 'bcic2b', 'zhou2016', 'openbmi'),
+        parts=('1-12', '13-24', '25-36', '37-45', '46-54'),
+        label='E1 TR-UDA / TR-ON / TR-OFF: one training of SSM-DAN with the transformer-swap backbone, '
+              'scored offline and online'),
+    'ssm_dan-tr_source_only_tta-offline_online': dict(
+        variant='tr_source_only_tta,offline_online', datasets=('bcic2a', 'bcic2b', 'zhou2016', 'openbmi'),
+        parts=('1-14', '15-28', '29-41', '42-54'),
+        label='E1 TR-SO / TR-ZON: one source-only training of the transformer-swap backbone, scored without '
+              'IM-TTA, offline and online'),
 }
 REUSE = {
     'ssm_dan-offline_online': ['ssm_dan', 'ssm_dan-offline_online'],
     'ssm_dan-source_only_tta-offline_online': ['ssm_dan-source_only', 'ssm_dan-source_only_tta',
                                                'ssm_dan-source_only_tta-offline_online'],
+    'ssm_dan-tr-offline_online': ['ssm_dan-tr', 'ssm_dan-tr-offline_online'],
+    'ssm_dan-tr_source_only_tta-offline_online': ['ssm_dan-tr_source_only', 'ssm_dan-tr_source_only_tta',
+                                                  'ssm_dan-tr_source_only_tta-offline_online'],
 }
 SKIP = {('ssm_dan-source_only_tta-offline_online', 'bcic2a', 0)}
 COLUMNS = {
@@ -49,6 +64,12 @@ COLUMNS = {
         ('causal_no_tta_acc', 'G1 causal'), ('online_no_tta_acc', 'online no upd')],
     'ssm_dan-source_only_tta-offline_online': [
         ('no_tta_acc', 'SSM-SO (G0)'), ('online_test_acc', 'SSM-ZON (G2)'), ('test_acc', 'IM-TTA offl'),
+        ('causal_no_tta_acc', 'G0 causal'), ('online_no_tta_acc', 'online no upd')],
+    'ssm_dan-tr-offline_online': [
+        ('no_tta_acc', 'TR-UDA (G1)'), ('test_acc', 'TR-OFF (G4)'), ('online_test_acc', 'TR-ON (G3)'),
+        ('causal_no_tta_acc', 'G1 causal'), ('online_no_tta_acc', 'online no upd')],
+    'ssm_dan-tr_source_only_tta-offline_online': [
+        ('no_tta_acc', 'TR-SO (G0)'), ('online_test_acc', 'TR-ZON (G2)'), ('test_acc', 'IM-TTA offl'),
         ('causal_no_tta_acc', 'G0 causal'), ('online_no_tta_acc', 'online no upd')],
 }
 

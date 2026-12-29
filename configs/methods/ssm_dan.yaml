@@ -118,6 +118,22 @@ variants:
     evaluate_without_im_tta: false
     preprocessing: {riemannian_alignment: false}
     model_kwargs: {q_heads: 4, kv_heads: 2, trans_depth: 5, trans_dropout: 0.4}
+  tr:
+    description: >-
+      E1 Transformer swap of the full method: SSM-DAN with its SSM blocks replaced by the TCFormer
+      transformer encoder (the backbone of tr_source_only); RA, Stage 1 and IM-TTA unchanged. With
+      offline_online: TR-UDA (no_tta_*), TR-OFF (test_*), TR-ON (online_test_*) from one training
+    model_kwargs: {backbone: transformer, q_heads: 4, kv_heads: 2, trans_depth: 5, trans_dropout: 0.4}
+  tr_source_only_tta:
+    description: >-
+      E1 Transformer swap, source-only with IM-TTA at test time: TRSourceOnly (checkpoint of
+      tr_source_only) + SSM-DAN's IM-TTA on the backbone BatchNorm affine parameters; no_tta_* =
+      TR-SO (G0), test_* = offline IM-TTA; with offline_online also online_test_* = TR-ZON (G2)
+    model: TRSourceOnlyTTA
+    domain_adaptation: false
+    evaluate_without_im_tta: true
+    preprocessing: {riemannian_alignment: false}
+    model_kwargs: {q_heads: 4, kv_heads: 2, trans_depth: 5, trans_dropout: 0.4}
   source_only_head:
     description: >-
       source-only training of the full SSM-DAN network (adaptation head kept but inactive);

@@ -1,3 +1,58 @@
+# E1 nhánh Transformer, offline + online từ một lần train, 3 seed
+
+Backbone Transformer = backbone SSM-DAN với 5 khối SSM thay bằng 5 khối Transformer của TCFormer (như TR-SO). Cùng cách chấm như phần `offline_online` ở dưới: offline giữ tiền xử lý của bài, online trên Zhou/OpenBMI đọc phiên test lọc nhân quả; checkpoint cũ trong input được chấm lại, không train lại.
+
+## TR-DAN (`ssm_dan --variant tr,offline_online`): TR-UDA = `no_tta_acc`, TR-OFF = `test_acc`, TR-ON = `online_test_acc`
+
+- [bcic2a ssm_dan-tr-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-tr-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-tr-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr-offline_online_seed2.ipynb)
+- [bcic2b ssm_dan-tr-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr-offline_online_seed0.ipynb)
+- [bcic2b ssm_dan-tr-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr-offline_online_seed1.ipynb)
+- [bcic2b ssm_dan-tr-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr-offline_online_seed2.ipynb)
+- [zhou2016 ssm_dan-tr-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr-offline_online_seed0.ipynb)
+- [zhou2016 ssm_dan-tr-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr-offline_online_seed1.ipynb)
+- [zhou2016 ssm_dan-tr-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr-offline_online_seed2.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed0_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed0_S01-12.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed0_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed0_S13-24.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed0_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed0_S25-36.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed0_S37-45](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed0_S37-45.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed0_S46-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed0_S46-54.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed1_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed1_S01-12.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed1_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed1_S13-24.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed1_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed1_S25-36.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed1_S37-45](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed1_S37-45.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed1_S46-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed1_S46-54.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed2_S01-12](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed2_S01-12.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed2_S13-24](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed2_S13-24.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed2_S25-36](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed2_S25-36.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed2_S37-45](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed2_S37-45.ipynb)
+- [openbmi ssm_dan-tr-offline_online_seed2_S46-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr-offline_online_seed2_S46-54.ipynb)
+
+## TR source-only (`--variant tr_source_only_tta,offline_online`): TR-SO = `no_tta_acc`, TR-ZON = `online_test_acc` (dùng lại checkpoint `ssm_dan-tr_source_only` nếu Add Input)
+
+- [bcic2a ssm_dan-tr_source_only_tta-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-tr_source_only_tta-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-tr_source_only_tta-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2.ipynb)
+- [bcic2b ssm_dan-tr_source_only_tta-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0.ipynb)
+- [bcic2b ssm_dan-tr_source_only_tta-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1.ipynb)
+- [bcic2b ssm_dan-tr_source_only_tta-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2b-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_tta-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_tta-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1.ipynb)
+- [zhou2016 ssm_dan-tr_source_only_tta-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/zhou2016-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed0_S01-14](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0_S01-14.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed0_S15-28](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0_S15-28.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed0_S29-41](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0_S29-41.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed0_S42-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed0_S42-54.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed1_S01-14](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1_S01-14.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed1_S15-28](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1_S15-28.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed1_S29-41](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1_S29-41.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed1_S42-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed1_S42-54.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed2_S01-14](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2_S01-14.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed2_S15-28](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2_S15-28.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed2_S29-41](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2_S29-41.ipynb)
+- [openbmi ssm_dan-tr_source_only_tta-offline_online_seed2_S42-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-tr_source_only_tta-offline_online_seed2_S42-54.ipynb)
+
 # E1 offline + online từ một lần train (`offline_online`), 3 seed
 
 Mỗi fold train một lần; cùng trọng số Stage 1 được chấm offline (giữ nguyên lọc zero-phase và resample như bài) rồi online. Trên Zhou2016 và OpenBMI, lúc chấm online phiên test được lọc lại theo kiểu nhân quả (bộ lọc của bài ở dạng minimum-phase chạy xuôi, OpenBMI giảm 1000→100 Hz bằng lấy 1/10 mẫu); 2a/2b không lọc nên không đổi. OpenBMI tự tải phiên 2 thô (~0,6 GB/subject) lần đầu để dựng `data/openbmi_causal/`, lưu vào output; lần sau Add Input output đó. Cần GPU (T4 x2) và bật Internet.

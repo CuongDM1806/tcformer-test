@@ -12,11 +12,15 @@ affine parameters (gamma, beta) of the backbone BatchNorm layers:
 Both are SSM-DAN's own functions (``SSMDAN._run_im_tta`` and ``SSMDAN.predict_online``), so the
 adaptation rule, optimizer and settings are the same; without AutoDIAL and aligner they act on
 the backbone alone.
+
+``TRSourceOnlyTTA`` is the same for ``TRSourceOnly`` (E1 TR-SO / TR-ZON): the transformer-swap
+backbone, its checkpoint that of ``TRSourceOnly``.
 """
 from torch import nn
 
 from .backbone import SSMSourceOnly
 from .ssm_dan import SSMDAN
+from .tr_backbone import TRSourceOnly
 
 TTA_KEYS = ("im_tta_steps", "im_tta_lr", "im_tta_diversity_weight", "tta_mode", "online_window",
             "online_steps")
@@ -27,6 +31,10 @@ class SSMSourceOnlyTTA(SSMSourceOnly):
                  im_tta_diversity_weight: float = 1.0, tta_mode: str = "batch", online_window: int = 8,
                  online_steps: int = 1, **kwargs):
         super().__init__(n_channels, n_classes, **kwargs)
+        self._init_tta(im_tta_steps, im_tta_lr, im_tta_diversity_weight, tta_mode, online_window, online_steps)
+
+    def _init_tta(self, im_tta_steps, im_tta_lr, im_tta_diversity_weight, tta_mode, online_window,
+                  online_steps):
         if im_tta_steps < 0 or im_tta_diversity_weight < 0 or im_tta_lr <= 0:
             raise ValueError("IM-TTA steps and weights must be non-negative, the learning rate positive.")
         if tta_mode not in ("batch", "online"):
@@ -52,5 +60,20 @@ class SSMSourceOnlyTTA(SSMSourceOnly):
         self.eval()
         return stats
 
+    _run_im_tta = SSMDAN._run_im_tta
+    predict_online = SSMDAN.predict_online
+
+
+class TRSourceOnlyTTA(TRSourceOnly):
+    """``TRSourceOnly`` with SSM-DAN's IM-TTA at test time (see the module docstring)."""
+
+    def __init__(self, n_channels: int, n_classes: int, im_tta_steps: int = 5, im_tta_lr: float = 1e-4,
+                 im_tta_diversity_weight: float = 1.0, tta_mode: str = "batch", online_window: int = 8,
+                 online_steps: int = 1, **kwargs):
+        super().__init__(n_channels, n_classes, **kwargs)
+        self._init_tta(im_tta_steps, im_tta_lr, im_tta_diversity_weight, tta_mode, online_window, online_steps)
+
+    _init_tta = SSMSourceOnlyTTA._init_tta
+    adapt_to_target = SSMSourceOnlyTTA.adapt_to_target
     _run_im_tta = SSMDAN._run_im_tta
     predict_online = SSMDAN.predict_online

@@ -222,11 +222,22 @@ class SSMDAN(ClassificationModule):
         tta_mode: str = "batch",
         online_window: int = 8,
         online_steps: int = 1,
+        backbone: str = "ssm",
         **kwargs,
     ):
-        backbone_kwargs, kwargs = split_backbone_kwargs(dict(kwargs))
-        model = SSMBackbone(n_channels=n_channels, n_classes=n_classes, **backbone_kwargs)
-        super().__init__(model, n_classes, **backbone_kwargs, **kwargs)
+        if backbone == "ssm":
+            backbone_kwargs, kwargs = split_backbone_kwargs(dict(kwargs))
+            model = SSMBackbone(n_channels=n_channels, n_classes=n_classes, **backbone_kwargs)
+        elif backbone == "transformer":
+            # E1 TR lines: TRBackbone (the SSM blocks replaced by TCFormer's transformer encoder);
+            # stem, TCN head, pooling, classifier and everything below are unchanged.
+            from .tr_backbone import SSM_ONLY_KWARGS, TR_BACKBONE_KWARGS, TRBackbone
+            kwargs = {k: v for k, v in kwargs.items() if k not in SSM_ONLY_KWARGS}
+            backbone_kwargs = {k: kwargs.pop(k) for k in TR_BACKBONE_KWARGS if k in kwargs}
+            model = TRBackbone(n_channels=n_channels, n_classes=n_classes, **backbone_kwargs)
+        else:
+            raise ValueError("backbone must be 'ssm' or 'transformer'.")
+        super().__init__(model, n_classes, backbone=backbone, **backbone_kwargs, **kwargs)
         if feature_alignment not in ("none", "autodial"):
             raise ValueError("feature_alignment must be 'none' or 'autodial'.")
         if min(target_im_weight, im_tta_steps, im_tta_diversity_weight) < 0 or im_tta_lr <= 0:
