@@ -10,6 +10,9 @@ files without contacting any server (see data/README.md):
     data/MNE-zhou-2016/subject_1/1A.cnt ... subject_4/3B.cnt               Zhou2016
     data/openbmi/openbmi_S01.npz ... openbmi_S54.npz                       OpenBMI (CAR, in git)
     data/openbmi_nocar/openbmi_S01.npz ...                                 OpenBMI without CAR
+    data/openbmi_causal/openbmi_causal_S01.npz ...                         OpenBMI session 2, causal
+                                                                           (online scoring, see
+                                                                           ssm_dan.data.causal)
 
 BCI IV-2a/2b are built from the official competition files (GDF recordings + true labels)
 by ssm_dan.data.bciciv; the BNCI Horizon 2020 server is never used. The OpenBMI files of the
@@ -50,6 +53,15 @@ def data_dir() -> Path:
 
 def openbmi_dir(no_car=False) -> Path:
     return data_dir() / ("openbmi_nocar" if no_car else "openbmi")
+
+
+def openbmi_causal_dir(no_car=False) -> Path:
+    """Session 2 of every subject, preprocessed causally (ssm_dan.data.causal)."""
+    return data_dir() / ("openbmi_nocar_causal" if no_car else "openbmi_causal")
+
+
+def openbmi_causal_name(subject_id: int) -> str:
+    return f"openbmi_causal_S{subject_id:02d}.npz"
 
 
 def configure(env=None):

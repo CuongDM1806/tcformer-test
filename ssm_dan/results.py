@@ -25,6 +25,8 @@ from .config import ROOT
 
 DEFAULT_RESULTS = ROOT / "results"
 METRICS = ("test_acc", "test_kappa", "test_macro_f1", "no_tta_acc", "no_tta_kappa", "no_tta_macro_f1",
+           "online_test_acc", "online_test_kappa", "online_test_macro_f1", "online_no_tta_acc",
+           "causal_no_tta_acc", "causal_no_tta_kappa", "causal_no_tta_macro_f1",
            "all_sessions_acc", "all_sessions_kappa", "best_val_acc", "train_time_min", "param_count", "macs_m",
            "cpu_latency_ms", "cpu_latency_median_ms", "cpu_latency_p95_ms", "gpu_latency_median_ms",
            "gpu_latency_p95_ms", "adapt_time_s", "test_time_s", "online_predict_ms_median", "online_predict_ms_p95",
@@ -115,7 +117,7 @@ def collect(results_root=None, dataset=None):
             continue
         row = {"dataset": directory.parent.parent.name, "run": directory.parent.name,
                "seed": directory.name[4:], "n_subjects": len(records)}
-        for metric in ("test_acc", "test_kappa", "no_tta_acc"):
+        for metric in ("test_acc", "test_kappa", "no_tta_acc", "online_test_acc", "causal_no_tta_acc"):
             values = [r[metric] for r in records if metric in r]
             if values:
                 row[f"{metric}_mean"] = float(np.mean(values))

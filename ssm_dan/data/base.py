@@ -7,6 +7,9 @@ Every dataset module builds five tensor datasets in ``setup``:
 - ``target_dataset``: unlabeled target trials for Stage-1 adaptation
 - ``test_dataset``: target evaluation trials (labels used only for scoring)
 - ``all_target_dataset``: optional auxiliary view over every target session
+- ``online_test_dataset``: the evaluation trials preprocessed causally, for online
+  scoring (only when ``online_test_wanted`` and the dataset filters or resamples;
+  see ssm_dan.data.causal). Otherwise online scoring reads ``test_dataset``.
 """
 import os
 from typing import Dict, Optional
@@ -71,7 +74,14 @@ class BaseDataModule(pl.LightningDataModule):
         self.target_dataset = None
         self.test_dataset = None
         self.all_target_dataset = None
+        self.online_test_dataset = None
+        # Set by the pipeline before setup when the run is scored online.
+        self.online_test_wanted = False
         self._setup_complete = False
+
+    def causal_online_test(self) -> bool:
+        """Whether setup must build ``online_test_dataset``."""
+        return bool(self.online_test_wanted and self.preprocessing.get("causal_online_test", False))
 
     # ------------------------------------------------------------------ loaders
     def _source_train_dataloader(self) -> DataLoader:
@@ -129,6 +139,12 @@ class BaseDataModule(pl.LightningDataModule):
     def test_dataloader(self) -> DataLoader:
         """Target evaluation trials; also the unlabeled IM-TTA input."""
         return self._evaluation_loader(self.test_dataset)
+
+    def online_test_dataloader(self) -> DataLoader:
+        """The evaluation trials for online scoring: causal ones if built, else ``test_dataset``."""
+        if self.online_test_dataset is None:
+            return self.test_dataloader()
+        return self._evaluation_loader(self.online_test_dataset)
 
     def all_target_dataloader(self) -> DataLoader:
         """Auxiliary view over every target session."""
@@ -188,10 +204,18 @@ class BaseDataModule(pl.LightningDataModule):
         return np.stack(X, axis=0), np.asarray(y)
 
     def _build(self, X, y, X_val, y_val, X_target, X_test, y_test,
-               y_target=None) -> None:
-        """z-score with source-training statistics and create the datasets."""
+               y_target=None, X_test_online=None) -> None:
+        """z-score with source-training statistics and create the datasets.
+
+        ``X_test_online``: the causally preprocessed evaluation trials (labels ``y_test``),
+        scaled with the same source statistics.
+        """
         if self.preprocessing.get("z_scale", False):
-            X, X_val, X_target, X_test = self.z_scale(X, X_val, X_target, X_test)
+            X, X_val, X_target, X_test, *rest = self.z_scale(
+                X, X_val, X_target, X_test, *([] if X_test_online is None else [X_test_online]))
+            X_test_online = rest[0] if rest else None
+        if X_test_online is not None:
+            self.online_test_dataset = self.tensor_dataset(X_test_online, y_test)
         self.train_dataset = self.tensor_dataset(X, y)
         self.val_dataset = self.tensor_dataset(X_val, y_val)
         self.target_dataset = self.unlabeled_dataset(X_target)

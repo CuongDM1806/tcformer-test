@@ -29,6 +29,20 @@ def _band_pass(preprocessing: Dict, verbose: str):
     return [Preprocessor("filter", l_freq=low_cut, h_freq=high_cut, verbose=verbose)]
 
 
+def _causal_preprocessors(preprocessing: Dict, verbose: str):
+    """Native rate, minimum-phase forward band-pass (see ssm_dan.data.causal); no resampling here."""
+    from .causal import causal_band_pass
+
+    steps = [
+        Preprocessor("pick_types", eeg=True, meg=False, stim=False, verbose=verbose),
+        Preprocessor(scale, factor=1e6, apply_on_array=True),
+    ]
+    low_cut, high_cut = preprocessing.get("low_cut"), preprocessing.get("high_cut")
+    if low_cut is not None or high_cut is not None:
+        steps.append(Preprocessor(causal_band_pass, apply_on_array=False, l_freq=low_cut, h_freq=high_cut))
+    return steps
+
+
 def load_bcic4(subject_ids: list, dataset: str, preprocessing: Dict, verbose: str = "WARNING"):
     """BCI IV-2a (``dataset="2a"``) or 2b (``"2b"``) windows over the MOABB event interval."""
     from .bciciv import prepare, use_local_files
@@ -58,11 +72,18 @@ def load_bcic4(subject_ids: list, dataset: str, preprocessing: Dict, verbose: st
     )
 
 
-def load_zhou2016(subject_ids: list, preprocessing: Dict, verbose: str = "WARNING"):
-    """Zhou2016 windows of ``trial_duration`` seconds starting ``start`` s after each cue."""
+def load_zhou2016(subject_ids: list, preprocessing: Dict, verbose: str = "WARNING", causal: bool = False):
+    """Zhou2016 windows of ``trial_duration`` seconds starting ``start`` s after each cue.
+
+    ``causal``: the online-evaluation preprocessing of ssm_dan.data.causal; the windows are then at
+    the native rate (``native_sfreq(windows)``) and the caller decimates them to ``sfreq``.
+    """
     windows = MOABBDataset(dataset_name="Zhou2016", subject_ids=subject_ids)
-    preprocess(windows, _base_preprocessors(preprocessing, verbose)
-               + _band_pass(preprocessing, verbose))
+    if causal:
+        preprocess(windows, _causal_preprocessors(preprocessing, verbose))
+    else:
+        preprocess(windows, _base_preprocessors(preprocessing, verbose)
+                   + _band_pass(preprocessing, verbose))
 
     sfreq = float(windows.datasets[0].raw.info["sfreq"])
     start = float(preprocessing.get("start", 0.0))
@@ -84,3 +105,9 @@ def load_zhou2016(subject_ids: list, preprocessing: Dict, verbose: str = "WARNIN
         mapping={"left_hand": 0, "right_hand": 1, "feet": 2},
         preload=False,
     )
+
+
+def native_sfreq(windows) -> float:
+    """Sampling rate of the raw recordings behind a Braindecode windows dataset."""
+    first = windows.datasets[0]
+    return float(first.windows.info["sfreq"] if hasattr(first, "windows") else first.raw.info["sfreq"])

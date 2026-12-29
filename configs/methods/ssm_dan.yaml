@@ -78,8 +78,17 @@ variants:
     description: >-
       causal Stage 2 as in T-TIME and BFT: evaluation trials arrive one at a time, each is predicted
       from the trials seen so far, then one InfoMax step on the last 8 trials updates the backbone
-      BatchNorm affine parameters (fixed session-1 RA reference)
+      BatchNorm affine parameters (fixed session-1 RA reference); on Zhou2016 and OpenBMI the
+      evaluation session is preprocessed causally (causal_online_test)
     adaptation_kwargs: {tta_mode: online, online_window: 8, online_steps: 1}
+  offline_online:
+    description: >-
+      one Stage-1 training scored offline (test_*, no_tta_*: as the main run) and, from the same
+      Stage-1 weights, online as online_tta (online_test_*, online_no_tta_*) plus without IM-TTA on
+      the online trials (causal_no_tta_*); online scores read the causally preprocessed evaluation
+      session on Zhou2016 and OpenBMI (causal_online_test). With source_only_tta: G0, G2 and offline
+      IM-TTA from one source-only training
+    online_eval: true
   per_session_ra:
     description: every session whitened by its own label-free RA reference
     preprocessing: {ra_reference: per_session}

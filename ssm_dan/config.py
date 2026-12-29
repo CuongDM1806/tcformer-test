@@ -10,7 +10,8 @@ A run is resolved from
 
 Every block may contain ``preprocessing``, ``model_kwargs``,
 ``adaptation_kwargs``, ``method_settings`` (merged key by key) and the scalars
-``model``, ``max_epochs``, ``domain_adaptation``, ``evaluate_without_im_tta``.
+``model``, ``max_epochs``, ``domain_adaptation``, ``evaluate_without_im_tta``,
+``online_eval``.
 """
 import copy
 from pathlib import Path
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "configs"
 MERGED = ("preprocessing", "model_kwargs", "adaptation_kwargs", "method_settings")
 SCALARS = ("model", "runner", "max_epochs", "domain_adaptation", "evaluate_without_im_tta",
-           "log_every_n_epochs", "enable_progress_bar", "stage1_checkpoints")
+           "log_every_n_epochs", "enable_progress_bar", "stage1_checkpoints", "online_eval")
 
 
 def load_yaml(path):
@@ -115,6 +116,13 @@ def model_kwargs(config):
         from .models.source_tta import TTA_KEYS
         kwargs.update({k: v for k, v in copy.deepcopy(config.get("adaptation_kwargs", {})).items() if k in TTA_KEYS})
     return kwargs
+
+
+def causal_online_test(config) -> bool:
+    """Whether the run scores online on a causally preprocessed evaluation session."""
+    scored_online = (config.get("online_eval")
+                     or config.get("adaptation_kwargs", {}).get("tta_mode") == "online")
+    return bool(scored_online and config.get("preprocessing", {}).get("causal_online_test"))
 
 
 def parse_subjects(text, all_ids):

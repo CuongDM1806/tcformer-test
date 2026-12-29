@@ -10,9 +10,9 @@ from typing import Optional
 
 import numpy as np
 
-from . import alignment
+from . import alignment, causal
 from .base import BaseDataModule
-from .openbmi_cache import OPENBMI_CHANNELS, load_openbmi_subject
+from .openbmi_cache import OPENBMI_CHANNELS, load_openbmi_causal_session, load_openbmi_subject
 
 
 class OpenBMILOSO(BaseDataModule):
@@ -66,11 +66,25 @@ class OpenBMILOSO(BaseDataModule):
         y_val = np.concatenate([arrays[s][1][1] for s in source_ids], axis=0)
         X_target, y_target = arrays[self.subject_id][0]   # labels: auxiliary view only
         X_test, y_test = arrays[self.subject_id][1]
-        self._build(X, y, X_val, y_val, X_target, X_test, y_test, y_target=y_target)
+        X_online = self._causal_session_2(y_test) if self.causal_online_test() else None
+        self._build(X, y, X_val, y_val, X_target, X_test, y_test, y_target=y_target,
+                    X_test_online=X_online)
         self._setup_complete = True
         print(f"OpenBMI LOSO target S{self.subject_id:02d} | source_subjects={len(source_ids)} | "
               f"source_train={len(y)} | source_val={len(y_val)} | "
-              f"target_adaptation={len(X_target)} | target_test={len(y_test)}", flush=True)
+              f"target_adaptation={len(X_target)} | target_test={len(y_test)}"
+              + (" | online test: causal preprocessing" if X_online is not None else ""), flush=True)
+
+    def _causal_session_2(self, y_test):
+        """Session 2 of the target, preprocessed causally, whitened by the session-1 RA reference."""
+        X, y = load_openbmi_causal_session(self.subject_id, self.preprocessing)
+        causal.same_trials(f"OpenBMI S{self.subject_id:02d} session 2", y, y_test)
+        if self.preprocessing.get("riemannian_alignment", True):
+            if alignment.per_session(self.preprocessing):
+                raise ValueError("Online scoring needs a causal RA reference; per_session uses session 2.")
+            (X_1, _), _ = load_openbmi_subject(self.subject_id, self.preprocessing)
+            _, X = alignment.align(X_1, X)       # the reference of prepare_data, refitted on session 1
+        return X
 
     def test_dataloader(self):
         """The target's 100-trial session 2 as a single batch.

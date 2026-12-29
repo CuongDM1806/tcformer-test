@@ -7,6 +7,10 @@ subject is downloaded, preprocessed and written to a small ``.npz`` file, after
 which its raw files can be deleted. Training reads only these files, from
 data/openbmi (CAR) or data/openbmi_nocar (see ssm_dan.data.files); they carry
 the preprocessing they were built with and are rebuilt when it differs.
+
+For online scoring, session 2 is also preprocessed causally (ssm_dan.data.causal)
+into data/openbmi_causal/openbmi_causal_SXX.npz (X2, y2): only the raw session-2
+file is downloaded for it (``load_openbmi_causal_session``).
 """
 import json
 import os
@@ -72,7 +76,9 @@ def _use_https_mirror() -> None:
     lee2019.Lee2019_URL = os.environ.get("OPENBMI_URL", LEE2019_HTTPS_URL)
 
 
-def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str):
+def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str, causal: bool = False):
+    """Braindecode windows of both sessions, or with ``causal`` of session 2 only at the native
+    rate after the causal preprocessing (the caller decimates)."""
     # Imported here: reading an existing cache needs neither MOABB nor braindecode.
     from braindecode.datasets import MOABBDataset
     from braindecode.preprocessing import (
@@ -89,7 +95,8 @@ def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str):
         raise ValueError("OpenBMI download retry settings must be non-negative.")
     for attempt in range(download_retries + 1):
         try:
-            dataset = MOABBDataset(dataset_name="Lee2019_MI", subject_ids=[subject_id])
+            dataset = MOABBDataset(dataset_name="Lee2019_MI", subject_ids=[subject_id],
+                                   dataset_kwargs={"sessions": (2,)} if causal else None)
             break
         except (RequestException, OSError) as exc:      # HTTP errors, timeouts, resets
             if attempt == download_retries:
@@ -107,14 +114,20 @@ def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str):
     low_cut = preprocessing_dict.get("low_cut")
     high_cut = preprocessing_dict.get("high_cut")
     if low_cut is not None or high_cut is not None:
-        preprocessors.append(
-            Preprocessor("filter", l_freq=low_cut, h_freq=high_cut, verbose=verbose))
+        if causal:
+            from .causal import causal_band_pass
+            preprocessors.append(Preprocessor(causal_band_pass, apply_on_array=False,
+                                              l_freq=low_cut, h_freq=high_cut))
+        else:
+            preprocessors.append(
+                Preprocessor("filter", l_freq=low_cut, h_freq=high_cut, verbose=verbose))
     if preprocessing_dict.get("common_average_reference", True):
         preprocessors.append(Preprocessor(
             "set_eeg_reference", ref_channels="average", ch_type="eeg",
             projection=False, verbose=verbose))
-    preprocessors.append(
-        Preprocessor("resample", sfreq=preprocessing_dict["sfreq"], verbose=verbose))
+    if not causal:
+        preprocessors.append(
+            Preprocessor("resample", sfreq=preprocessing_dict["sfreq"], verbose=verbose))
     preprocess(dataset, preprocessors)
 
     sfreq = dataset.datasets[0].raw.info["sfreq"]
@@ -146,12 +159,15 @@ def _ordered_sessions(windows_dataset):
     return ordered
 
 
-def _delete_raw_files(subject_id: int) -> None:
-    """Remove the subject's downloaded MAT files once its cache is written."""
+def _delete_raw_files(subject_id: int, sessions=(1, 2)) -> None:
+    """Remove the subject's downloaded MAT files of ``sessions`` once its cache is written.
+
+    MOABB's data_path downloads a missing file, so only sessions that were downloaded are named.
+    """
     try:
         from moabb.datasets import Lee2019_MI
         _use_https_mirror()                          # same URLs -> same local paths
-        paths = Lee2019_MI().data_path(subject_id)
+        paths = Lee2019_MI(sessions=tuple(sessions)).data_path(subject_id)
     except Exception as exc:                       # cache is already safe on disk
         print(f"  could not locate raw OpenBMI files of S{subject_id:02d}: {exc}", flush=True)
         return
@@ -215,28 +231,79 @@ def load_openbmi_subject(subject_id: int, preprocessing_dict: Dict,
     return sessions[0], sessions[1]
 
 
+def causal_signature(preprocessing_dict: Dict) -> str:
+    from .causal import METHOD
+    return json.dumps({**{key: preprocessing_dict.get(key) for key in CACHE_KEYS}, "causal": METHOD},
+                      sort_keys=True)
+
+
+def load_openbmi_causal_session(subject_id: int, preprocessing_dict: Dict, verbose: str = "WARNING"):
+    """(X, y) of session 2 of one subject, preprocessed causally (ssm_dan.data.causal).
+
+    Same trials and shape as session 2 of ``load_openbmi_subject``. Read from
+    data/openbmi[_nocar]_causal, else built from the raw session-2 recording.
+    """
+    from .base import BaseDataModule
+    from .causal import check_anti_alias, decimate, decimation_factor
+
+    files.configure()
+    signature = causal_signature(preprocessing_dict)
+    sfreq = float(preprocessing_dict["sfreq"])
+    timepoints = int(round(sfreq * float(preprocessing_dict.get("trial_duration", 4.0))))
+    no_car = not preprocessing_dict.get("common_average_reference", True)
+    directory = files.openbmi_causal_dir(no_car)
+    path = directory / files.openbmi_causal_name(subject_id)
+    usable = False
+    if path.is_file():
+        with np.load(path, allow_pickle=False) as data:
+            usable = str(data["signature"]) == signature
+        if not usable:
+            print(f"  ignoring {path}: built with different preprocessing", flush=True)
+    if not usable:
+        print(f"Downloading session 2 of OpenBMI S{subject_id:02d} for the causal preprocessing", flush=True)
+        windows = _download_windows(subject_id, preprocessing_dict, verbose, causal=True)
+        native = float(windows.datasets[0].windows.info["sfreq"])
+        check_anti_alias(native, sfreq, preprocessing_dict.get("high_cut"))
+        X, y = BaseDataModule.to_arrays(windows)
+        del windows
+        X = decimate(X, decimation_factor(native, sfreq)).astype(np.float32, copy=False)
+        directory.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp.npz")
+        np.savez(temporary, signature=np.array(signature), X2=X, y2=y.astype(np.int64, copy=False))
+        temporary.replace(path)
+        if preprocessing_dict.get("delete_raw_after_cache", True):
+            _delete_raw_files(subject_id, sessions=(2,))
+    with np.load(path, allow_pickle=False) as data:
+        X, y = data["X2"], data["y2"]
+    counts = validate_session(subject_id, 2, X, y, timepoints)
+    print(f"  S{subject_id:02d} session=2 (causal) | trials={len(y)} | class_counts={counts.tolist()} | "
+          f"shape={tuple(X.shape)} | {path}", flush=True)
+    return X, y
+
+
 # --------------------------------------------------------------------------- download
-def download(subjects, no_car=False):
+def download(subjects, no_car=False, causal=False):
     """Download, preprocess and save the given subjects into data/openbmi[_nocar] (skips existing ones).
 
     The preprocessing is the ``openbmi`` block of configs/datasets.yaml (with the
-    ``no_car`` variant when ``no_car``).
+    ``no_car`` variant when ``no_car``). ``causal``: session 2 only, causal preprocessing,
+    into data/openbmi[_nocar]_causal.
     """
     import shutil
     from .. import config as cfg
 
     settings = cfg.resolve("ssm_dan", "openbmi", ["no_car"] if no_car else [])["preprocessing"]
-    out, _ = _cache_dirs(settings)
+    out = files.openbmi_causal_dir(no_car) if causal else _cache_dirs(settings)[0]
     out.mkdir(parents=True, exist_ok=True)
     started = time.time()
     for index, subject in enumerate(subjects, start=1):
-        load_openbmi_subject(subject, settings)
+        (load_openbmi_causal_session if causal else load_openbmi_subject)(subject, settings)
         print(f"[{index}/{len(subjects)}] S{subject:02d} cached | {(time.time() - started) / 60:.1f} min | "
               f"free disk {shutil.disk_usage(out).free / 1e9:.1f} GB", flush=True)
 
 
 def main(argv=None):
-    """python -m ssm_dan.data.openbmi_cache [--no-car] [--subjects 1-54]"""
+    """python -m ssm_dan.data.openbmi_cache [--no-car] [--causal] [--subjects 1-54]"""
     import argparse
     from ..config import parse_subjects
 
@@ -244,8 +311,10 @@ def main(argv=None):
                                      description="Download and cache OpenBMI (Lee2019_MI).")
     parser.add_argument("--subjects", default="1-54")
     parser.add_argument("--no-car", action="store_true", help="skip the common average reference")
+    parser.add_argument("--causal", action="store_true",
+                        help="session 2 with the causal preprocessing of online scoring")
     args = parser.parse_args(argv)
-    download(parse_subjects(args.subjects, list(range(1, 55))), args.no_car)
+    download(parse_subjects(args.subjects, list(range(1, 55))), args.no_car, args.causal)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,15 @@ Lightning methods (SSM-DAN, its variants and the end-to-end baselines):
 earlier run of the same configuration (for example to rerun Stage 2 only).
 With ``adaptation_kwargs.tta_mode: online`` steps 2-4 run causally, one trial
 at a time (``SSMDAN.predict_online``); the all-session view is then skipped.
+With ``online_eval: true`` (variant ``offline_online``) one Stage-1 training is
+scored both ways: offline as above, then, from the same Stage-1 weights, online
+(``online_test_*``, ``online_no_tta_*``) and without IM-TTA on the online trials
+(``causal_no_tta_*``). Online scoring reads the evaluation session preprocessed
+causally when ``preprocessing.causal_online_test`` is set and the dataset filters
+or resamples (Zhou2016, OpenBMI; see ssm_dan.data.causal); training and offline
+scoring keep the offline preprocessing.
 """
+import copy
 import gc
 import os
 import resource
@@ -184,8 +192,12 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     param_count = sum(p.numel() for p in model.parameters())
 
     online = getattr(model, "tta_mode", "batch") == "online"
-    if online and config["preprocessing"].get("ra_reference") == "per_session":
+    joint = bool(config.get("online_eval")) and not online     # offline, then online from Stage 1
+    if joint and not hasattr(model, "predict_online"):
+        raise ValueError(f"online_eval needs a model with predict_online; {config['model']} has none.")
+    if (online or joint) and config["preprocessing"].get("ra_reference") == "per_session":
         raise ValueError("Online Stage 2 needs a causal RA reference; per_session uses the whole evaluation session.")
+    datamodule.online_test_wanted = online or joint
 
     # ---------------- Stage 1 ----------------
     if reuse_dir:
@@ -218,6 +230,9 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
 
     # Reuse the prepared loaders (trainer.test(datamodule=...) would reload every subject).
     test_loader = datamodule.test_dataloader()
+    online_loader = datamodule.online_test_dataloader() if (online or joint) else None
+    online_preprocessing = "causal" if datamodule.online_test_dataset is not None else "as_training"
+    stage1_state = copy.deepcopy(model.state_dict()) if joint else None
     all_loader = datamodule.all_target_dataloader() if datamodule.all_target_dataset is not None else None
     datamodule.dataset = datamodule.train_dataset = datamodule.val_dataset = None
     datamodule.target_dataset = datamodule.all_target_dataset = None
@@ -231,11 +246,19 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     else:
         record["stage1_checkpoint"] = str(path)
     labels = torch.cat([batch[1] for batch in test_loader]).numpy()
+    if online or joint:
+        record["online_test_preprocessing"] = online_preprocessing
+        online_labels = torch.cat([batch[1] for batch in online_loader]).numpy()
+        if not np.array_equal(online_labels, labels):
+            raise RuntimeError("The online evaluation trials differ from the offline ones.")
     if online:
-        record.update(_run_online(model, model_cls, kwargs, trainer, test_loader, config, subject_id,
-                                  datamodule_cls, out_dir, gpu))
-        confusion_pct = np.asarray(record.pop("confusion_pct"))
-        return _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir,
+        online_record, logits, counts = _run_online(model, model_cls, kwargs, trainer, online_loader, config,
+                                                    subject_id, datamodule_cls, gpu, causal=online_preprocessing)
+        record.update(online_record)
+        if hasattr(model, "autodial_alpha") and model.autodial_alpha() is not None:
+            record["autodial_alpha"] = model.autodial_alpha()
+        _save_predictions(out_dir, subject_id, labels, **logits)
+        return _finish_record(record, model, datamodule, datamodule_cls, _percent(counts), metrics, out_dir,
                               subject_id, gpu)
 
     # ---------------- same weights without IM-TTA ----------------
@@ -283,7 +306,8 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
     record.update({f"test_{k}": v for k, v in test.items()})
     record["confusion_counts"] = model.test_counts.numpy().astype(int).tolist()
     confusion_pct = model.test_confmat.numpy().copy()
-    _save_predictions(out_dir, subject_id, labels, test=model.test_logits.numpy(), no_tta=no_tta_logits)
+    if not joint:      # with online_eval, saved below together with the online logits
+        _save_predictions(out_dir, subject_id, labels, test=model.test_logits.numpy(), no_tta=no_tta_logits)
     print(f"TARGET SUBJECT {subject_id} {datamodule_cls.primary_test_label} | acc={test['acc'] * 100:.2f}% | "
           f"kappa={test['kappa']:.4f} | loss={test['loss']:.4f}", flush=True)
 
@@ -292,6 +316,12 @@ def run_lightning_fold(config, subject_id, out_dir: Path, gpu=0):
         record.update({f"all_sessions_{k}": v for k, v in aux.items()})
         print(f"TARGET SUBJECT {subject_id} {datamodule_cls.auxiliary_test_label} (auxiliary) | "
               f"acc={aux['acc'] * 100:.2f}%", flush=True)
+
+    if joint:
+        extra_logits = _run_joint_online(stage1_state, model_cls, kwargs, trainer, online_loader, config,
+                                         subject_id, datamodule_cls, gpu, online_preprocessing, record)
+        _save_predictions(out_dir, subject_id, labels, test=model.test_logits.numpy(), no_tta=no_tta_logits,
+                          **extra_logits)
 
     return _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir, subject_id,
                           gpu)
@@ -318,46 +348,95 @@ def _timing(values, prefix):
             f"{prefix}_mean": float(values.mean()), f"{prefix}_n": int(values.size)}
 
 
-def _run_online(model, model_cls, kwargs, trainer, test_loader, config, subject_id, datamodule_cls, out_dir,
-                gpu=0):
-    """Steps 2-4 in the causal stream (see SSMDAN.predict_online)."""
+def _percent(counts):
+    counts = torch.as_tensor(counts)
+    return (counts.double() / counts.sum(dim=1, keepdim=True).clamp_min(1) * 100).numpy()
+
+
+def _run_online(model, model_cls, kwargs, trainer, test_loader, config, subject_id, datamodule_cls, gpu=0,
+                prefix="", causal="as_training"):
+    """Steps 2-4 in the causal stream (see SSMDAN.predict_online).
+
+    Returns (record, logits by name, confusion counts); score keys carry ``prefix``.
+    """
     model.to(torch.device(f"cuda:{gpu}" if torch.cuda.is_available() else "cpu"))
     labels = torch.cat([batch[1] for batch in test_loader])
     n_classes = len(datamodule_cls.class_names)
-    record = {}
-    no_tta_logits = None
+    tag = "online" + (", causal preprocessing" if causal == "causal" else "")
+    record, logits = {}, {}
     if config.get("evaluate_without_im_tta"):
         reference = model_cls(**kwargs)
         reference.load_state_dict(model.state_dict())
+        reference.online_window, reference.online_steps = model.online_window, model.online_steps
         reference.to(next(model.parameters()).device)
         reference.trainer = trainer
         no_tta_logits = reference.predict_online(test_loader, adapt=False)
         no_tta, no_tta_counts = _online_scores(no_tta_logits, labels, n_classes)
-        record.update({f"no_tta_{k}": v for k, v in no_tta.items()})
-        record["no_tta_confusion_counts"] = no_tta_counts.numpy().astype(int).tolist()
+        record.update({f"{prefix}no_tta_{k}": v for k, v in no_tta.items()})
+        record[f"{prefix}no_tta_confusion_counts"] = no_tta_counts.numpy().astype(int).tolist()
         record.update(_timing(reference.online_timing["predict_ms"], "no_tta_online_predict_ms"))
-        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA (online) | acc={no_tta['acc'] * 100:.2f}% | "
+        logits[f"{prefix}no_tta"] = no_tta_logits.numpy()
+        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA ({tag}) | acc={no_tta['acc'] * 100:.2f}% | "
               f"kappa={no_tta['kappa']:.4f}", flush=True)
         del reference
         gc.collect()
     _reset_gpu_peak(gpu)
     started = time.time()
     test_logits = model.predict_online(test_loader, adapt=True)
-    record["test_time_s"] = time.time() - started
-    record["stage2_peak_gpu_mb"] = _gpu_peak_mb(gpu)
+    record[f"{prefix}test_time_s"] = time.time() - started
+    record[f"{prefix}stage2_peak_gpu_mb"] = _gpu_peak_mb(gpu)
     test, counts = _online_scores(test_logits, labels, n_classes)
     record.update(_timing(model.online_timing["predict_ms"], "online_predict_ms"))
     record.update(_timing(model.online_timing["update_ms"], "online_update_ms"))
-    _save_predictions(out_dir, subject_id, labels.numpy(), test=test_logits.numpy(),
-                      no_tta=None if no_tta_logits is None else no_tta_logits.numpy())
-    record.update({f"test_{k}": v for k, v in test.items()})
-    record["confusion_counts"] = counts.numpy().astype(int).tolist()
-    record["confusion_pct"] = (counts.double() / counts.sum(dim=1, keepdim=True).clamp_min(1) * 100).numpy()
-    if hasattr(model, "autodial_alpha") and model.autodial_alpha() is not None:
-        record["autodial_alpha"] = model.autodial_alpha()
-    print(f"TARGET SUBJECT {subject_id} {datamodule_cls.primary_test_label} (online) | acc={test['acc'] * 100:.2f}% | "
+    logits[f"{prefix}test"] = test_logits.numpy()
+    record.update({f"{prefix}test_{k}": v for k, v in test.items()})
+    record[f"{prefix}confusion_counts"] = counts.numpy().astype(int).tolist()
+    print(f"TARGET SUBJECT {subject_id} {datamodule_cls.primary_test_label} ({tag}) | acc={test['acc'] * 100:.2f}% | "
           f"kappa={test['kappa']:.4f} | loss={test['loss']:.4f}", flush=True)
-    return record
+    return record, logits, counts
+
+
+def _run_joint_online(stage1_state, model_cls, kwargs, trainer, online_loader, config, subject_id,
+                      datamodule_cls, gpu, causal, record):
+    """``online_eval``: online scoring from the Stage-1 weights of the offline run (same training).
+
+    Adds ``causal_no_tta_*`` (the Stage-1 / source-only model as stored, no IM-TTA, on the online
+    trials), ``online_no_tta_*`` and ``online_test_*`` (online IM-TTA) to ``record``; returns logits.
+    """
+    adaptation = config.get("adaptation_kwargs", {})
+    model = model_cls(**kwargs)
+    model.load_state_dict(stage1_state)
+    model.online_window = int(adaptation.get("online_window", 8))
+    model.online_steps = int(adaptation.get("online_steps", 1))
+    model.trainer = trainer
+    model.to(torch.device(f"cuda:{gpu}" if torch.cuda.is_available() else "cpu"))
+    logits = {}
+    if config.get("evaluate_without_im_tta") and hasattr(model, "_inference_domain"):
+        # Access group G1 (SSM-DAN) or G0 (source-only) as in the offline no_tta_* score, on the
+        # online trials: running statistics of Stage 1, nothing estimated on the evaluation session.
+        reference = model_cls(**kwargs)
+        reference.load_state_dict(stage1_state)
+        reference.to(next(model.parameters()).device)
+        reference.trainer = trainer
+        reference._inference_domain = "target"
+        reference.eval()
+        scores = _scores(trainer.test(reference, dataloaders=online_loader, verbose=False)[0])
+        scores["macro_f1"] = macro_f1(reference.test_counts.numpy())
+        record.update({f"causal_no_tta_{k}": v for k, v in scores.items()})
+        record["causal_no_tta_confusion_counts"] = reference.test_counts.numpy().astype(int).tolist()
+        logits["causal_no_tta"] = reference.test_logits.numpy()
+        print(f"TARGET SUBJECT {subject_id} WITHOUT IM-TTA (Stage 1, {causal} online trials) | "
+              f"acc={scores['acc'] * 100:.2f}% | kappa={scores['kappa']:.4f}", flush=True)
+        del reference
+        gc.collect()
+    online_record, online_logits, _ = _run_online(model, model_cls, kwargs, trainer, online_loader, config,
+                                                  subject_id, datamodule_cls, gpu, prefix="online_",
+                                                  causal=causal)
+    record.update(online_record)
+    logits.update(online_logits)
+    del model
+    gc.collect()
+    return logits
 
 
 def _finish_record(record, model, datamodule, datamodule_cls, confusion_pct, metrics, out_dir, subject_id, gpu=0):

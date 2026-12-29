@@ -17,6 +17,10 @@
 #   interaug               segmentation-and-reconstruction augmentation of labeled source batches
 #   num_workers            training data-loader workers (fixed: the augmentation runs in them)
 #   test_num_workers       evaluation data-loader workers
+#   causal_online_test     online scoring reads the evaluation session preprocessed causally
+#                          (minimum-phase forward band-pass, decimation; ssm_dan.data.causal);
+#                          training and offline scoring keep the zero-phase filter and resampling.
+#                          Only Zhou2016 and OpenBMI filter or resample; BCI IV-2a/2b are raw 250 Hz.
 
 bcic2a:
   max_epochs: 125
@@ -52,6 +56,7 @@ zhou2016:
     high_cut: 30.0
     start: 0.5                 # 0.5-5.0 s after the cue (skips the cue transient)
     trial_duration: 4.5
+    causal_online_test: true
     z_scale: true
     interaug: false
     num_workers: 2
@@ -67,6 +72,7 @@ openbmi:
     common_average_reference: true
     start: 0.0
     trial_duration: 4.0
+    causal_online_test: true
     z_scale: true
     interaug: false
     num_workers: 2

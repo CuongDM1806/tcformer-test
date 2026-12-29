@@ -265,11 +265,13 @@ def run(method="ssm_dan", dataset="bcic2a", variant="", subjects="all", seed=0, 
     env = environment(platform)
     variants = [v.strip() for v in variant.split(",") if v.strip()]
     config = cfg.resolve(method, dataset, variants, overrides, seed=seed)
-    ensure_data(dataset, not config["preprocessing"].get("common_average_reference", True),
-                platform=platform, env=env, python=python)
+    no_car = not config["preprocessing"].get("common_average_reference", True)
+    ensure_data(dataset, no_car, platform=platform, env=env, python=python)
     out_dir = resume(platform, dataset, config["name"], seed)
     targets = cfg.parse_subjects(subjects, SUBJECT_IDS[dataset])
     pending = [s for s in targets if not results.is_done(out_dir, s)]
+    if dataset == "openbmi" and pending and cfg.causal_online_test(config):
+        ensure_openbmi_causal(pending, no_car, platform=platform)
     if mode == "paper":
         mode = paper_process_mode(dataset, variants)
     gpus = list(gpus)
@@ -335,11 +337,41 @@ def run(method="ssm_dan", dataset="bcic2a", variant="", subjects="all", seed=0, 
     return out_dir
 
 
-def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None):
+def ensure_openbmi_causal(subjects, no_car=False, workers=3, platform=None):
+    """Causal session-2 files (online scoring) of ``subjects`` in data/openbmi[_nocar]_causal.
+
+    Files named openbmi_causal_SXX.npz in the input directories are linked first (their
+    preprocessing is checked when read); the rest are built from the raw session-2 recordings.
+    """
+    sys.path.insert(0, str(ROOT))
+    from ssm_dan.data import files
+
+    platform = platform if isinstance(platform, Platform) else detect(platform)
+    out = files.openbmi_causal_dir(no_car)
+    wanted = {files.openbmi_causal_name(s): s for s in subjects
+              if not (out / files.openbmi_causal_name(s)).is_file()}
+    for directory in search_directories(platform):
+        directory = Path(directory)
+        if not wanted or not directory.is_dir() or directory.resolve() == out.resolve():
+            continue
+        for path in files.walk(directory):
+            if path.name in wanted and path.parent.name == out.name and path.is_file():
+                out.mkdir(parents=True, exist_ok=True)
+                files._place(path, out / path.name)
+                del wanted[path.name]
+    missing = sorted(wanted.values())
+    print(f"OpenBMI causal session-2 files: {len(subjects) - len(missing)} of {len(subjects)} in {out}"
+          + (f"; building {missing}" if missing else ""), flush=True)
+    if missing:
+        build_openbmi_cache(no_car, ",".join(map(str, missing)), workers, platform, causal=True)
+
+
+def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None, causal=False):
     """Download and preprocess OpenBMI into data/openbmi[_nocar], ``workers`` subjects at a time.
 
+    ``causal``: session 2 only, causal preprocessing, into data/openbmi[_nocar]_causal.
     On Kaggle and Colab the new files are also copied to the saved output
-    (<work>/data/openbmi[_nocar]), so a later session can attach them instead of rebuilding.
+    (<work>/data/<folder>), so a later session can attach them instead of rebuilding.
     """
     sys.path.insert(0, str(ROOT))
     from ssm_dan.config import parse_subjects
@@ -348,7 +380,8 @@ def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None)
     platform = platform if isinstance(platform, Platform) else detect(platform)
     python = python_for_training(platform)
     env = environment(platform)
-    out = files.openbmi_dir(no_car)
+    out = files.openbmi_causal_dir(no_car) if causal else files.openbmi_dir(no_car)
+    name = files.openbmi_causal_name if causal else (lambda subject: f"openbmi_S{subject:02d}.npz")
     ids = parse_subjects(subjects, list(range(1, 55)))
     threads = []
     for worker in range(max(1, workers)):
@@ -356,7 +389,8 @@ def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None)
         if not part:
             continue
         command = [python, "-u", "-m", "ssm_dan.data.openbmi_cache",
-                   "--subjects", ",".join(map(str, part))] + (["--no-car"] if no_car else [])
+                   "--subjects", ",".join(map(str, part))] + (["--no-car"] if no_car else []) \
+                  + (["--causal"] if causal else [])
         threads.append(threading.Thread(target=_stream, args=(
             command, platform.scratch / f"{out.name}_build_w{worker}.log", f"[w{worker}]", env)))
         threads[-1].start()
@@ -367,11 +401,11 @@ def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None)
         saved = platform.work / "data" / out.name
         saved.mkdir(parents=True, exist_ok=True)
         for subject in ids:
-            path = out / f"openbmi_S{subject:02d}.npz"
+            path = out / name(subject)
             if path.is_file() and not (saved / path.name).exists():
                 shutil.copy2(path, saved / path.name)
         print(f"OpenBMI files also saved to {saved} (attach this output next time)", flush=True)
-    missing = [s for s in ids if not (out / f"openbmi_S{s:02d}.npz").exists()]
+    missing = [s for s in ids if not (out / name(s)).exists()]
     print(f"OpenBMI files in {out}; missing subjects: {missing or 'none'}", flush=True)
     return out
 
