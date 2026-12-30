@@ -8,14 +8,18 @@ Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test ac
 (p) = seed 0 khôi phục từ bài báo. Model×seed đã đủ không liệt kê.
 
 ```
-bcic2a    ████████████████████ 100.0%  (51/51 model×seed đủ)
-bcic2b    ███████████████████░  94.1%  (48/51 model×seed đủ)
-  ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ░░░░░░░░░░  0/9 chưa chạy       s2 ░░░░░░░░░░  0/9 chưa chạy
-zhou2016  ███████████████████░  94.1%  (48/51 model×seed đủ)
-  ssm_dan-tr_source_only    s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
-openbmi   ███████████████████░  93.7%  (47/51 model×seed đủ)
-  eegencoder                s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ██████████ 54/54 đủ              s2 ██████████ 54/54 đủ
-  ssm_dan-tr_source_only    s0 ███░░░░░░░ 18/54 thiếu S1-36     s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ████░░░░░░ 24/54 thiếu S25-54
+bcic2a    ███████████████████░  96.3%  (52/54 model×seed đủ)
+  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ██████████  9/9 đủ              s2 ░░░░░░░░░░  0/9 chưa chạy
+bcic2b    ██████████████████░░  88.9%  (48/54 model×seed đủ)
+  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ░░░░░░░░░░  0/9 chưa chạy       s2 ░░░░░░░░░░  0/9 chưa chạy
+  ssm_dan-tr_source_only     s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ░░░░░░░░░░  0/9 chưa chạy       s2 ░░░░░░░░░░  0/9 chưa chạy
+zhou2016  ██████████████████░░  88.9%  (48/54 model×seed đủ)
+  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
+  ssm_dan-tr_source_only     s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
+openbmi   ██████████████████░░  88.5%  (47/54 model×seed đủ)
+  eegencoder                 s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ██████████ 54/54 đủ              s2 ██████████ 54/54 đủ
+  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ░░░░░░░░░░  0/54 chưa chạy
+  ssm_dan-tr_source_only     s0 ███░░░░░░░ 18/54 thiếu S1-36     s1 ░░░░░░░░░░  0/54 chưa chạy       s2 ████░░░░░░ 24/54 thiếu S25-54
 ```
 
 ## Tổng hợp — bcic2a (mean ± std qua các seed, ddof=1)
@@ -37,6 +41,7 @@ openbmi   ███████████████████░  93.7%  (
 | ssm_dan-no_ra | 0,1,2 | 70.23 ± 0.45 | 0.603 ± 0.006 | 67.23 ± 0.56 | 58.42 ± 1.06 | 20.39 ± 0.41 | 132.0 |
 | ssm_dan-no_da | 0,1,2 | 71.17 ± 1.36 | 0.616 ± 0.018 | 63.21 ± 1.46 | 39.57 ± 1.27 | 20.64 ± 0.72 | 131.9 |
 | ssm_dan-online_tta | 0,1,2 | 73.23 ± 0.68 | 0.643 ± 0.009 | 73.14 ± 0.58 | — | 17.91 ± 6.39 | — |
+| ssm_dan-tr-offline_online | 1 | 73.84 | 0.651 | 66.74 | 57.68 | 18.78 | 160.8 |
 | ssm_dan | 0,1,2 | 75.66 ± 0.41 | 0.675 ± 0.005 | 71.22 ± 1.11 | 57.46 ± 0.14 | 21.46 ± 1.22 | 132.0 |
 | ssm_dan-per_session_ra | 0,1,2 | 77.24 ± 0.43 | 0.697 ± 0.006 | 75.49 ± 0.37 | 59.75 ± 0.39 | 26.63 ± 0.72 | 132.0 |
 
@@ -437,6 +442,26 @@ test_acc (%) theo subject:
 | 7 | 71.53 | 76.04 | 76.04 | 74.54 | 2.61 |
 | 8 | 72.92 | 73.61 | 77.08 | 74.54 | 2.23 |
 | 9 | 58.33 | 56.94 | 65.62 | 60.30 | 4.66 |
+
+## ssm_dan-tr-offline_online — bcic2a
+
+| seed | n | test_acc | test_kappa | test_macro_f1 | no_tta_acc | no_tta_kappa | no_tta_macro_f1 | online_test_acc | online_test_kappa | online_test_macro_f1 | online_no_tta_acc | causal_no_tta_acc | causal_no_tta_kappa | causal_no_tta_macro_f1 | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | param_count | macs_m | cpu_latency_ms | cpu_latency_median_ms | cpu_latency_p95_ms | gpu_latency_median_ms | gpu_latency_p95_ms | adapt_time_s | test_time_s | online_predict_ms_median | online_predict_ms_p95 | online_update_ms_median | online_update_ms_p95 | stage1_peak_gpu_mb | stage2_peak_gpu_mb | peak_rss_mb |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 9 | 73.84 ± 13.31 | 0.651 ± 0.178 | 0.74 ± 0.13 | 66.74 ± 17.31 | 0.557 ± 0.231 | 0.66 ± 0.19 | 72.26 ± 11.16 | 0.630 ± 0.149 | 0.72 ± 0.11 | 72.15 ± 11.06 | 66.74 ± 17.31 | 0.557 ± 0.231 | 0.66 ± 0.19 | 74.04 ± 12.53 | 0.654 ± 0.167 | 75.56 ± 2.70 | 57.68 ± 0.14 | 160822.00 ± 0.00 | 89.67 ± 0.00 | 18.78 ± 0.79 | 18.57 ± 0.80 | 20.22 ± 0.89 | 9.17 ± 0.10 | 10.09 ± 0.31 | 36.03 ± 2.87 | 0.52 ± 0.00 | 17.82 ± 0.18 | 19.07 ± 0.56 | 36.14 ± 0.33 | 38.00 ± 0.78 | 3654.50 ± 0.00 | 786.24 ± 0.00 | 10178.94 ± 543.19 |
+
+test_acc (%) theo subject:
+
+| subject | s1 |
+|---|---|
+| 1 | 76.04 |
+| 2 | 47.57 |
+| 3 | 90.28 |
+| 4 | 71.18 |
+| 5 | 67.01 |
+| 6 | 60.42 |
+| 7 | 89.24 |
+| 8 | 86.11 |
+| 9 | 76.74 |
 
 ## ssm_dan-tr_source_only — bcic2a
 

@@ -19,7 +19,7 @@ def sd_seed(xs):  # across seeds: sample std (ddof=1)
     return st.stdev(xs) if len(xs) > 1 else 0.0
 
 # Trainable parameters, from the "Trainable parameters:" line of each run log.
-PARAMS = {"atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 193783,
+PARAMS = {"ssm_dan-tr-offline_online": 160822, "atcnet": 113732, "eegconformer": 789572, "ttime": 9520, "rmetnet": 193783,
           "satransnet": 155636, "tcformer": 127212, "ssm_dan-source_only": 98416,
           "ssm_dan-no_da": 131890, "ssm_dan-no_ra-no_da": 131890, "ssm_dan-per_session_ra": 132022, "ssm_dan": 132022, "ssm_dan-no_ra": 132022, "bft": 40593, "eegencoder": 197172}
 # Per-dataset counts where the input shape changes them (dataset, model) -> count.
