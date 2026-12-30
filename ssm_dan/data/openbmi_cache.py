@@ -89,6 +89,8 @@ def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str, c
     from requests.exceptions import RequestException
 
     _use_https_mirror()
+    # MNE refuses a configured download directory that does not exist yet.
+    Path(os.environ["MNE_DATASETS_LEE2019_MI_PATH"]).expanduser().mkdir(parents=True, exist_ok=True)
     download_retries = int(preprocessing_dict.get("download_retries", 8))
     retry_delay = float(preprocessing_dict.get("download_retry_delay_seconds", 5.0))
     if download_retries < 0 or retry_delay < 0:
@@ -98,6 +100,8 @@ def _download_windows(subject_id: int, preprocessing_dict: Dict, verbose: str, c
             dataset = MOABBDataset(dataset_name="Lee2019_MI", subject_ids=[subject_id],
                                    dataset_kwargs={"sessions": (2,)} if causal else None)
             break
+        except FileNotFoundError:                       # wrong local path: waiting does not help
+            raise
         except (RequestException, OSError) as exc:      # HTTP errors, timeouts, resets
             if attempt == download_retries:
                 raise

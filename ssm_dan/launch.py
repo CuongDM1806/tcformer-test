@@ -364,6 +364,9 @@ def ensure_openbmi_causal(subjects, no_car=False, workers=3, platform=None):
           + (f"; building {missing}" if missing else ""), flush=True)
     if missing:
         build_openbmi_cache(no_car, ",".join(map(str, missing)), workers, platform, causal=True)
+        if not any((out / files.openbmi_causal_name(s)).is_file() for s in missing):
+            raise RuntimeError(f"None of the causal session-2 files {missing} could be built; every fold would "
+                               "fail when it loads its data. See the [w0], [w1], ... messages above.")
 
 
 def build_openbmi_cache(no_car=False, subjects="1-54", workers=3, platform=None, causal=False):
