@@ -11,8 +11,8 @@ Seed đánh dấu (paper): khôi phục từ bảng bài báo (chỉ có test ac
 bcic2a    ████████████████████ 100.0%  (54/54 model×seed đủ)
 bcic2b    ███████████████████░  94.4%  (51/54 model×seed đủ)
   ssm_dan-tr_source_only     s0 ░░░░░░░░░░  0/9 chưa chạy       s1 ░░░░░░░░░░  0/9 chưa chạy       s2 ░░░░░░░░░░  0/9 chưa chạy
-zhou2016  ██████████████████░░  88.9%  (48/54 model×seed đủ)
-  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
+zhou2016  ██████████████████░░  90.7%  (49/54 model×seed đủ)
+  ssm_dan-tr-offline_online  s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ██████████  4/4 đủ              s2 ░░░░░░░░░░  0/4 chưa chạy
   ssm_dan-tr_source_only     s0 ░░░░░░░░░░  0/4 chưa chạy       s1 ░░░░░░░░░░  0/4 chưa chạy       s2 ░░░░░░░░░░  0/4 chưa chạy
 openbmi   ██████████████████░░  88.5%  (47/54 model×seed đủ)
   eegencoder                 s0 ░░░░░░░░░░  0/54 chưa chạy       s1 ██████████ 54/54 đủ              s2 ██████████ 54/54 đủ
@@ -111,6 +111,7 @@ Các run `*-online_tta`: no_tta_acc là cùng luồng online nhân quả nhưng 
 | bft | 0,1,2 | 81.89 ± 1.11 | 0.728 ± 0.017 | — | 0.36 ± 0.01 (n=2) | 3.12 ± 0.01 (n=2) | 51.0 |
 | ssm_dan-no_da | 0,1,2 | 82.00 ± 0.50 | 0.730 ± 0.007 | 70.39 ± 0.51 | 6.40 ± 0.10 | 18.69 ± 0.93 | 130.3 |
 | ssm_dan-online_tta | 0,1,2 | 82.78 ± 1.00 | 0.742 ± 0.015 | 82.72 ± 0.75 | — | 13.89 ± 2.49 | — |
+| ssm_dan-tr-offline_online | 1 | 83.50 | 0.752 | 74.33 | 10.22 | 17.79 | 159.2 |
 | ssm_dan | 0,1,2 | 83.94 ± 0.54 | 0.759 ± 0.008 | 78.56 ± 3.47 | 11.17 ± 0.56 | 18.26 ± 1.18 | 130.4 |
 | ssm_dan-no_ra-no_da | 0,1,2 | 84.39 ± 1.08 | 0.766 ± 0.016 | 75.39 ± 2.50 | 6.24 ± 0.12 | 17.67 ± 1.05 | 130.3 |
 | ssm_dan-per_session_ra | 0,1,2 | 84.44 ± 1.26 | 0.767 ± 0.019 | 81.92 ± 0.12 (n=2) | 11.72 ± 0.06 (n=2) | 21.31 ± 1.25 (n=2) | 130.4 |
@@ -2318,6 +2319,21 @@ test_acc (%) theo subject:
 | 2 | 78.67 | 78.00 | 82.00 | 79.56 | 2.14 |
 | 3 | 71.33 | 68.67 | 64.67 | 68.22 | 3.36 |
 | 4 | 78.67 | 78.67 | 80.67 | 79.33 | 1.15 |
+
+## ssm_dan-tr-offline_online — zhou2016
+
+| seed | n | test_acc | test_kappa | test_macro_f1 | no_tta_acc | no_tta_kappa | no_tta_macro_f1 | online_test_acc | online_test_kappa | online_test_macro_f1 | online_no_tta_acc | causal_no_tta_acc | causal_no_tta_kappa | causal_no_tta_macro_f1 | all_sessions_acc | all_sessions_kappa | best_val_acc | train_time_min | param_count | macs_m | cpu_latency_ms | cpu_latency_median_ms | cpu_latency_p95_ms | gpu_latency_median_ms | gpu_latency_p95_ms | adapt_time_s | test_time_s | online_predict_ms_median | online_predict_ms_p95 | online_update_ms_median | online_update_ms_p95 | stage1_peak_gpu_mb | stage2_peak_gpu_mb | peak_rss_mb |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4 | 83.50 ± 0.87 | 0.752 ± 0.013 | 0.83 ± 0.01 | 74.33 ± 6.51 | 0.615 ± 0.098 | 0.72 ± 0.08 | 81.67 ± 1.97 | 0.725 ± 0.030 | 0.82 ± 0.02 | 81.50 ± 2.23 | 74.67 ± 6.94 | 0.620 ± 0.104 | 0.72 ± 0.09 | 83.43 ± 0.93 | 0.751 ± 0.014 | 87.67 ± 0.68 | 10.22 ± 0.25 | 159218.00 ± 0.00 | 65.85 ± 0.00 | 17.79 ± 0.21 | 17.65 ± 0.17 | 19.11 ± 0.35 | 9.33 ± 0.30 | 10.13 ± 0.22 | 24.20 ± 5.89 | 0.29 ± 0.00 | 17.47 ± 0.16 | 18.89 ± 0.43 | 33.89 ± 0.36 | 35.78 ± 0.54 | 1194.75 ± 0.00 | 379.84 ± 0.00 | 3512.73 ± 159.99 |
+
+test_acc (%) theo subject:
+
+| subject | s1 |
+|---|---|
+| 1 | 82.67 |
+| 2 | 84.00 |
+| 3 | 82.67 |
+| 4 | 84.67 |
 
 ## tcformer — zhou2016
 
