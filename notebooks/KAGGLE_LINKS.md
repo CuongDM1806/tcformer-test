@@ -1,3 +1,119 @@
+# E4: bỏ từng loss hoặc module, offline + online từ một lần train, 3 seed
+
+Mỗi biến thể chỉ khác SSM-DAN đầy đủ đúng một thành phần. Stage 1 = `no_tta_acc`, online = `online_test_acc`, offline = `test_acc`. Đối chứng FULL: `ssm_dan-offline_online` (2a: `ssm_dan` và `ssm_dan-online_tta`).
+
+## bcic2a
+
+### `no_adv`: bỏ loss đối kháng
+
+- [bcic2a ssm_dan-no_adv-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_adv-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-no_adv-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_adv-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-no_adv-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_adv-offline_online_seed2.ipynb)
+
+### `no_mmd`: bỏ MMD trên đặc trưng gộp
+
+- [bcic2a ssm_dan-no_mmd-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_mmd-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-no_mmd-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_mmd-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-no_mmd-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_mmd-offline_online_seed2.ipynb)
+
+### `no_tmmd`: bỏ tMMD
+
+- [bcic2a ssm_dan-no_tmmd-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_tmmd-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-no_tmmd-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_tmmd-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-no_tmmd-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_tmmd-offline_online_seed2.ipynb)
+
+### `no_aligner`: bỏ residual aligner
+
+- [bcic2a ssm_dan-no_aligner-offline_online_seed0](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_aligner-offline_online_seed0.ipynb)
+- [bcic2a ssm_dan-no_aligner-offline_online_seed1](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_aligner-offline_online_seed1.ipynb)
+- [bcic2a ssm_dan-no_aligner-offline_online_seed2](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/bcic2a-seeds/ssm_dan-no_aligner-offline_online_seed2.ipynb)
+
+## openbmi
+
+### `no_adv`: bỏ loss đối kháng
+
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S01-10.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S11-20.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S21-30.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S31-38.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S39-46.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed0_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed0_S47-54.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S01-10.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S11-20.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S21-30.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S31-38.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S39-46.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed1_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed1_S47-54.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S01-10.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S11-20.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S21-30.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S31-38.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S39-46.ipynb)
+- [openbmi ssm_dan-no_adv-offline_online_seed2_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_adv-offline_online_seed2_S47-54.ipynb)
+
+### `no_mmd`: bỏ MMD trên đặc trưng gộp
+
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S01-10.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S11-20.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S21-30.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S31-38.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S39-46.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed0_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed0_S47-54.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S01-10.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S11-20.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S21-30.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S31-38.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S39-46.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed1_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed1_S47-54.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S01-10.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S11-20.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S21-30.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S31-38.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S39-46.ipynb)
+- [openbmi ssm_dan-no_mmd-offline_online_seed2_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_mmd-offline_online_seed2_S47-54.ipynb)
+
+### `no_tmmd`: bỏ tMMD
+
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S01-10.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S11-20.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S21-30.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S31-38.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S39-46.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed0_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed0_S47-54.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S01-10.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S11-20.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S21-30.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S31-38.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S39-46.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed1_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed1_S47-54.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S01-10.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S11-20.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S21-30.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S31-38.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S39-46.ipynb)
+- [openbmi ssm_dan-no_tmmd-offline_online_seed2_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_tmmd-offline_online_seed2_S47-54.ipynb)
+
+### `no_aligner`: bỏ residual aligner
+
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S01-10.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S11-20.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S21-30.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S31-38.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S39-46.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed0_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed0_S47-54.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S01-10.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S11-20.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S21-30.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S31-38.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S39-46.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed1_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed1_S47-54.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S01-10](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S01-10.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S11-20](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S11-20.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S21-30](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S21-30.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S31-38](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S31-38.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S39-46](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S39-46.ipynb)
+- [openbmi ssm_dan-no_aligner-offline_online_seed2_S47-54](https://kaggle.com/kernels/welcome?src=https://github.com/CuongDM1806/tcformer-test/blob/main/notebooks/openbmi-seeds/ssm_dan-no_aligner-offline_online_seed2_S47-54.ipynb)
+
 # E1 nhánh Transformer, offline + online từ một lần train, 3 seed
 
 Backbone Transformer = backbone SSM-DAN với 5 khối SSM thay bằng 5 khối Transformer của TCFormer (như TR-SO). Cùng cách chấm như phần `offline_online` ở dưới: offline giữ tiền xử lý của bài, online trên Zhou/OpenBMI đọc phiên test lọc nhân quả; checkpoint cũ trong input được chấm lại, không train lại.

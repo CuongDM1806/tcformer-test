@@ -210,6 +210,7 @@ class SSMDAN(ClassificationModule):
         domain_norm_momentum: float = 0.1,
         target_im_weight: float = 0.1,
         recalibrate_target_statistics: bool = True,
+        residual_aligner: bool = True,
         aligner_hidden_dim: int = 128,
         domain_hidden_dim: int = 128,
         adaptation_dropout: float = 0.3,
@@ -258,6 +259,10 @@ class SSMDAN(ClassificationModule):
         # Validation scores labeled source trials; every other pass sees the target.
         self._inference_domain = "target"
         self.aligner = ResidualFeatureAligner(model.feature_dim, aligner_hidden_dim, adaptation_dropout)
+        if not residual_aligner:
+            # Ablation: f' = f. Built first and then dropped, so the modules created after it
+            # start from the same random weights as in the full model.
+            self.aligner = nn.Identity()
         self.grl = GradientReversal()
         self.domain_discriminator = DomainDiscriminator(model.feature_dim, domain_hidden_dim,
                                                         adaptation_dropout)

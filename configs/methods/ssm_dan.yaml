@@ -74,6 +74,18 @@ variants:
   no_autodial:
     description: without AutoDIAL feature normalization in Stage 1 (other Stage-1 losses, RA and IM-TTA kept)
     adaptation_kwargs: {feature_alignment: none}
+  no_adv:
+    description: E4, without the adversarial (gradient reversal) loss; everything else as SSM-DAN
+    adaptation_kwargs: {adversarial_weight: 0.0}
+  no_mmd:
+    description: E4, without the MK-MMD loss on the pooled features; everything else as SSM-DAN
+    adaptation_kwargs: {mmd_weight: 0.0}
+  no_tmmd:
+    description: E4, without the MK-MMD loss on the time-averaged TCN features; everything else as SSM-DAN
+    adaptation_kwargs: {temporal_mmd_weight: 0.0}
+  no_aligner:
+    description: E4, without the residual feature aligner (identity); everything else as SSM-DAN
+    adaptation_kwargs: {residual_aligner: false}
   online_tta:
     description: >-
       causal Stage 2 as in T-TIME and BFT: evaluation trials arrive one at a time, each is predicted

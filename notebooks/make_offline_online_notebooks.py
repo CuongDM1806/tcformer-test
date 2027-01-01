@@ -1,4 +1,4 @@
-"""E1 notebooks scored offline and online from one training (variant ``offline_online``).
+"""E1 and E4 notebooks scored offline and online from one training (variant ``offline_online``).
 
     python notebooks/make_offline_online_notebooks.py
 
@@ -11,7 +11,9 @@ data, training and result cells). Writes notebooks/<dataset>-seeds/<run>_seed<k>
   offline IM-TTA (``test_*``), SSM-ZON (``online_test_*``) and SSM-SO on the online trials
   (``causal_no_tta_*``);
 * ``ssm_dan-tr-offline_online`` and ``ssm_dan-tr_source_only_tta-offline_online`` (all four datasets): the
-  same with the transformer-swap backbone, TR-UDA / TR-OFF / TR-ON and TR-SO / TR-ZON.
+  same with the transformer-swap backbone, TR-UDA / TR-OFF / TR-ON and TR-SO / TR-ZON;
+* ``ssm_dan-<no_adv|no_mmd|no_tmmd|no_aligner>-offline_online`` (BCI IV-2a, OpenBMI): E4, SSM-DAN without one
+  loss or module, scored like ``ssm_dan-offline_online``.
 
 Training and offline scoring keep the offline preprocessing; online scores on Zhou2016 and OpenBMI read
 the evaluation session preprocessed causally (``causal_online_test``, ssm_dan.data.causal).
@@ -57,6 +59,18 @@ REUSE = {
     'ssm_dan-tr_source_only_tta-offline_online': ['ssm_dan-tr_source_only', 'ssm_dan-tr_source_only_tta',
                                                   'ssm_dan-tr_source_only_tta-offline_online'],
 }
+# E4: SSM-DAN without one loss or module. OpenBMI needs ~1.8 h per fold on a T4: at most 10 folds per
+# notebook (5 rounds on two GPUs, ~9 h), which leaves time for the causal files and the scoring.
+E4_COLUMNS = [('no_tta_acc', 'Stage 1 (G1)'), ('online_test_acc', 'online (G3)'), ('test_acc', 'offline (G4)'),
+              ('causal_no_tta_acc', 'G1 causal'), ('online_no_tta_acc', 'online no upd')]
+for _variant, _removed in (('no_adv', 'the adversarial loss'), ('no_mmd', 'the feature MK-MMD loss'),
+                           ('no_tmmd', 'the temporal MK-MMD loss'), ('no_aligner', 'the residual aligner')):
+    _run = f'ssm_dan-{_variant}-offline_online'
+    RUNS[_run] = dict(
+        variant=f'{_variant},offline_online', datasets=('bcic2a', 'openbmi'), sheet='E4',
+        parts=('1-10', '11-20', '21-30', '31-38', '39-46', '47-54'),
+        label=f'E4 {_variant.upper()}: SSM-DAN without {_removed}, scored offline and online from one training')
+    REUSE[_run] = [f'ssm_dan-{_variant}', _run]
 SKIP = {('ssm_dan-source_only_tta-offline_online', 'bcic2a', 0)}
 COLUMNS = {
     'ssm_dan-offline_online': [
@@ -72,6 +86,7 @@ COLUMNS = {
         ('no_tta_acc', 'TR-SO (G0)'), ('online_test_acc', 'TR-ZON (G2)'), ('test_acc', 'IM-TTA offl'),
         ('causal_no_tta_acc', 'G0 causal'), ('online_no_tta_acc', 'online no upd')],
 }
+COLUMNS.update({run: E4_COLUMNS for run, spec in RUNS.items() if spec.get('sheet') == 'E4'})
 
 
 def source(cell):
@@ -106,7 +121,7 @@ def intro(dataset, run, seed, subjects):
 
 One Stage-1 training per target subject; the same Stage-1 weights are scored
 
-| Result key | E1 row |
+| Result key | {spec.get('sheet', 'E1')} row |
 |---|---|
 {rows}
 
@@ -225,7 +240,7 @@ def build(dataset, run, seed, subjects):
     folder = HERE / f'{dataset}-seeds'
     template = folder / ('ssm_dan-tr_source_only_seed0_S01-12.ipynb' if dataset == 'openbmi'
                          else 'ssm_dan-tr_source_only_seed0.ipynb')
-    nb = copy.deepcopy(json.loads(template.read_text()))
+    nb = copy.deepcopy(json.loads(template.read_text(encoding='utf-8')))
     cells = nb['cells']
     set_source(cells[0], intro(dataset, run, seed, subjects))
     settings = source(cells[2])
@@ -256,7 +271,7 @@ def build(dataset, run, seed, subjects):
         raise RuntimeError(f'{template}: result cell not found')
     suffix = '' if subjects == 'all' else '_S' + '-'.join(f'{int(x):02d}' for x in subjects.split('-'))
     path = folder / f'{run}_seed{seed}{suffix}.ipynb'
-    path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + '\n')
+    path.write_bytes((json.dumps(nb, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
     return path
 
 
