@@ -59,8 +59,8 @@ REUSE = {
     'ssm_dan-tr_source_only_tta-offline_online': ['ssm_dan-tr_source_only', 'ssm_dan-tr_source_only_tta',
                                                   'ssm_dan-tr_source_only_tta-offline_online'],
 }
-# E4: SSM-DAN without one loss or module. OpenBMI needs ~1.8 h per fold on a T4: at most 10 folds per
-# notebook (5 rounds on two GPUs, ~9 h), which leaves time for the causal files and the scoring.
+# E4: SSM-DAN without one loss or module. OpenBMI needs ~1.8 h per fold on a T4: 10-11 folds per
+# notebook on two GPUs; folds that would not end in the session are deferred (attach the output, run again).
 E4_COLUMNS = [('no_tta_acc', 'Stage 1 (G1)'), ('online_test_acc', 'online (G3)'), ('test_acc', 'offline (G4)'),
               ('causal_no_tta_acc', 'G1 causal'), ('online_no_tta_acc', 'online no upd')]
 for _variant, _removed in (('no_adv', 'the adversarial loss'), ('no_mmd', 'the feature MK-MMD loss'),
@@ -68,7 +68,7 @@ for _variant, _removed in (('no_adv', 'the adversarial loss'), ('no_mmd', 'the f
     _run = f'ssm_dan-{_variant}-offline_online'
     RUNS[_run] = dict(
         variant=f'{_variant},offline_online', datasets=('bcic2a', 'openbmi'), sheet='E4',
-        parts=('1-10', '11-20', '21-30', '31-38', '39-46', '47-54'),
+        parts=('1-11', '12-22', '23-33', '34-44', '45-54'),
         label=f'E4 {_variant.upper()}: SSM-DAN without {_removed}, scored offline and online from one training')
     REUSE[_run] = [f'ssm_dan-{_variant}', _run]
 SKIP = {('ssm_dan-source_only_tta-offline_online', 'bcic2a', 0)}
